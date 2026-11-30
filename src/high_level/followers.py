@@ -73,6 +73,17 @@ def heading_accel(i, omega, follower_neighbors, b_i, k_omega):
     return -k_omega * (s + b_i * omega[i])
 
 
+def soft_start(t, T_r):
+    """Smoothstep ramp sigma(t) = 3x^2 - 2x^3, x = t/T_r in [0, 1], and its derivative.
+    omega_d = sigma(t) * Eq. (14) removes the step of omega_d at t = 0 (initial headings differ
+    from psi0 by up to pi/2, so Eq. (14) starts at |omega_d| ~ 7 rad/s with k_omega = 3).
+    T_r = None or 0: no ramp (Paper A)."""
+    if not T_r or t >= T_r:
+        return 1.0, 0.0
+    x = t / T_r
+    return 3 * x ** 2 - 2 * x ** 3, (6 * x - 6 * x ** 2) / T_r
+
+
 def virtual_vessel_rhs(x_d, Xi, omega_d):
     """Eqs. (10), (11), (14). x_d = [p_d(2), psi_d, theta_d(2)]."""
     psi_d, theta_d = x_d[2], x_d[3:5]

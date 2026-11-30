@@ -35,7 +35,7 @@ Code:
 
 Kiểm:
 - Test đơn vị: hai chất điểm tích phân kép lao vào nhau, h ≥ 0 tại mọi bước; khi không có xung đột thì QP trả đúng Π_nom.
-- S0, trên M1 trước: không lọc thì d_min = 0.16 m (đã đo ở Mốc 3); có lọc thì khoảng cách thật phải ≥ d_min, tàu ảo ≥ D. Báo cả RMSE bearing (cái giá của an toàn).
+- S0, trên M1 trước: không lọc thì d_min = 0.78 m (Mốc 3, sau khi thêm khởi động mềm ω_d; trước đó là 0.16 m); có lọc thì khoảng cách thật phải ≥ d_min, tàu ảo ≥ D. Báo cả RMSE bearing (cái giá của an toàn).
 - Sau đó lặp lại S0 với IRL (10 seed).
 
 Nếu QP vô nghiệm (HOCBF cộng giới hạn a_max): trước hết chỉnh α₁, α₂; nếu vẫn vô nghiệm thì đổi sang **CBF tính theo quãng đường hãm** h = ‖Δp‖ − D − v_lại_gần²/(2·a_hãm). Không dùng slack để che vô nghiệm, vì đó là điểm yếu của bài 6. Số lần QP vô nghiệm là một chỉ số của bài.
@@ -115,6 +115,11 @@ Hai bản bỏ từng phần của đề xuất (ablation):
 - **Không biên ε:** D = d_min (coi tầng thấp bám hoàn hảo). Mục đích: cho thấy biên ε là cần thiết, nhất là với IRL.
 - **Tỉ lệ cố định:** lịch (63) như Mốc 8, có CBF. Mục đích: cho thấy co giãn do an toàn quyết định là cần thiết ở S1.
 
+**Vai trò của tầng thấp trong so sánh (đề xuất 30/11, chờ Đức chốt).** Đóng góp nằm ở tầng cao, nên mọi so sánh chính là giữa các *phương pháp an toàn ở tầng cao*, với **cùng một tầng thấp**. Không so IRL với M1 trong bài mới; việc đó đã nằm trong báo cáo tái tạo.
+- **Tầng thấp chính: IRL.** Bài mới mở rộng Paper A, nên cascade chính phải là của Paper A (tầng thấp không cần mô hình). Đây cũng là trường hợp khó cho an toàn: ε lớn nhất (0.6–0.9 m) và tầng thấp không có mô hình, nên đúng chỗ đóng góp Đ1 (biên an toàn theo ε cho tầng thấp học được) phát huy.
+- **M1 chỉ đóng vai phụ**, cho ba mục đích: (i) cho thấy bộ lọc không phụ thuộc tầng thấp: cắm bộ điều khiển nào vào thì an toàn vẫn giữ, chỉ cần ε đo được; (ii) cho thấy ε quyết định mức bảo thủ: M1 có ε nhỏ nên được phép đi sát hơn, co ít hơn khi qua chỗ hẹp; (iii) trường hợp mô hình sai (M1 −10 % có ε khoảng 1–3 m) là một phép thử tự nhiên của biên ε. Có thể đưa vào phụ lục hoặc một bảng nhỏ.
+- **Thứ được so** (cùng tầng thấp): Paper A gốc, không lọc; Paper A + APF; Paper A + CBF đặt trong hàm chi phí; co giãn kiểu [Zha24]; đề xuất của ta; và hai bản bỏ từng phần (không có biên ε; tỉ lệ cố định).
+
 Mỗi phương pháp chạy với cả M1 và IRL ở tầng thấp. Monte Carlo: 10 seed IRL (đã có trọng số) × seed nhiễu δ × nhiễu nhỏ ở vị trí ban đầu và vị trí vật cản. Chỉ số: số va chạm (d thật < d_min), d nhỏ nhất với tàu/bờ/vật cản, RMSE bearing, thời gian qua kênh, số lần QP vô nghiệm, Σ∫|τ|, ε lớn nhất.
 
 Phụ (nếu Đức muốn, khoảng nửa phiên): **M1 với mô hình sai lệch** (M, D lệch ±20–30 % so với plant). Mục đích là đặt so sánh M1 với IRL cho công bằng: Paper A có thể đã làm M1 kém đi (Mốc 3: với ζ in trong bài, M1 hỏng góc hướng). Đây không phải đóng góp của bài, chỉ để báo cáo trung thực.
@@ -138,7 +143,7 @@ Kịch bản (bản nháp, viết cho Case 1; Case 2 điều chỉnh theo hình 
 
 | | Mô tả | Hình học đề xuất | Kết quả mong đợi |
 |---|---|---|---|
-| S0 | k_v = 0.1 của bài 3, không có môi trường | như Case 1 | không lọc: 0.16 m; có lọc: ≥ 2 m |
+| S0 | k_v = 0.1 của bài 3, không có môi trường | như Case 1 | không lọc: 0.78 m (M1), 0.02–2.9 m (IRL); có lọc: ≥ 2 m |
 | S1 | kênh hẹp dần | rộng 40 m, thu hẹp trong 20 m còn **12 m**, giữ 30 m, rồi mở lại | đội hình 9 m cần 12.7 + 2(1.5 + 0.9) ≈ 17.5 m nên không lọt; co về s ≲ 0.5 thì lọt, cạnh 4.5 m vẫn ≥ D = 3.8 m |
 | S2 | vật cản tĩnh giữa kênh | tròn, bán kính 2 m, nằm trên trục kênh ở đoạn rộng | không co: tàu tách hai bên; tâm đặt đúng trục đối xứng để thử deadlock |
 | S3 | tàu lạ cắt ngang | tròn, bán kính 1 m, 3 m/s vuông góc trục kênh, canh thời điểm để cắt qua giữa đội hình | follower nhường đường, rồi đội hình tự phục hồi |

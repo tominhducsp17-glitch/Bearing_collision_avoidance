@@ -14,7 +14,8 @@ import numpy as np
 
 from src.graph.bearing import bearing_laplacian, partition, check_ff_invertible
 from src.high_level.followers import (neighbor_table, compute_nominal_accel, accel_to_Xi,
-                                      heading_rate, virtual_vessel_rhs, rot2, saturate_accel)
+                                      heading_rate, virtual_vessel_rhs, rot2, saturate_accel,
+                                      soft_start)
 from src.high_level.leaders import centroid_map, leader_velocities, target_formation
 from src.high_level.scaling import PiecewiseScaling
 
@@ -51,6 +52,7 @@ class Formation:
         hl = cfg["high_level"]
         self.v_c, self.psi0 = hl["v_c"], hl["psi0"]
         self.k_p, self.k_omega = hl["k_p"], hl["k_omega"]
+        self.omega_ramp = hl.get("omega_ramp")   # s; None = Paper A (omega_d steps at t = 0)
         self.k_v = hl["k_v"] if k_v is None else k_v
         self.schedule = PiecewiseScaling(hl["scaling"])
         self.a_max = hl.get("a_max")          # None = Paper A (no limit on ||Pi||)
@@ -98,7 +100,8 @@ def run_perfect_tracking(cfg, k_v=None, safety_filter=None, env=None, t_end=None
                   for i in F.followers}
         vs, others = filter_inputs(F, p_l, v_l, t, xf)
         Pi, _ = safety_filter.filter(Pi_nom, vs, env, t, others=others)
-        omega = {i: heading_rate(i, psi, F.f_nb, F.b[i], F.psi0, F.k_omega) for i in F.followers}
+        sig, _ = soft_start(t, F.omega_ramp)
+        omega = {i: sig * heading_rate(i, psi, F.f_nb, F.b[i], F.psi0, F.k_omega) for i in F.followers}
 
         if k % log_every == 0:
             log["t"].append(t)
@@ -197,14 +200,17 @@ def run_closed_loop(cfg, controller, k_v=None, beta_eta=2.0, safety_filter=None,
         n_inf += bool(finfo.get("infeasible", False))
         psi_v = {**{i: F.psi0 for i in F.leaders},
                  **{i: xd[a, 2] for a, i in enumerate(F.followers)}}           # item 4
-        omega = {i: heading_rate(i, psi_v, F.f_nb, F.b[i], F.psi0, F.k_omega) for i in F.followers}
+        sig, sig_dot = soft_start(t, F.omega_ramp)
+        omega_nom = {i: heading_rate(i, psi_v, F.f_nb, F.b[i], F.psi0, F.k_omega) for i in F.followers}
+        omega = {i: sig * omega_nom[i] for i in F.followers}
         tau, zs, Xa = {}, {}, []
         for a, i in enumerate(F.followers):
             eta, nu = xs[a, :3], xs[a, 3:]
             eta_d = xd[a, :3]
             ups_d = np.r_[xd[a, 3:5], omega[i]]
             Xi = accel_to_Xi(Pi[i], xd[a, 2], omega[i], xd[a, 3:5])
-            ups_d_dot = np.r_[Xi, heading_accel(i, omega, F.f_nb, F.b[i], F.k_omega)]
+            # d/dt (sigma * omega_nom) = sigma * d(omega_nom)/dt + sigma_dot * omega_nom, psi_d_dot = omega
+            ups_d_dot = np.r_[Xi, sig * heading_accel(i, omega, F.f_nb, F.b[i], F.k_omega) + sig_dot * omega_nom[i]]
             tau[i] = controller.tau(eta, nu, eta_d, ups_d, ups_d_dot, t=t, i=i)
             zs[i] = tracking_errors(eta, nu, eta_d, ups_d, beta_eta)
             if record_irl:

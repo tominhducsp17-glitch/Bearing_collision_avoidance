@@ -13,8 +13,9 @@ Tái tạo bằng Python, không có code gốc (code của nhóm tác giả đ�
 1. **Đã tái tạo được phần khung của Paper A.** Cascade bearing (13) → tàu ảo → tầng thấp chạy được ở cả Case 1 (4 tàu) và Case 2 (6 tàu). Đội hình hội tụ, kích thước bám đúng lịch (63), và mức lực khớp Hình 9. Algorithm 2 (H∞ IRL off-policy) cài đúng: trên bài toán đồ chơi biết trước lời giải, nó khớp nghiệm ARE tới sai số 1e-10.
 2. **Làm y hệt những gì bài in ra thì không chạy được.** Có ít nhất 6 chỗ nằm trong số này: k_v = 0.1; R = I; W⁽⁰⁾ = 0; dấu của ρ₂ trong (58)–(59); R_p trong (9); hệ số ζ của M1. Thêm vào đó, bài không mô tả pha thu dữ liệu. Ta đã sửa từng chỗ, có bằng chứng (mục 3).
 3. **Sau khi sửa, IRL chạy ổn định ở 10/10 seed** ở cả hai case.
-4. **Nhưng IRL không vượt M1 như Bảng 1.** Theo Bảng 1, RMSE bearing của IRL chỉ bằng 16–23 % của M1; ở đây hai phương pháp ngang nhau (tỉ lệ khoảng 1.0). IRL bám vị trí còn kém hơn M1; bù lại, IRL có ưu điểm rõ ở góc hướng (mục 2.3).
-5. **Có 6 câu nên hỏi thầy** (mục 4). Đó là những chỗ mà nếu ta tự quyết sai thì baseline "Paper A" của ta không còn là Paper A nữa. Quan trọng nhất là pha thu dữ liệu, và việc tầng thấp có thành phần bù mô hình hay không.
+4. **Khi mô hình đúng, IRL không vượt M1 như Bảng 1.** Theo Bảng 1, RMSE bearing của IRL chỉ bằng 16–23 % của M1; ở đây hai phương pháp ngang nhau (tỉ lệ khoảng 1.0). IRL bám vị trí còn kém hơn M1 (ε 0.21 m so với 0.13 m); bù lại, IRL có ưu điểm rõ ở góc hướng (mục 2.3).
+5. **Khi mô hình của M1 sai, IRL mới thể hiện giá trị** (mục 2.4). Chỉ cần mô hình lệch 10 %, M1 đã xuống cấp: ε lên 0.7–3.6 m, hoặc phân kỳ khi M1 bù lực cản quá tay. Điều này đúng cả khi tăng khuếch đại M1 lên 10 lần. IRL không dùng mô hình nên giữ nguyên ε 0.12–0.66 m. Đây là thông điệp đúng với tinh thần của Paper A, nhưng phải phát biểu chính xác: IRL **bền** với sai số mô hình, chứ không **tốt hơn** M1 khi mô hình đúng.
+6. **Có 6 câu nên hỏi thầy** (mục 4). Đó là những chỗ mà nếu ta tự quyết sai thì baseline "Paper A" của ta không còn là Paper A nữa. Quan trọng nhất là pha thu dữ liệu, và việc tầng thấp có thành phần bù mô hình hay không.
 
 ---
 
@@ -26,7 +27,7 @@ Tái tạo bằng Python, không có code gốc (code của nhóm tác giả đ�
 | Tầng cao: (9), (12)–(14), lịch co giãn (63) | Tái tạo khớp từng con số của Bảng 1 (bảng tự mâu thuẫn, xem 3.4) |
 | Tầng thấp: backstepping (15)–(17); M1 = (62); H∞ IRL off-policy, Algorithm 2 | |
 | Case 1, Case 2, 40 s, RK4 với dt = 1 ms | |
-| 48 test tự động; lời giải tham chiếu (ARE, phép lặp dùng mô hình) để đối chiếu | |
+| 49 test tự động; lời giải tham chiếu (ARE, phép lặp dùng mô hình) để đối chiếu | |
 
 ## 2. Kết quả
 
@@ -44,18 +45,18 @@ Tái tạo bằng Python, không có code gốc (code của nhóm tác giả đ�
 
 *Case 1, M1 (cam) so với IRL (xanh). (a) quỹ đạo kèm ảnh chụp đội hình; (b) sai số bearing; (c) kích thước đội hình; (d) bán kính sai số bám ε(t) = max_i ‖p_i − p_d,i‖; (e) sai số vận tốc; (f) lực surge. Case 2: `figures/report/case2_overview.png`. Ảnh động: `figures/report/case1_animation.gif`.*
 
-### 2.2 Bảng chỉ số (cấu hình chính, a_max = 5 m/s², có nhiễu δ)
+### 2.2 Bảng chỉ số (cấu hình chính, a_max = 5 m/s², khởi động mềm ω_d, có nhiễu δ)
 
 IRL: trung vị [min, max] trên 10 seed của pha học. Bảng đầy đủ: `docs/moc6_table.md`.
 
 | | Case 1, M1 | Case 1, IRL | Case 2, M1 | Case 2, IRL |
 |---|---|---|---|---|
-| RMSE bearing | 0.116 | 0.117 [0.114, 0.118] | 0.122 | 0.122 [0.120, 0.137] |
-| IAE | 1.54 | 1.56 [1.50, 1.65] | 1.68 | 1.69 [1.65, 2.45] |
-| ε_max khi t ≥ 5 s (m) | 0.13 | 0.21 [0.12, 0.60] | 0.13 | 0.48 [0.11, 0.66] |
-| \|z_r\| xác lập (rad/s) | 0.60 | 0.11 (seed đại diện) | 0.60 | 0.28 (seed đại diện) |
-| Tổng lực Σ∫\|τ\| | 1.16e5 | 1.26e5 [1.24e5, 1.67e5] | 2.40e5 | 2.57e5 [2.53e5, 3.53e5] |
-| max\|τ\| khi t ≥ 0.1 s | 3.7e3 | 7.5e3 [5.9e3, 1.4e4] | 4.0e3 | 6.3e3 [5.8e3, 2.4e4] |
+| RMSE bearing | 0.116 | 0.117 [0.115, 0.117] | 0.122 | 0.122 [0.120, 0.123] |
+| IAE | 1.54 | 1.56 [1.50, 1.60] | 1.68 | 1.68 [1.65, 2.11] |
+| ε_max khi t ≥ 5 s (m) | 0.13 | 0.21 [0.12, 0.60] | 0.13 | 0.34 [0.11, 0.66] |
+| \|z_r\| xác lập (rad/s) | 0.60 | 0.13 [0.02, 0.48] | 0.60 | 0.14 [0.03, 0.31] |
+| Tổng lực Σ∫\|τ\| | 1.17e5 | 1.25e5 [1.23e5, 1.55e5] | 2.42e5 | 2.55e5 [2.51e5, 3.23e5] |
+| max\|τ\| | 6.7e3 | 7.5e3 [5.9e3, 9.3e3] | 4.0e3 | 6.3e3 [5.8e3, 7.2e3] |
 | Khoảng cách nhỏ nhất giữa hai tàu (m) | 8.99 | 8.99 | 8.97 | 8.97 |
 
 Bảng 1 của Paper A: RMSE của M1 là 0.1136 (Case 1) và 0.2903 (Case 2); của IRL là 0.0178 và 0.0678. Số tuyệt đối không so được (mục 3.4), nên chỉ so **tỉ lệ IRL/M1**:
@@ -73,9 +74,28 @@ Bảng 1 của Paper A: RMSE của M1 là 0.1136 (Case 1) và 0.2903 (Case 2); c
 
    Cần nói rõ: Paper A có thể đã cài M1 khác ta (xem câu hỏi Q5).
 2. **IRL có ưu điểm thật ở góc hướng.** M1 không bù nhiễu, nên sai số yaw-rate xác lập là δ_r/k_r ≈ 0.6 rad/s, và góc hướng dừng ở khoảng 1.08 rad thay vì π/4. IRL có thành phần theo υ_d bù được một phần nhiễu, nên góc hướng về gần π/4. **Hình 6 của Paper A lại cho cả M1 về π/4**; ta chưa giải thích được điều này (Q5).
-3. **IRL bám vị trí kém hơn M1** (ε lớn hơn 1.5–3.5 lần), và có đỉnh lực lớn ở bước t = 0. Đỉnh này xuất hiện vì ω_d nhảy bậc lúc khởi động (z_r ≈ 7 rad/s) nhân với khuếch đại cỡ 10⁴.
+3. **IRL bám vị trí kém hơn M1** (ε lớn hơn 1.5–2.5 lần, tính theo trung vị). Trước đây IRL còn có đỉnh lực 5·10⁴ N ở t = 0: luật (14) cho ω_d nhảy bậc khoảng 7 rad/s lúc khởi động (góc hướng ban đầu lệch ψ₀ tới π/2), nhân với khuếch đại cỡ 10⁴. Ta đã thêm khởi động mềm cho ω_d trong 1 s (A4, áp dụng cho mọi phương pháp). Nhờ đó max\|τ\| của IRL giảm còn 6–9·10³ N, cùng bậc với M1, còn RMSE và góc hướng gần như không đổi.
 4. **Quá độ của ta nhỏ hơn Hình 8, 17, 20 của Paper A** (ở bài, z_υ lên tới hàng trăm và τ lên cỡ 10⁵). Lý do là ta giới hạn ‖Π‖ ≤ 5 m/s² (mục 3.3). Không có giới hạn này thì (13) cho gia tốc tham chiếu 300–470 m/s² ở giây đầu, phù hợp với các quá độ khổng lồ trong hình của bài.
-5. **Với đúng k_v = 0.1 của bài, không thể ra Hình 3 và 5.** Đội hình dao động suốt 40 s, và hai tàu tiến sát nhau tới 0.16–0.29 m (mục 3.1).
+5. **Với đúng k_v = 0.1 của bài, không thể ra Hình 3 và 5.** Đội hình dao động suốt 40 s, và hai tàu tiến sát nhau tới 0.29 m khi bám hoàn hảo, 0.72–0.78 m trong vòng kín với M1 (cạnh đội hình là 9 m; mục 3.1).
+
+### 2.4 M1 khi mô hình danh định sai
+
+Plant giữ nguyên. M1 tính lực từ một mô hình danh định lệch: M_n = (1 + e_M)M, C_n = (1 + e_M)C, D_n = (1 + e_D)D. IRL không dùng mô hình (nó học từ dữ liệu của plant thật ở Mốc 5), nên không bị ảnh hưởng. Ta chạy M1 với hai bộ khuếch đại: k của [L21], và k × 10 (để tránh câu hỏi "M1 hỏng chỉ vì khuếch đại thấp"). Lệnh chạy: `scripts/run_m1_mismatch.py`; bảng đầy đủ: `results/m1_mismatch/table.md`.
+
+ε_max khi t ≥ 5 s (m), Case 1 (Case 2 cho kết quả tương tự):
+
+| Sai số mô hình (M, D) | −30 % | −20 % | −10 % | 0 | +10 % | +20 % | +30 % | +30 %, −30 % | −30 %, +30 % |
+|---|---|---|---|---|---|---|---|---|---|
+| M1, k của [L21] | 9.7 | 8.4 | 3.2 | 0.13 | phân kỳ | phân kỳ | phân kỳ | 18.9 | 5.8 |
+| M1, k × 10 | 3.1 | 1.9 | 0.98 | **0.017** | 0.72 | phân kỳ | phân kỳ | 4.8 | phân kỳ |
+| IRL (không dùng mô hình), 10 seed | 0.21 [0.12, 0.60], không đổi theo sai số mô hình | | | | | | | | |
+
+![](figures/report/case1_mismatch.png)
+
+Đọc kết quả:
+- **Khi mô hình đúng, M1 khuếch đại cao là tốt nhất** (ε 0.017 m, nhỏ hơn IRL khoảng 12 lần). Phải nói thẳng điều này.
+- **Chỉ cần lệch 10 %, M1 đã kém IRL**, kể cả với khuếch đại × 10. Khi M1 bù lực cản quá tay (e_D > 0), phần bù thừa hoạt động như một lực cản âm, khoảng e_D·d₁₁(u) ≈ 19 N/(m/s) ở 5.66 m/s với e_D = 10 %. Con số này xấp xỉ khuếch đại k_u = 20 của [L21], và lực cản còn tăng theo u², nên vòng kín mất ổn định.
+- Như vậy, giá trị của IRL là **bền với sai số mô hình**: đúng tinh thần "model-free" của Paper A. Nó không nằm ở chỗ chính xác hơn bộ điều khiển dựa trên mô hình khi mô hình đúng.
 
 ## 3. Các thay đổi so với Paper A
 
@@ -93,7 +113,7 @@ Ba nhóm: (3.1) bài in sai, làm đúng như in thì không chạy; (3.2) bài 
 | S6 | M1 (62) với ζ = (0.5, 0.7, 0.5) | Sai số vận tốc xác lập ≈ δ/ζ ≈ 6 m/s; góc hướng dừng ở khoảng 3.65 rad (tàu gần như chạy ngược) | Hệ số (20, 12, 5) của bài gốc phương pháp [L21] (B-14); ζ của Paper A chạy như biến thể | Độ công bằng khi so M1 với IRL |
 | S7 | (14) với ψ của tàu thật | Với k_ω = 25 (theo [L21]), ψ_d tích phân một ω_d rất lớn trong lúc tàu thật chưa kịp quay, nên trôi tới khoảng 12 rad (tàu quay gần 2 vòng) | Dùng ψ_d của tàu ảo, k_ω = 3 (mục 4) | Quá độ góc hướng |
 
-**Bảng biến thể "làm đúng như bài" trên Case 1** (cùng pha thu dữ liệu và bước kiểm định của ta; `results/moc5_irl/case1_table.md`):
+**Bảng biến thể "làm đúng như bài" trên Case 1** (cùng pha thu dữ liệu và bước kiểm định của ta; `results/moc5_irl/case1_table.md`; bảng này chạy trước khi có khởi động mềm A4, nên cột max\|τ\| còn đỉnh ở t = 0, nhưng kết luận không đổi):
 
 | Biến thể (chỉ đổi một thứ so với cấu hình chính) | RMSE bearing | ε_max khi t ≥ 5 s | max\|τ\| | Kết quả |
 |---|---|---|---|---|
@@ -127,8 +147,9 @@ Biến thể "thu dữ liệu trong lúc chạy kịch bản đội hình" (U1) 
 | A1 | **‖Π‖ ≤ a_max = 5 m/s²** cho mọi phương pháp, kể cả M1 (B-16) | Không có giới hạn này thì gia tốc tham chiếu ban đầu là 300–470 m/s² (30–50 g), đẩy tầng thấp đã học ra khỏi vùng dữ liệu và gây phân kỳ. a_max = 3 cho hội tụ quá chậm |
 | A2 | Bước kiểm định và chấp nhận (U2) | Xem trên |
 | A3 | Chuẩn hóa R (S2), khởi tạo từ chính sách hành vi (S3) | Xem trên |
+| A4 | **Khởi động mềm cho ω_d**: ω_d = σ(t)·(14), σ là smoothstep tăng từ 0 lên 1 trong 1 s, cho mọi phương pháp (B-17) | Bỏ bước nhảy ω_d ≈ 7 rad/s ở t = 0, vốn sinh đỉnh lực 5·10⁴ N với IRL |
 
-Các thay đổi A1–A3 **không phải đóng góp của bài mới** (Đức chốt 27/11): chúng chỉ là chi tiết cài đặt để baseline chạy được, sẽ ghi trong phần cài đặt.
+Các thay đổi A1–A4 **không phải đóng góp của bài mới** (Đức chốt 27/11): chúng chỉ là chi tiết cài đặt để baseline chạy được, sẽ ghi trong phần cài đặt.
 
 ### 3.4 Chỗ tự mâu thuẫn trong bài (chỉ ghi nhận)
 
@@ -163,7 +184,7 @@ bash scripts/run_all.sh quick
 bash scripts/run_all.sh full
 
 # Từng phần:
-.venv/bin/python -m pytest -q                           # 48 test, khoảng 35 s
+.venv/bin/python -m pytest -q                           # 49 test, khoảng 35 s
 .venv/bin/python scripts/check_geometry.py              # Mốc 1: hình học, phân tích cản của k_v
 .venv/bin/python scripts/run_highlevel_only.py          # Mốc 2: tầng cao, quét k_v (cả 0.1 của bài)
 .venv/bin/python scripts/run_m1.py                      # Mốc 3: M1 và các biến thể (ζ của bài, M đầy đủ, k_v = 0.1)
@@ -171,6 +192,7 @@ bash scripts/run_all.sh full
 .venv/bin/python scripts/run_irl.py case1 --seeds 10    # Mốc 5: học IRL 10 seed (khoảng 10–25 phút)
 .venv/bin/python scripts/run_irl.py case1               # Mốc 5: biến thể đúng như bài (R = I, W = 0, cơ sở đúng chữ)
 .venv/bin/python scripts/run_moc6.py                    # Mốc 6: M1 so với IRL, 10 seed
+.venv/bin/python scripts/run_m1_mismatch.py             # M1 khi mô hình sai ±10–30 % (mục 2.4), khoảng 3 phút
 .venv/bin/python scripts/make_report_figures.py         # hình của báo cáo này, kể cả ảnh động
 ```
 
@@ -181,6 +203,7 @@ Hình của báo cáo (`results/report/`, bản chọn lọc ở `docs/figures/r
 | `<case>_overview.png` | 6 ô: quỹ đạo kèm ảnh chụp đội hình, sai số bearing, kích thước đội hình, ε(t), sai số vận tốc, lực surge; M1 và IRL trên cùng một ô | Hình 3/14, 5, 12, 8/17, 9/20 |
 | `<case>_yaw.png` | Góc hướng follower, M1 và IRL | Hình 6/16 |
 | `case1_learning.png` | Algorithm 2 trên từng follower: ‖Ŵ‖, sai số Bellman trên dữ liệu giữ lại, chi phí kiểm định và vòng được chọn | Hình 10/18, 11/19 |
+| `<case>_mismatch.png` (trong `results/m1_mismatch/`) | ε, \|z_u\| và góc hướng theo mức sai số mô hình của M1, so với dải IRL | (bài không có) |
 | `<case>_animation.gif` | Ảnh động M1 và IRL chạy cạnh nhau, đội hình đích p\* mờ phía sau | (bài không có) |
 
 Cách vẽ theo lối các bài cùng hướng: quỹ đạo kèm ảnh chụp đội hình ở các mốc thời gian, cộng đồ thị kích thước đội hình theo thời gian (như [L21] và Zhang et al. TASE 2024), và khoảng cách nhỏ nhất giữa các tàu theo thời gian (như Molnar–Ames 2021 và Naeem–Haque 2026 dùng cho phần an toàn). Hình khoảng cách nhỏ nhất đã có ở `figures/moc7/` cho giai đoạn 2.

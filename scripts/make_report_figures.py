@@ -92,8 +92,9 @@ def overview(name, LM, LI, seed, path):
         (axs[1, 2], "tau_u", "max_i |τ_u,i| (N, log)", "(f) lực surge (Hình 9)", True, None),
     ]
     for ax, key, yl, title, logy, ref in panels:
-        ax.plot(t, np.maximum(SM[key], 1e-6), color=C_M1, lw=1.4, label="M1 (dựa trên mô hình, [L21])")
-        ax.plot(t, np.maximum(SI[key], 1e-6), color=C_IRL, lw=1.4, label=f"IRL (seed {seed})")
+        # raw values (no floor clipping: a clipped floor shows up as a fake flat segment on log axes)
+        ax.plot(t, SM[key], color=C_M1, lw=1.4, label="M1 (dựa trên mô hình, [L21])")
+        ax.plot(t, SI[key], color=C_IRL, lw=1.4, label=f"IRL (seed {seed})")
         if ref:
             ax.plot(t, SI[ref], ":", color=C_REF, lw=1.4, label="s(p*) mong muốn")
         if logy:
@@ -101,7 +102,7 @@ def overview(name, LM, LI, seed, path):
         ax.set_title(title, fontsize=10)
         plots._style(ax, "Time (s)", yl)
         ax.legend(frameon=False, fontsize=8)
-    fig.suptitle(f"{name}: M1 so với IRL (k_v danh định, a_max = 5 m/s², có nhiễu δ)", fontsize=12)
+    fig.suptitle(f"{name}: M1 so với IRL (k_v danh định, a_max = 5 m/s², khởi động mềm ω_d 1 s, có nhiễu δ)", fontsize=12)
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)

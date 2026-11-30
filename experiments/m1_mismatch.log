@@ -1,0 +1,104 @@
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: overflow encountered in matmul
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+/home/d/projects/Paper_1/src/models/vessel.py:49: RuntimeWarning: overflow encountered in scalar power
+  d11 = 0.7225 + 1.3274 * au + 5.8664 * u ** 2
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: invalid value encountered in subtract
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: invalid value encountered in matmul
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+/home/d/projects/Paper_1/src/baselines/m1_model_based.py:47: RuntimeWarning: overflow encountered in scalar multiply
+  fbar = -np.array([C[0, 2] * r + D[0, 0] * u,
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: overflow encountered in matmul
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: invalid value encountered in add
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: overflow encountered in matmul
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: invalid value encountered in matmul
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+/home/d/projects/Paper_1/.venv/lib/python3.13/site-packages/numpy/linalg/_linalg.py:2784: RuntimeWarning: overflow encountered in dot
+  sqnorm = x.dot(x)
+/home/d/projects/Paper_1/src/models/vessel.py:49: RuntimeWarning: overflow encountered in scalar power
+  d11 = 0.7225 + 1.3274 * au + 5.8664 * u ** 2
+/home/d/projects/Paper_1/src/baselines/m1_model_based.py:48: RuntimeWarning: overflow encountered in scalar multiply
+  C[1, 2] * r + D[1, 1] * v + D[1, 2] * r,
+/home/d/projects/Paper_1/src/baselines/m1_model_based.py:48: RuntimeWarning: invalid value encountered in scalar add
+  C[1, 2] * r + D[1, 1] * v + D[1, 2] * r,
+/home/d/projects/Paper_1/src/baselines/m1_model_based.py:49: RuntimeWarning: overflow encountered in scalar multiply
+  C[2, 0] * u + C[2, 1] * v + D[2, 1] * v + D[2, 2] * r]) / self.m
+/home/d/projects/Paper_1/src/baselines/m1_model_based.py:49: RuntimeWarning: invalid value encountered in scalar add
+  C[2, 0] * u + C[2, 1] * v + D[2, 1] * v + D[2, 2] * r]) / self.m
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: invalid value encountered in subtract
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: invalid value encountered in add
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+/home/d/projects/Paper_1/src/models/vessel.py:49: RuntimeWarning: overflow encountered in scalar power
+  d11 = 0.7225 + 1.3274 * au + 5.8664 * u ** 2
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: invalid value encountered in matmul
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+/home/d/projects/Paper_1/src/models/vessel.py:49: RuntimeWarning: overflow encountered in scalar power
+  d11 = 0.7225 + 1.3274 * au + 5.8664 * u ** 2
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: invalid value encountered in matmul
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+/home/d/projects/Paper_1/.venv/lib/python3.13/site-packages/numpy/linalg/_linalg.py:2784: RuntimeWarning: overflow encountered in dot
+  sqnorm = x.dot(x)
+/home/d/projects/Paper_1/src/models/vessel.py:49: RuntimeWarning: overflow encountered in scalar power
+  d11 = 0.7225 + 1.3274 * au + 5.8664 * u ** 2
+/home/d/projects/Paper_1/src/baselines/m1_model_based.py:48: RuntimeWarning: overflow encountered in scalar multiply
+  C[1, 2] * r + D[1, 1] * v + D[1, 2] * r,
+/home/d/projects/Paper_1/src/baselines/m1_model_based.py:48: RuntimeWarning: invalid value encountered in scalar add
+  C[1, 2] * r + D[1, 1] * v + D[1, 2] * r,
+/home/d/projects/Paper_1/src/baselines/m1_model_based.py:49: RuntimeWarning: overflow encountered in scalar multiply
+  C[2, 0] * u + C[2, 1] * v + D[2, 1] * v + D[2, 2] * r]) / self.m
+/home/d/projects/Paper_1/src/baselines/m1_model_based.py:49: RuntimeWarning: invalid value encountered in scalar add
+  C[2, 0] * u + C[2, 1] * v + D[2, 1] * v + D[2, 2] * r]) / self.m
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: overflow encountered in matmul
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: invalid value encountered in subtract
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: invalid value encountered in add
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: overflow encountered in matmul
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+/home/d/projects/Paper_1/src/models/vessel.py:63: RuntimeWarning: invalid value encountered in matmul
+  nu_dot = M_INV @ (-coriolis(nu) @ nu - damping(nu) @ nu + tau + delta)
+| case | bộ điều khiển | sai số mô hình (M, D) | RMSE bearing | ε_max t≥5 (m) | \|z_u\| xác lập (m/s) | \|z_r\| xác lập (rad/s) | \|ψ − ψ₀\| cuối (rad) | max\|τ\| |
+|---|---|---|---|---|---|---|---|---|
+| case1 | IRL (10/10 seed) | không dùng mô hình | 0.117 [0.115, 0.117] | 0.209 [0.124, 0.598] | 0.18 [0.119, 0.515] | 0.127 [0.0173, 0.48] | 0.0926 [0.0114, 0.405] | 7.5e+03 [5.91e+03, 9.27e+03] |
+| case1 | M1, k của [L21] | -30%, -30% | 0.178 | 9.7 | 0.45 | 2.41 | 1.26 | 1.14e+03 |
+| case1 | M1, k của [L21] | -20%, -20% | 0.15 | 8.35 | 0.83 | 2.18 | 1.14 | 1.51e+03 |
+| case1 | M1, k của [L21] | -10%, -10% | 0.129 | 3.23 | 1.59 | 1.64 | 0.856 | 2.1e+03 |
+| case1 | M1, k của [L21] | +0%, +0% | 0.116 | 0.131 | 0.159 | 0.6 | 0.312 | 6.67e+03 |
+| case1 | M1, k của [L21] | +10%, +10% | **phân kỳ** (state diverged at t = 2.704 s) | | | | | |
+| case1 | M1, k của [L21] | +20%, +20% | **phân kỳ** (state diverged at t = 1.777 s) | | | | | |
+| case1 | M1, k của [L21] | +30%, +30% | **phân kỳ** (state diverged at t = 1.417 s) | | | | | |
+| case1 | M1, k của [L21] | +30%, -30% | 0.521 | 18.9 | 10.6 | 2.43 | 1.03 | 5.58e+04 |
+| case1 | M1, k của [L21] | -30%, +30% | 0.128 | 5.75 | 0.166 | 2.87 | 1.49 | 1.62e+03 |
+| case1 | M1, k × 10 | -30%, -30% | 0.153 | 3.08 | 1.94 | 0.135 | 0.0761 | 7.01e+03 |
+| case1 | M1, k × 10 | -20%, -20% | 0.13 | 1.89 | 1.3 | 0.104 | 0.0576 | 7.1e+03 |
+| case1 | M1, k × 10 | -10%, -10% | 0.121 | 0.98 | 0.645 | 0.0798 | 0.0429 | 7.26e+03 |
+| case1 | M1, k × 10 | +0%, +0% | 0.116 | 0.017 | 0.016 | 0.0603 | 0.0312 | 7.74e+03 |
+| case1 | M1, k × 10 | +10%, +10% | 0.112 | 0.722 | 0.681 | 0.0442 | 0.0281 | 1.07e+04 |
+| case1 | M1, k × 10 | +20%, +20% | **phân kỳ** (state diverged at t = 2.531 s) | | | | | |
+| case1 | M1, k × 10 | +30%, +30% | **phân kỳ** (state diverged at t = 1.883 s) | | | | | |
+| case1 | M1, k × 10 | +30%, -30% | 0.139 | 4.84 | 2 | 0.0646 | 0.0327 | 7.2e+03 |
+| case1 | M1, k × 10 | -30%, +30% | **phân kỳ** (state diverged at t = 16.394 s) | | | | | |
+| case2 | IRL (10/10 seed) | không dùng mô hình | 0.122 [0.12, 0.123] | 0.339 [0.11, 0.664] | 0.174 [0.103, 0.368] | 0.143 [0.033, 0.305] | 0.148 [0.0219, 0.386] | 6.26e+03 [5.79e+03, 7.19e+03] |
+| case2 | M1, k của [L21] | -30%, -30% | 0.158 | 9.29 | 1.18 | 2.42 | 1.27 | 1.67e+03 |
+| case2 | M1, k của [L21] | -20%, -20% | 0.144 | 8.7 | 0.843 | 2.17 | 1.14 | 1.84e+03 |
+| case2 | M1, k của [L21] | -10%, -10% | 0.137 | 3.64 | 1.63 | 1.63 | 0.882 | 3.91e+03 |
+| case2 | M1, k của [L21] | +0%, +0% | 0.122 | 0.131 | 0.159 | 0.602 | 0.314 | 3.96e+03 |
+| case2 | M1, k của [L21] | +10%, +10% | **phân kỳ** (state diverged at t = 2.808 s) | | | | | |
+| case2 | M1, k của [L21] | +20%, +20% | **phân kỳ** (state diverged at t = 1.799 s) | | | | | |
+| case2 | M1, k của [L21] | +30%, +30% | **phân kỳ** (state diverged at t = 1.435 s) | | | | | |
+| case2 | M1, k của [L21] | +30%, -30% | 0.321 | 24.2 | 22.5 | 0.155 | 0.124 | 3.22e+04 |
+| case2 | M1, k của [L21] | -30%, +30% | **phân kỳ** (state diverged at t = 1.493 s) | | | | | |
+| case2 | M1, k × 10 | -30%, -30% | 0.132 | 2.97 | 1.93 | 0.139 | 0.0971 | 6.04e+03 |
+| case2 | M1, k × 10 | -20%, -20% | 0.129 | 2.06 | 1.3 | 0.106 | 0.0695 | 6.04e+03 |
+| case2 | M1, k × 10 | -10%, -10% | 0.126 | 1.12 | 0.648 | 0.0806 | 0.0479 | 6.09e+03 |
+| case2 | M1, k × 10 | +0%, +0% | 0.122 | 0.0156 | 0.016 | 0.0603 | 0.0314 | 6.07e+03 |
+| case2 | M1, k × 10 | +10%, +10% | 0.119 | 0.868 | 0.688 | 0.0438 | 0.0323 | 6.41e+03 |
+| case2 | M1, k × 10 | +20%, +20% | 0.115 | 1.57 | 1.36 | 0.0363 | 0.033 | 7.38e+03 |
+| case2 | M1, k × 10 | +30%, +30% | **phân kỳ** (state diverged at t = 1.916 s) | | | | | |
+| case2 | M1, k × 10 | +30%, -30% | 0.13 | 4.46 | 2.02 | 0.0838 | 0.0562 | 6.65e+03 |
+| case2 | M1, k × 10 | -30%, +30% | 0.125 | 1.88 | 0.809 | 1.42 | 0.762 | 7.46e+03 |

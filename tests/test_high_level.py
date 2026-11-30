@@ -84,3 +84,24 @@ def test_safety_filter_hook_is_used(case1):
             return {i: np.zeros(2) for i in Pi_nom}, {"zeroed": True}
     L = run_perfect_tracking(case1, safety_filter=Zero(), t_end=1.0, log_every=100)
     assert np.allclose(L["p"][-1, 2:], L["p"][0, 2:])
+
+
+def test_soft_start_omega(case1):
+    """B-17: sigma(0) = 0, sigma(T_r) = 1, sigma_dot matches finite differences; with the ramp
+    omega_d(0) = 0 in the closed loop (no step of ~7 rad/s), without it |omega_d(0)| ~ 7."""
+    from src.high_level.followers import soft_start
+    assert soft_start(0.0, 1.0) == (0.0, 0.0) and soft_start(1.0, 1.0) == (1.0, 0.0)
+    for t in (0.1, 0.5, 0.9):
+        h = 1e-6
+        fd = (soft_start(t + h, 1.0)[0] - soft_start(t - h, 1.0)[0]) / (2 * h)
+        assert abs(fd - soft_start(t, 1.0)[1]) < 1e-6
+    assert soft_start(0.3, None) == (1.0, 0.0)
+    from src.baselines.m1_model_based import M1Controller
+    from src.sim.runner import run_closed_loop
+    import copy
+    L = run_closed_loop(case1, M1Controller(), t_end=0.01, log_every=1)
+    assert np.allclose(L["psi_d"][1], L["psi_d"][0], atol=1e-6)        # psi_d barely moves at t = 1 ms
+    cfg = copy.deepcopy(case1)
+    cfg["high_level"]["omega_ramp"] = None
+    L0 = run_closed_loop(cfg, M1Controller(), t_end=0.01, log_every=1)
+    assert np.abs(L0["psi_d"][1] - L0["psi_d"][0]).max() > 5e-3        # ~7 rad/s * 1 ms

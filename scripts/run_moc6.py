@@ -101,8 +101,8 @@ def main():
             rows.append("")
             # figures
             Y = lambda key: np.array([res[s][1][key] for s in seeds])
-            band(t, Y("e").clip(1e-6), OUT / f"{name}_bearing_error.png", "‖g − g*‖ (log)",
-                 f"{name}: bearing error, M1 vs IRL (cf. Fig. 5)", S1["e"].clip(1e-6), (rep, res[rep][1]["e"].clip(1e-6)), logy=True)
+            band(t, Y("e"), OUT / f"{name}_bearing_error.png", "‖g − g*‖ (log)",
+                 f"{name}: bearing error, M1 vs IRL (cf. Fig. 5)", S1["e"], (rep, res[rep][1]["e"]), logy=True)
             band(t, Y("eps"), OUT / f"{name}_eps.png", "ε(t) = max_i ‖p_i − p_d,i‖ (m)",
                  f"{name}: low-level tracking radius (input to phase 2)", S1["eps"], (rep, res[rep][1]["eps"]))
             band(t, Y("dmin"), OUT / f"{name}_min_distance.png", "min_{i≠j} ‖p_i − p_j‖ (m)",
