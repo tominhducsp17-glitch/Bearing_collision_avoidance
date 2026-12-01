@@ -7,6 +7,7 @@
                 ||Pi_i|| <= a_max as a 16-gon CIRCUMSCRIBING the disc (so a saturated Pi_nom
                 stays feasible and is returned unchanged when no CBF is violated; the bound
                 is then exceeded by at most 1/cos(pi/16) - 1 = 2 %).
+Banks (env.banks, src/safety/environment.py): HOCBF (**) per follower, margin d_safe + eps_i.
 Fast path: if Pi_nom satisfies every constraint it is the optimum and no QP is solved.
 Infeasible QP: one shared slack s >= 0 on the CBF rows only (acceleration bound kept hard),
 heavy penalty; the step is COUNTED as infeasible (an index of the paper, PLAN_phase2 §2).
@@ -19,9 +20,11 @@ from src.safety.cbf import pair_constraint
 
 
 class CBFFilter:
-    def __init__(self, d_min, eps, a1=1.0, a2=2.0, a_max=None, n_poly=16, rho=1e8):
-        """eps: dict {follower id: tracking radius} or a float (same for all followers)."""
+    def __init__(self, d_min, eps, a1=1.0, a2=2.0, a_max=None, n_poly=16, rho=1e8, d_safe=1.0):
+        """eps: dict {follower id: tracking radius} or a float (same for all followers).
+        d_safe: clearance of the REAL vessel to a bank (bank margin d_safe + eps_i, Mốc 8–9)."""
         self.d_min, self.eps, self.a1, self.a2 = d_min, eps, a1, a2
+        self.d_safe = d_safe
         self.a_max, self.rho = a_max, rho
         th = 2 * np.pi * np.arange(n_poly) / n_poly
         self.N = np.c_[np.cos(th), np.sin(th)]                 # outward normals of the polygon
@@ -37,7 +40,7 @@ class CBFFilter:
         fol = list(Pi_nom)
         nf = len(fol)
         x0 = np.concatenate([Pi_nom[i] for i in fol])
-        rows, rhs, hs, psis = [], [], [], []
+        rows, rhs, hs, psis, labels = [], [], [], [], []
         for a, i in enumerate(fol):
             pi, vi = virtual_states[i]
             for b in range(a + 1, nf):                         # follower-follower
@@ -47,12 +50,18 @@ class CBFFilter:
                                                self.a1, self.a2)
                 r = np.zeros(2 * nf)
                 r[2 * a:2 * a + 2], r[2 * b:2 * b + 2] = g, -g
-                rows.append(r), rhs.append(bb), hs.append(h), psis.append(ps)
+                rows.append(r), rhs.append(bb), hs.append(h), psis.append(ps), labels.append(f"pair {i}-{j}")
             for j, (pj, vj, aj) in (others or {}).items():      # leader-follower
                 g, bb, h, ps = pair_constraint(pi - pj, vi - vj, self.d_min + self._eps(i), self.a1, self.a2)
                 r = np.zeros(2 * nf)
                 r[2 * a:2 * a + 2] = g
-                rows.append(r), rhs.append(bb + g @ aj), hs.append(h), psis.append(ps)
+                rows.append(r), rhs.append(bb + g @ aj), hs.append(h), psis.append(ps), labels.append(f"leader {j}-{i}")
+            for bank in (getattr(env, "banks", None) or []) + (getattr(env, "obstacles", None) or []):  # (**)
+                for g, bb, h, ps in bank.hocbf_rows(pi, vi, self.d_safe + self._eps(i), self.a1, self.a2):
+                    r = np.zeros(2 * nf)
+                    r[2 * a:2 * a + 2] = g
+                    rows.append(r), rhs.append(bb), hs.append(h), psis.append(ps)
+                    labels.append(f"{type(bank).__name__} {i}")
         A_cbf, b_cbf = np.array(rows).reshape(-1, 2 * nf), np.array(rhs)
         A_acc, b_acc = self._accel_rows(nf)
         self.stats["steps"] += 1
@@ -71,6 +80,10 @@ class CBFFilter:
             self.stats["infeasible"] += 1
             info["infeasible"] = True
             x = self._solve_slack(x0, A_cbf, b_cbf, A_acc, b_acc)
+            res = A_cbf @ x - b_cbf
+            info["violated"] = [(labels[q], float(res[q]), float(hs[q]), float(psis[q]))
+                                for q in np.flatnonzero(res < -1e-6)]
+            info["rows"] = [(labels[q], float(res[q]), float(hs[q]), float(psis[q])) for q in range(len(labels))]
         info["active"] = int(np.sum(np.abs(A_cbf @ x - b_cbf) < 1e-6))
         return {i: x[2 * a:2 * a + 2].copy() for a, i in enumerate(fol)}, info
 
@@ -91,4 +104,18 @@ class CBFFilter:
         if A_acc is not None:
             A.append(np.c_[A_acc, np.zeros(len(b_acc))])
             b.append(b_acc)
-        return quadprog.solve_qp(G, a, np.vstack(A).T, np.concatenate(b))[0][:n]
+        for rho in (self.rho, 1e4, 1e2):           # quadprog can fail on badly scaled rows
+            G[-1, -1] = rho
+            try:
+                return quadprog.solve_qp(G, a, np.vstack(A).T, np.concatenate(b))[0][:n]
+            except ValueError:
+                continue
+        self.stats["slack_failed"] = self.stats.get("slack_failed", 0) + 1
+        x = x0.copy()                              # last resort: nominal, clipped to the polygon
+        if self.r_poly is not None:
+            for k in range(n // 2):
+                v = x[2 * k:2 * k + 2]
+                nv = np.linalg.norm(v)
+                if nv > self.a_max:
+                    x[2 * k:2 * k + 2] = v * self.a_max / nv
+        return x

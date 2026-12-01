@@ -139,8 +139,10 @@ from src.low_level.augmented_state import build_X                     # noqa: E4
 
 def run_closed_loop(cfg, controller, k_v=None, beta_eta=2.0, safety_filter=None, env=None,
                     t_end=None, log_every=10, disturbance=True, record_irl=False,
-                    high_level_uses="actual", a_max="config"):
-    """Followers are real vessels (Eq. (1)) driven by `controller.tau(eta, nu, eta_d, ups_d,
+                    high_level_uses="actual", a_max="config", leader_law=None):
+    """leader_law (Mốc 9, src/high_level/safe_scaling.py): callable (p_l, t) -> (v_l, a_l), called
+    once per step and held over the step (ZOH, like Pi); replaces the schedule of Eq. (9).
+    Followers are real vessels (Eq. (1)) driven by `controller.tau(eta, nu, eta_d, ups_d,
     ups_d_dot)`; their virtual vessels follow Eqs. (10)-(14), whose high-level law (13) uses
     the REAL positions/velocities. Leaders are kinematic (item 13).
     ZOH over each step: Pi, omega_d, tau and delta(t_k) (B-15).
@@ -179,7 +181,10 @@ def run_closed_loop(cfg, controller, k_v=None, beta_eta=2.0, safety_filter=None,
     for k in range(N + 1):
         t = k * dt
         p_l, xs, xd = unpack(x)
-        v_l = leader_velocities(p_l, t, F.v_c, F.schedule, F.C)
+        if leader_law is None:
+            v_l = leader_velocities(p_l, t, F.v_c, F.schedule, F.C)
+        else:
+            v_l, a_l = leader_law(p_l, t)
         p, p_dot, psi, r = {}, {}, {}, {}
         for a, i in enumerate(F.leaders):
             p[i], p_dot[i], psi[i], r[i] = p_l[a], v_l[a], F.psi0, 0.0
@@ -195,6 +200,8 @@ def run_closed_loop(cfg, controller, k_v=None, beta_eta=2.0, safety_filter=None,
         Pi_nom = {i: saturate_accel(compute_nominal_accel(i, ph, vh, F.nb, F.k_p, F.k_v), F.a_max)
                   for i in F.followers}
         vs, others = filter_inputs(F, p_l, v_l, t, xd)
+        if leader_law is not None:
+            others = {i: (p_l[a].copy(), v_l[a].copy(), a_l[a].copy()) for a, i in enumerate(F.leaders)}
         Pi, finfo = safety_filter.filter(Pi_nom, vs, env, t, others=others)
         n_qp += bool(finfo.get("qp", False))
         n_inf += bool(finfo.get("infeasible", False))
@@ -242,7 +249,7 @@ def run_closed_loop(cfg, controller, k_v=None, beta_eta=2.0, safety_filter=None,
 
         def f(tt, xx):
             pl, xss, xdd = unpack(xx)
-            dl = leader_velocities(pl, tt, F.v_c, F.schedule, F.C).ravel()
+            dl = (leader_velocities(pl, tt, F.v_c, F.schedule, F.C) if leader_law is None else v_l).ravel()
             ds = [vessel_rhs(xss[a], tau[i], delta) for a, i in enumerate(F.followers)]
             dd = [virtual_vessel_rhs(xdd[a], accel_to_Xi(Pi[i], xdd[a, 2], omega[i], xdd[a, 3:5]),
                                      omega[i]) for a, i in enumerate(F.followers)]

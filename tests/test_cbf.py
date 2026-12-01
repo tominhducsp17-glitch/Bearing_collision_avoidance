@@ -51,3 +51,22 @@ def test_leader_is_avoided_alone():
     lead = lambda t: {1: (np.array([-12.0 + 2.0 * t, 0.5]), np.array([2.0, 0.0]), np.zeros(2))}
     d = _simulate(filt, p, v, lambda p, v: {3: -2.0 * p[3] - 2.0 * v[3]}, T=12.0, others=lead)
     assert d.min() >= 2.3 - 1e-3
+
+
+def test_bank_hocbf_keeps_follower_inside_channel():
+    """A follower driven straight into the narrowing bank by its nominal input stays at
+    clearance >= margin when filtered (Mốc 9, lượt 2)."""
+    from src.safety.environment import StraightChannel
+    from src.safety.base import Environment
+    ch = StraightChannel([0, 0], [1, 0], W0=10.0, Wn=3.0, xi_in=10.0, L_taper=20.0, L_narrow=20.0)
+    env = Environment(banks=[ch])
+    f = CBFFilter(d_min=2.0, eps=0.5, a_max=5.0, d_safe=1.0)
+    p, v, dt = np.array([0.0, 6.0]), np.array([5.0, 0.0]), 0.002
+    clr = []
+    for k in range(int(10 / dt)):
+        Pi, _ = f.filter({3: np.array([0.0, 0.0])}, {3: (p, v)}, env, k * dt)
+        v = v + dt * Pi[3]
+        p = p + dt * v
+        clr.append(ch.clearance(p))
+    assert min(clr) >= 1.5 - 1e-2           # margin d_safe + eps = 1.5
+    assert f.stats["infeasible"] == 0

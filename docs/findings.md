@@ -94,3 +94,171 @@ Code: `src/safety/cbf.py` (HOCBF bậc 2), `src/safety/qp_filter.py` (QP tập t
 - ✅ **Hình log không còn cắt sàn ở 1e-6** (trước đây tạo ra một đoạn phẳng giả).
 - 💡 **M1 khi mô hình sai** (`scripts/run_m1_mismatch.py`): khi mô hình đúng, M1 với k × 10 là tốt nhất (ε 0.017 m). Chỉ cần lệch 10 %, M1 (cả k của [L21] lẫn k × 10) đã kém IRL; bù lực cản quá tay (e_D > 0) thì phân kỳ, vì phần bù thừa là một lực cản âm cỡ k_u. IRL không đổi (ε 0.12–0.66 m). Thông điệp cho báo cáo: IRL **bền** với sai số mô hình, chứ không **tốt hơn** M1 khi mô hình đúng.
 - 💡 **Vai trò của M1 trong bài mới:** chỉ là tầng thấp phụ (PLAN_phase2, Mốc 10). Tầng thấp chính là IRL; mọi so sánh chính là giữa các phương pháp an toàn ở tầng cao, với cùng một tầng thấp.
+
+## 1/12/2026: prototype Mốc 9, lượt 1 (`scripts/proto_moc9.py`, `results/proto_moc9/`)
+
+**Thiết lập:** Case 1, bám hoàn hảo (tàu ảo = tàu thật), kênh thẳng theo v_c.
+- Nửa bề rộng 22.3 m → 5.38 m; nửa bề ngang của đội hình danh định là 6.36 m, nên đội hình danh định không lọt.
+- Vát cosin dài 40 m, đoạn hẹp dài 30 m.
+- QP vô hướng chọn β: ràng buộc bờ HOCBF bậc 1 cho mọi điểm đích, D = 1.0 m (leader) và 1.9 m (follower, có ε = 0.9); s ≥ 0.35 s_nom; |β| ≤ 0.6.
+- Follower chỉ có CBF tàu–tàu (CBFFilter), chưa có CBF bờ.
+
+**Kết quả:**
+
+| Cách chọn β | Clearance nhỏ nhất | Kích thước s | QP leader vô nghiệm | Khoảng cách cặp nhỏ nhất | RMSE bearing (t > 10 s) |
+|---|---|---|---|---|---|
+| β = 0 | −0.98 m (chạm bờ) | giữ 6.36 | — | — | — |
+| Lịch (63) của Paper A | −13.6 m | giãn lên 19 | — | — | — |
+| QP | 1.90 m với mọi tàu (đúng bằng D) | co 6.36 → 3.29, giãn lại 6.34 | 0 / 401 | 4.44 m | 0.0026 |
+
+**Quét độ dài đoạn vát L và β_max** (số bước QP leader vô nghiệm, trên 401 bước):
+
+| L (m) | β_max = 0.3 | β_max = 0.6 |
+|---|---|---|
+| 15 | 21 | 18 |
+| 25 | 17 | 10 |
+| 40 | 11 | 0 |
+| 60 | 0 | 0 |
+
+Khi vô nghiệm, chọn β = cận dưới (co nhanh nhất). Clearance vẫn dương, trừ L = 15: còn 0.44 m với leader và 0.6 m với follower, đã ăn vào biên D.
+
+Đây là bằng chứng số cho giả thiết B3 của Định lý 2: bờ áp vào nhanh hơn khả năng co thì mất khả thi.
+
+**Chỗ cần ghi nhớ:**
+- Follower chạm bờ ở t = 1.7–2.8 s trong bản đầu là do quá độ bearing ban đầu (follower xuất phát lệch đích), cộng kênh đặt quá sát. Đây là dạng U5, đã tránh bằng cách nới kênh đầu.
+- Trong đoạn hẹp, follower bám đích tốt (sai số bearing khoảng 0.003), nên chưa cần CBF bờ riêng cho follower trong kịch bản này. Kết luận này chưa đúng khi có tầng thấp thật.
+
+**Lượt sau:**
+1. CBF bờ cho follower trong CBFFilter.
+2. Kịch bản S2 (vật cản trên trục), cùng phát hiện và thoát deadlock.
+3. Cắm tầng thấp IRL hoặc M1 vào, với ε đã hiệu chuẩn.
+
+## 1/12/2026: prototype Mốc 9, lượt 2 (CBF bờ cho follower)
+
+**Code:**
+- `src/safety/environment.py`: `StraightChannel`, kênh thẳng có vát cosin. Có `first_order` (cho QP của leader) và `hocbf_rows` (HOCBF bậc 2 với bờ, (**): g·Π ≥ −w''(u·v)² − (a1 + a2)ḣ − a1a2 h).
+- `CBFFilter`: thêm tham số `d_safe` và các hàng ràng buộc bờ lấy từ `env.banks`. Biên là d_safe + ε_i.
+- Test mới trong `tests/test_cbf.py`: follower bị lệnh danh định đẩy thẳng vào bờ đang hẹp lại vẫn giữ clearance ≥ biên. Tổng 50 test qua.
+
+**S1** (kênh như lượt 1, đoạn vát 40 m, β_max = 0.6):
+
+| Cách | Clearance nhỏ nhất | Kích thước s | RMSE bearing | Số bước QP follower |
+|---|---|---|---|---|
+| β = 0 + CBF bờ cho follower | leader **−0.98 m** (leader là điểm động học, không được lọc); follower 1.89 m | giữ 6.36 | **0.061** (đội hình méo) | 1156 |
+| QP β + CBF bờ | 1.90 m với mọi tàu | 6.36 → 3.29 → 6.34 | **0.0055** | 992 |
+
+Nhận xét: chỉ lọc CBF ở follower thì không đủ. Nó chỉ dồn méo vào hình dạng đội hình, và tàu dẫn vẫn chạm bờ. Đây là luận cứ cho Đ1.
+
+**S1-hẹp-đầu** (nửa bề rộng ban đầu 18.26 m; follower 3 bắt đầu cách bờ 2.71 m, lớn hơn D = 1.9 m nên A2 được thỏa):
+
+| Cách | Clearance nhỏ nhất của follower |
+|---|---|
+| QP β, không CBF bờ | 1.32 m (thủng biên D lúc t ≈ 2.3 s, trong quá độ bearing, U5) |
+| QP β + CBF bờ | **1.90 m** |
+
+Nghĩa là QP của leader chỉ lo đội hình *đích*. CBF bờ ở follower lo phần tàu ảo lệch khỏi đích. Hai lớp cần nhau.
+
+Không có bước nào vô nghiệm, ở cả hai QP và trong mọi cấu hình trên.
+
+**Chưa làm:**
+- Bản baseline "chỉ CBF, cả leader cũng được lọc" (để thấy kẹt hoặc méo).
+- S2 (vật cản trên trục) và thoát deadlock: lượt 3.
+- Tầng thấp thật: lượt 4.
+
+## 1/12/2026: prototype Mốc 9, lượt 3 (S2: vật cản trên đường đi của một tàu; deadlock)
+
+**Code:**
+- `CircleObstacle` trong `src/safety/environment.py`. Bộ lọc follower nhận `env.obstacles`.
+- `scripts/proto_moc9_s2.py`: QP của leader có 2 biến (β, κ), với κ ∈ [0, 1] là hệ số tốc độ tiến.
+  - (β, κ) = (0, 0) luôn khả thi khi đang ở trong tập an toàn, nên **QP của leader không bao giờ vô nghiệm**; deadlock lộ ra dưới dạng κ → 0.
+- **Thoát deadlock:**
+  - phát hiện: κ < 0.2 liên tục 1 s;
+  - thoát: co chủ động với β_nom = −0.15, tối đa 4 s, dừng sớm khi κ > 0.9;
+  - hai lần kích hoạt cách nhau ít nhất 3 s.
+- **Baseline "percbf":** kích thước cố định; mỗi leader lọc vận tốc riêng bằng CBF bậc 1; follower lọc HOCBF. Chạy với tham số mặc định, không chỉnh.
+
+**S2** (vật cản R = 2 m trên đường đi của leader 2, ở mép đội hình):
+
+| Cách | Tâm qua vật cản +20 m | Kích thước s | Góc leader lệch tối đa | Clearance |
+|---|---|---|---|---|
+| percbf | 31.5 s; leader 2 kẹt sau vật cản khoảng 17 s | 6.36 → **69**, không hồi lại | **43°** | ≥ D |
+| Của ta | **19.6 s** | co 3.25, giãn lại 6.36 | 0° | ≥ D |
+
+Ghi chú:
+- Đội hình của percbf bị phá vĩnh viễn: leader 1 đi tiếp, đội hình đích bị kéo giãn theo.
+- Ở của ta: κ xuống 0.08 trong khoảng 11–15 s; cơ chế thoát kích hoạt 1 lần nhưng không cần thiết (bản không có cơ chế thoát cũng qua).
+- Ở S2, RMSE bearing **không phản ánh** được độ méo: 0.005 (percbf) so với 0.02 (của ta). Lý do là đội hình đích luôn được dựng lại từ hai leader, mà cặp leader không phải một cạnh bearing.
+- Trong bài phải dùng thêm chỉ số hình dạng: kích thước, góc của cặp leader, và thời gian qua vật cản.
+
+**S2b** (vật cản trên đường đi của follower 3), báo trung thực:
+
+| Cách | Kết quả |
+|---|---|
+| percbf | qua lúc 18.9 s; follower tự trượt vòng qua vì lệnh bearing có thành phần ngang; RMSE 0.118 |
+| Của ta, không có cơ chế thoát | **kẹt** (κ = 0, đứng yên trước vật cản; đây là deadlock đối xứng đúng nghĩa, vì đích của follower 3 lao thẳng vào tâm vật cản, nên g·r = 0 và β vô dụng) |
+| Của ta, có cơ chế thoát | qua lúc 21.7 s; s nhỏ nhất 2.44; RMSE 0.131 (max 0.49): **không tốt hơn percbf** |
+
+Kết luận cho bài:
+1. Dùng S1 (kênh thắt) và S2 (vật cản chặn leader) làm kịch bản chính.
+2. S2b cho thấy cơ chế thoát bằng co là cần (không có nó thì kẹt), nhưng cái giá là quá độ bearing lớn. Nếu muốn đưa vào bài, phải làm mượt (co chậm hơn, hoặc chỉ co tới khi g·r ≠ 0).
+3. Chỉ số hình dạng phải thay cho RMSE bearing khi so với các phương pháp lọc từng tàu.
+
+**Lượt 4:** cắm tầng thấp IRL hoặc M1 vào S1 và S2, với ε đã hiệu chuẩn; kiểm (c) ε thật ≤ ε giả định.
+
+## 1/12/2026: prototype Mốc 9, lượt 4 (tàu thật, tầng thấp M1 và IRL seed 6)
+
+**Code:**
+- `src/high_level/safe_scaling.py`: `SafeScalingQP` (của ta), `PerLeaderCBF`, `FixedScale`.
+- `run_closed_loop(..., leader_law=...)`: luật leader gọi mỗi bước và giữ hằng trong bước; gia tốc leader đưa vào bộ lọc follower lấy bằng sai phân.
+- `scripts/run_moc9_closed.py`: 8 lượt chạy song song, khoảng 45 s. Kết quả ở `results/moc9/` (table.md, metrics.json, moc9_S1.png, moc9_S2.png).
+- `CBFFilter._solve_slack`: thử lại với ρ nhỏ hơn khi quadprog báo vô nghiệm sai do thang đo; nếu vẫn lỗi thì trả lệnh danh định đã bão hòa và đếm `slack_failed`.
+
+**Kết quả** (biên D = 1 m + ε giả định; ε giả định = 0.15 m với M1, 0.9 m với IRL):
+
+| | S1 fixed | S1 của ta | S2 percbf | S2 của ta |
+|---|---|---|---|---|
+| bờ/vật cản min, tàu thật | **−0.98** (leader chạm bờ) | 1.15 (M1) / 1.90 (IRL) | 1.00 | 1.12 |
+| giữa tàu min | 6.1–6.6 | 4.6–5.5 | 8.7 | 4.6 |
+| kích thước s | 6.36 | co 4.00 (M1) / 3.30 (IRL), giãn lại 6.35 | **6.36 → 62** (đội hình vỡ) | co 3.24, giãn lại 6.36 |
+| qua vật cản | — | — | 29.9 s | **19.4 s** |
+| góc leader lệch max | — | — | **43°** | 0° |
+| ε thật | 0.13 (M1), 0.30 (IRL) | như fixed | như fixed | như fixed |
+
+Kiểm (c) đạt ở mọi lượt: ε thật luôn nhỏ hơn ε giả định.
+
+Ghi chú:
+- **M1 có ε nhỏ nên co ít hơn** (4.00 so với 3.30). Đây là minh họa cho vai trò (ii) của M1 trong PLAN Mốc 10: biên ε quyết định mức bảo thủ.
+- **Còn mở:** ở S2 của ta, QP của follower vô nghiệm 90–91 bước trên 40001 (phải dùng slack), dù an toàn thật vẫn giữ. Cần xem cặp ràng buộc nào xung đột: có thể là CBF vật cản và CBF với leader 2 khi leader 2 lách sát vật cản. Đây là chỗ U3 (khả thi của follower).
+- ε giả định 0.9 m của IRL bảo thủ so với ε thật 0.30 m ở các kịch bản này. Có thể hiệu chuẩn lại theo kịch bản (phương án 1 của Mốc 8) để giảm mức co.
+
+Hình: bản đồ trong hệ trục kênh, có ảnh chụp đội hình mỗi 3 s; chấm đỏ là tàu thật vi phạm; 4 đồ thị thời gian ở hàng dưới.
+
+## 1/12/2026: Mốc 9, lượt 5 (xử lý 90 bước QP follower vô nghiệm ở S2)
+
+**Nguyên nhân** (gắn nhãn cho từng ràng buộc của `CBFFilter`, rồi chẩn đoán):
+- Các ràng buộc xung đột là **leader–follower** (2–3, 1–4, 2–4), không phải vật cản. Tại thời điểm đó các cặp còn cách nhau xa (h = 75–155).
+- Trong khoảng t = 13.2–13.3 s, QP của leader cho (β, κ) gần như bang-bang. Vận tốc leader vì vậy đổi gần tức thời, và gia tốc leader (sai phân) lên tới 25–35 m/s².
+- Gia tốc này nằm ở vế phải của HOCBF leader–follower. Follower bị chặn ‖Π‖ ≤ 5 nên không theo kịp.
+
+**Sửa:**
+1. **Giới hạn tốc độ đổi trong QP của leader:** |β̇| ≤ 0.2/s², |κ̇| ≤ 0.5/s.
+   - Với hai giới hạn này, ‖a_l‖ ≤ ‖v_c‖|κ̇| + ‖r‖|β̇| + |β|‖ṙ‖, khoảng ≤ 4.5 m/s².
+   - Nếu giới hạn xung đột với ràng buộc an toàn, giới hạn bị bỏ một bước và bước đó được đếm.
+   - Về lý thuyết, đây là "chặn độ giật" mà U1 cần: tham chiếu có gia tốc và độ giật bị chặn, nên ε của tầng thấp bị chặn.
+2. **α của QP leader: 1 → 0.4.** Với α = 1, leader để tới sát vật cản mới đòi phanh khoảng ‖v_c‖·α = 5.7 m/s², vượt khả năng của κ̇ ≤ 0.5/s (2.8 m/s²), nên giới hạn tốc độ đổi bị bỏ 848 bước và gia tốc vọt tới 215 m/s². Với α = 0.4 thì leader phanh sớm hơn.
+
+**Kết quả sau sửa** (8 lượt):
+- QP follower vô nghiệm: **0** ở mọi lượt (trước đó 90–91).
+- Gia tốc leader max: của ta **3.2–3.4 m/s²**; baseline CBF từng tàu 10.7 m/s².
+- Kiểm (a) và (c) đạt ở mọi lượt của ta.
+
+| | Bờ/vật cản min | Giữa tàu min | s nhỏ nhất | Qua vật cản |
+|---|---|---|---|---|
+| S1 của ta | 1.42 m (M1) / 2.04 m (IRL) | 3.3–3.5 m | 2.36–2.51 | — |
+| S2 của ta | 2.08 m | 3.2 m | 2.26 | 20.75 s (percbf vẫn là 29.85 s) |
+
+Cái giá: đội hình co sâu hơn (trước khoảng 3.3) và đi qua chậm hơn khoảng 1 s. Giới hạn tốc độ đổi vẫn bị bỏ ở 98 bước (S1, IRL) và 575 bước (S2), nhưng gia tốc leader vẫn nhỏ. Có thể đó là lúc s chạm cận s_min; chưa kiểm.
+
+**Hệ quả cho bài:**
+- Lớp leader phải có chặn tốc độ đổi, nếu không thì khả thi của follower (A1) hỏng, kể cả khi các tàu còn cách xa nhau.
+- Đây là một điều kiện ghép giữa hai lớp. Nên ghi vào Định lý 1 (A1) và Định lý 2: giới hạn tốc độ đổi, cùng điều kiện α_leader·‖v_c‖ ≤ κ̇_max‖v_c‖.
