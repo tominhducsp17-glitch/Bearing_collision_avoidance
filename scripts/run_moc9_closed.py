@@ -9,6 +9,8 @@ Kiểm: (a) tàu thật cách nhau >= d_min, cách bờ/vật cản >= d_safe; (
 
 Chạy:   .venv/bin/python scripts/run_moc9_closed.py          (khoảng 3–5 phút, 8 lượt song song)
         .venv/bin/python scripts/run_moc9_closed.py --plot   (chỉ vẽ lại từ results/moc9/*.npz)
+        .venv/bin/python scripts/run_moc9_closed.py --calib  (hiệu chuẩn ε theo kịch bản, 44 lượt, ~4 phút;
+                                                              sau đó chạy lại lệnh đầu để dùng ε_cal)
 """
 import json
 import sys
@@ -36,10 +38,62 @@ from proto_moc9_s2 import make_s2                                        # noqa:
 OUT = ROOT / "results" / "moc9"
 W_DIR = ROOT / "results" / "moc5_irl"
 SEED = 6
+T0 = 8.0          # A3 đã hạ: ‖p - p_d‖ <= ε chỉ đòi cho t >= T0 (sau quá độ hội tụ ban đầu)
 D_SAFE = 1.0
 T_END = 40.0
 RUNS = [("S1", "fixed"), ("S1", "ours"), ("S2", "percbf"), ("S2", "ours")]
 CTRLS = ["M1", "IRL"]
+
+
+CALIB = ROOT / "results" / "moc9" / "calib.json"
+
+
+def eps_from_calib(scen, ctrl, sc):
+    """ε giả định: bản hiệu chuẩn theo kịch bản nếu có (results/moc9/calib.json), nếu không thì config."""
+    if CALIB.exists():
+        c = json.loads(CALIB.read_text())
+        if scen in c.get("eps_cal", {}):
+            return c["eps_cal"][scen][ctrl]
+    return sc["eps"][ctrl]
+
+
+def calibrate(margin=1.10):
+    """Phương án 1 (Mốc 8, Đức chốt 27/11): ε_cal = (1 + 10 %) · sup ε thật trên mọi seed IRL (và M1),
+    đo với phương pháp của ta ở ε của config; rồi chạy lại với ε_cal và kiểm (c) trên mọi seed."""
+    cfg = load_case(ROOT / "config" / "case1.yaml")
+    sc = cfg["safety"]
+    scens = ("S1", "S2")
+    jobs = [(sn, "ours", "IRL", sd, sc["eps"]["IRL"], False) for sn in scens for sd in range(10)]
+    jobs += [(sn, "ours", "M1", SEED, sc["eps"]["M1"], False) for sn in scens]
+    with ProcessPoolExecutor(min(len(jobs), 16)) as ex:
+        stage_a = dict(ex.map(_one, jobs))
+    eps_cal = {sn: {} for sn in scens}
+    for sn in scens:
+        for ctrl in ("M1", "IRL"):
+            vals = [v["eps_settled"] for k, v in stage_a.items() if k.startswith(f"{sn}_ours_{ctrl}_") and "eps_settled" in v]
+            eps_cal[sn][ctrl] = round(margin * max(vals), 3)
+    jobs = [(sn, "ours", "IRL", sd, eps_cal[sn]["IRL"], False) for sn in scens for sd in range(10)]
+    jobs += [(sn, "ours", "M1", SEED, eps_cal[sn]["M1"], False) for sn in scens]
+    with ProcessPoolExecutor(min(len(jobs), 16)) as ex:
+        stage_b = dict(ex.map(_one, jobs))
+    CALIB.write_text(json.dumps({"margin": margin, "eps_config": sc["eps"], "eps_cal": eps_cal,
+                                 "stage_a": stage_a, "stage_b": stage_b}, indent=1))
+    lines = [f"# Hiệu chuẩn ε theo kịch bản (ε_cal = {margin:.2f} · sup_(t >= {T0:.0f} s) ε thật, 10 seed IRL + M1)\n",
+             "A3 đã hạ: chỉ đòi ‖p - p_d‖ <= ε với t >= T0; trong [0, T0] đội ở xa bờ/vật cản (cột cuối).\n",
+             "| kịch bản | tầng thấp | ε config | sup ε (A, t ≥ T0) | ε_cal | sup ε (B, t ≥ T0) | (c') B mọi seed | (a) B mọi seed | "
+             "s min A → B (trung vị) | qua vật cản A → B (trung vị) | clearance min trong [0, T0] |", "|" + "---|" * 11]
+    for sn in scens:
+        for ctrl in ("M1", "IRL"):
+            A = [v for k, v in stage_a.items() if k.startswith(f"{sn}_ours_{ctrl}_")]
+            B = [v for k, v in stage_b.items() if k.startswith(f"{sn}_ours_{ctrl}_")]
+            med = lambda R, key: np.median([r[key] for r in R if r.get(key) is not None]) if R else np.nan
+            lines.append(f"| {sn} | {ctrl} | {sc['eps'][ctrl]} | {max(r['eps_settled'] for r in A):.3f} | {eps_cal[sn][ctrl]} | "
+                         f"{max(r['eps_settled'] for r in B):.3f} | {'✅' if all(r['eps_ok_settled'] for r in B) else '❌'} | "
+                         f"{'✅' if all(r['clear_ok'] and r['pair_ok'] for r in B) else '❌'} | "
+                         f"{med(A, 's_min'):.2f} → {med(B, 's_min'):.2f} | {med(A, 't_pass'):.2f} → {med(B, 't_pass'):.2f} | "
+                         f"{min(r['clear_min_before_T0'] for r in B):.1f} m |")
+    (OUT / "calib.md").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
 
 
 def scenario(cfg, name):
@@ -60,12 +114,14 @@ def frame(cfg):
 
 
 def _one(job):
-    scen, method, ctrl_name = job
+    """job = (scen, method, ctrl) or (scen, method, ctrl, seed, eps, save)."""
+    scen, method, ctrl_name = job[:3]
+    seed, eps_over, save = (job[3], job[4], job[5]) if len(job) > 3 else (SEED, None, True)
     cfg = load_case(ROOT / "config" / "case1.yaml")
     cfg["sim"]["t_end"] = T_END
     F = Formation(cfg)
     sc = cfg["safety"]
-    eps = sc["eps"][ctrl_name]
+    eps = eps_from_calib(scen, ctrl_name, sc) if eps_over is None else eps_over
     env, item = scenario(cfg, scen)
     items = env.banks + env.obstacles
     D = [D_SAFE] * F.nl + [D_SAFE + eps] * len(F.followers)
@@ -74,19 +130,20 @@ def _one(job):
     if ctrl_name == "M1":
         ctrl = M1Controller()
     else:
-        Wz = np.load(W_DIR / f"case1_seed{SEED}_W.npz")
+        Wz = np.load(W_DIR / f"case1_seed{seed}_W.npz")
         ctrl = IRLController({int(k[2:]): Wz[k] for k in Wz.files}, LinearBasis(BASIS["main"]),
                              cfg["low_level"]["beta_eta"])
     filt = CBFFilter(sc["d_min"], eps, sc["alpha1"], sc["alpha2"], cfg["high_level"]["a_max"], d_safe=D_SAFE)
-    tag = f"{scen}_{method}_{ctrl_name}"
+    tag = f"{scen}_{method}_{ctrl_name}" + ("" if save else f"_seed{seed}_eps{eps:.3f}")
     try:
         L = run_closed_loop(cfg, ctrl, safety_filter=filt, env=env, leader_law=law, log_every=50)
     except FloatingPointError as ex:
         return tag, {"diverged": str(ex)}
     lg = {k: np.array(v)[::50] for k, v in law.log.items() if k != "v_l"}       # law được gọi mỗi bước
-    np.savez_compressed(OUT / f"{tag}.npz", t=L["t"], p=L["p"], psi=L["psi"], p_d=L["p_d"],
-                        p_star=L["p_star"], law_t=lg["t"], beta=lg["beta"], kappa=lg["kappa"],
-                        s=lg["s"], esc=lg["esc"])
+    if save:
+        np.savez_compressed(OUT / f"{tag}.npz", t=L["t"], p=L["p"], psi=L["psi"], p_d=L["p_d"],
+                            p_star=L["p_star"], law_t=lg["t"], beta=lg["beta"], kappa=lg["kappa"],
+                            s=lg["s"], esc=lg["esc"])
     t, P = L["t"], L["p"]
     fol = np.asarray(F.followers) - 1
     clr = np.array([[item.clearance(q) for q in Pk] for Pk in P])
@@ -103,6 +160,8 @@ def _one(job):
         "clear_real_min": float(clr.min()), "clear_ok": bool(clr.min() >= D_SAFE - 1e-6),
         "pair_real_min": float(dpair.min()), "pair_ok": bool(dpair.min() >= sc["d_min"]),
         "eps_max": float(eps_t.max()), "eps_assumed": eps, "eps_ok": bool(eps_t.max() <= eps),
+        "eps_settled": float(eps_t[t >= T0].max()), "eps_ok_settled": bool(eps_t[t >= T0].max() <= eps),
+        "clear_min_before_T0": float(clr[t < T0].min()),
         "s_min": float(lg["s"].min()), "s_end": float(lg["s"][-1]), "kappa_min": float(lg["kappa"].min()),
         "t_pass": float(passed[0]) if len(passed) else None, "lead_angle_max_deg": float(np.degrees(np.abs(ang).max())),
         "bearing_rmse_t>10": float(np.sqrt(np.mean(e[t > 10] ** 2))),
@@ -203,7 +262,7 @@ def plot_all(metrics):
         panels = [("khoảng cách tàu thật tới bờ/vật cản (m)", "clr", D_SAFE),
                   ("kích thước đội hình s", "s", None),
                   ("khoảng cách nhỏ nhất giữa hai tàu thật (m)", "pair", cfg["safety"]["d_min"]),
-                  ("sai số bám ε(t) = max‖p − p_d‖ (m)", "eps", None)]
+                  ("sai số bám ε(t) = max‖p − p_d‖ (m); ngang: ε giả định", "eps", None)]
         for c, (ttl, key, thr) in enumerate(panels):
             ax = fig.add_subplot(gs[2, c])
             for m, col in zip(methods, ("#7f7f7f", "#2ca02c")):
@@ -228,7 +287,9 @@ def plot_all(metrics):
                 ax.text(t[-1], thr, " ngưỡng", color="r", fontsize=7, va="bottom", ha="right")
             if key == "eps":
                 for ctrl, ls in (("IRL", "-"), ("M1", "--")):
-                    ax.axhline(cfg["safety"]["eps"][ctrl], color="k", lw=0.7, ls=ls, alpha=0.5)
+                    ax.axhline(eps_from_calib(scen, ctrl, cfg["safety"]), color="k", lw=0.7, ls=ls, alpha=0.5)
+                ax.axvline(T0, color="k", lw=0.6, ls=":")
+                ax.text(T0, ax.get_ylim()[1] * 0.95, " T0", fontsize=7)
             if key == "clr" and scen == "S1":
                 ax.set_ylim(-3, 12)
             ax.set_title(ttl, fontsize=9), ax.set_xlabel("t (s)"), ax.grid(alpha=0.3)
@@ -265,6 +326,9 @@ def table(metrics):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    if "--calib" in sys.argv:
+        calibrate()
+        return
     if "--plot" in sys.argv:
         metrics = json.loads((OUT / "metrics.json").read_text())
     else:

@@ -262,3 +262,33 @@ Cái giá: đội hình co sâu hơn (trước khoảng 3.3) và đi qua chậm 
 **Hệ quả cho bài:**
 - Lớp leader phải có chặn tốc độ đổi, nếu không thì khả thi của follower (A1) hỏng, kể cả khi các tàu còn cách xa nhau.
 - Đây là một điều kiện ghép giữa hai lớp. Nên ghi vào Định lý 1 (A1) và Định lý 2: giới hạn tốc độ đổi, cùng điều kiện α_leader·‖v_c‖ ≤ κ̇_max‖v_c‖.
+
+## 1/12/2026: Mốc 9, lượt 6 (hiệu chuẩn ε theo kịch bản; cân bằng giả thiết)
+
+**Lần 1, đúng phương án 1** (ε_cal = 1.1 · sup ε trên toàn lượt chạy, 10 seed IRL): **âm tính**.
+- sup ε = 0.739 m (seed 4), nên ε_cal = 0.81, gần bằng 0.9; mức co không đổi.
+- Hai lý do:
+  1. ε lớn nhất rơi vào **quá độ ban đầu**: t = 2.75 s (seed 4), 4.0 s (seed 7). Sau 8 s chỉ còn ≤ 0.45.
+  2. Với α_leader = 0.4, mức co chạm sàn s_min. Vậy độ co do α quyết định, không do ε.
+
+**Quét (β̇_max, κ̇_max, α_leader)**, chỉ S1/S2, IRL seed 6:
+- β̇_max không ảnh hưởng độ co. β̇_max ≥ 0.4 thì không còn bước nào phải bỏ giới hạn ở S1.
+- Giới hạn bị bỏ đúng khi α > κ̇_max: (0.6, 0.5) bỏ 259 bước; (1.0, 0.5) bỏ 693; còn α ≤ κ̇_max thì 0.
+  Điều kiện ghép **α_leader ≤ κ̇_max** vì vậy được xác nhận bằng số. Lý do: CBF bậc 1 để leader tới h ≈ ‖v_c‖/α rồi đòi giảm tốc α‖v_c‖, trong khi κ chỉ cho κ̇_max‖v_c‖.
+- **Chốt mặc định:** α = 1, κ̇_max = 1, β̇_max = 0.4.
+
+**Hạ A3** (theo hướng của thầy: cân bằng giả thiết và chứng minh):
+- A3 chỉ đòi ‖p − p_d‖ ≤ ε với t ≥ T₀ = 8 s.
+- Thêm A0: trong [0, T₀], đội ở xa bờ và vật cản. Giả thiết này được thỏa: clearance ≥ 5.3 m (S1), 17.7 m (S2).
+- ε_cal (10 seed): IRL 0.485 (S1), 0.50 (S2); M1 0.144.
+- Kiểm (c') (với t ≥ T₀) và (a) đạt ở mọi seed: `results/moc9/calib.md`.
+
+**Kết quả chính sau hiệu chuẩn** (8 lượt; `results/moc9/table.md`, hình `moc9_S1.png`, `moc9_S2.png`):
+- **S1, của ta:** bờ ≥ 1.15 m (M1) / 1.49 m (IRL); s nhỏ nhất 4.01 / 3.69; đội hình co ít hơn trước (3.30).
+- **S2, của ta:** vật cản ≥ 1.09 m; s nhỏ nhất 2.98; qua lúc **19.95 s** (percbf: 29.85 s; đội hình của percbf vỡ, s → 62, góc leader lệch 43°).
+- Mọi lượt: QP follower 0 bước vô nghiệm, 0 bước bỏ giới hạn tốc độ đổi.
+- Gia tốc leader max: của ta 3.3 (S1) và 7.5 m/s² (S2); percbf 10.7.
+- **Chưa giải thích:** ở S2, gia tốc leader 7.5 lớn hơn a_max = 5 của follower, nhưng follower vẫn khả thi. Một chặn chặt cho A4 chưa được chứng minh.
+
+**Đã sửa trong `docs/contribution_statement.md`, Định lý 1:** A3 bản đã hạ, cùng A0 và A4 (giới hạn tốc độ đổi, α ≤ κ̇_max).
+**Còn mở:** an toàn tàu–tàu trong [0, T₀] với A3 đã hạ, hiện cần ε toàn thời gian cho cặp tàu.

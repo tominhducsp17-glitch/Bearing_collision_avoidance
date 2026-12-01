@@ -18,6 +18,10 @@ Rate limits |beta_dot| <= rate_beta, |kappa_dot| <= rate_kappa bound the leader 
 HOCBF with the leaders (without them a bang-bang (beta, kappa) gave leader accelerations of
 25–35 m/s^2 and 90 infeasible follower QPs in S2, findings 1/12 lượt 4–5). They are dropped
 for one step if they conflict with the safety rows (counted in n_rate_dropped).
+Coupling condition found numerically (findings 1/12 lượt 6): alpha <= rate_kappa. The first-order
+CBF lets a leader approach an obstacle head-on until h ~ ||v_c||/alpha, then asks for a braking
+deceleration ~ alpha ||v_c||; kappa can deliver rate_kappa ||v_c||. Defaults alpha = rate_kappa = 1,
+rate_beta = 0.4 gave 0 dropped steps and 0 infeasible follower QPs in S1, S2.
 
 PerLeaderCBF (baseline): fixed scale; each leader filters its own velocity,
 min ||v - v_c||^2 s.t. g.v >= -alpha h (command-governor style, Jiang24b / Wang17 without the
@@ -93,9 +97,9 @@ class PerLeaderCBF(_LeaderLaw):
 
 
 class SafeScalingQP(_LeaderLaw):
-    def __init__(self, F, items, D, s_min_frac=0.35, s_max_frac=1.0, alpha=0.4, alpha_s=1.0,
+    def __init__(self, F, items, D, s_min_frac=0.35, s_max_frac=1.0, alpha=1.0, alpha_s=1.0,
                  beta_max=0.6, w_k=10.0, k_s=0.3, escape=True, kappa_th=0.2, T_dl=1.0,
-                 T_esc=4.0, T_dwell=3.0, beta_esc=0.15, kappa_ok=0.9, rate_beta=0.2, rate_kappa=0.5):
+                 T_esc=4.0, T_dwell=3.0, beta_esc=0.15, kappa_ok=0.9, rate_beta=0.4, rate_kappa=1.0):
         super().__init__(F, items, D)
         self.rate_beta, self.rate_kappa = rate_beta, rate_kappa   # 1/s^2 and 1/s; None = no limit
         self._x_prev, self._tq = None, None

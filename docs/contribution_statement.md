@@ -54,9 +54,13 @@ Tài liệu đối chiếu: `docs/literature/` (15 bài liên quan đã đọc t
 **Định lý 1 (an toàn của tàu thật).** Giả sử:
 - (A1) QP an toàn của follower khả thi tại mọi t;
 - (A2) tàu ảo xuất phát trong tập an toàn bậc hai: h ≥ 0 và ḣ + α₁h ≥ 0 cho mọi ràng buộc;
-- (A3) tầng thấp bảo đảm ‖p_i(t) − p_d,i(t)‖ ≤ ε_i với mọi t ≥ 0.
+- (A3, bản đã hạ 1/12) tầng thấp bảo đảm ‖p_i(t) − p_d,i(t)‖ ≤ ε_i với mọi t ≥ T₀ (sau quá độ hội tụ ban đầu);
+- (A0) trong [0, T₀], mọi tàu thật cách bờ và vật cản ít nhất d_safe. Đây là giả thiết dễ kiểm về điều kiện đầu: đội xuất phát ở vùng thoáng;
+- (A4) QP của leader có giới hạn tốc độ đổi |β̇| ≤ β̇_max, |κ̇| ≤ κ̇_max, và α_leader ≤ κ̇_max, nên gia tốc leader (đi vào HOCBF leader–follower) bị chặn. Đây là điều kiện để giữ A1 trong thực tế.
 
-Khi đó, với mọi t ≥ 0: ‖p_i − p_j‖ ≥ d_min, và khoảng cách từ mọi tàu thật tới bờ và vật cản ≥ d_safe.
+Khi đó, với mọi t ≥ 0: ‖p_i − p_j‖ ≥ d_min, và khoảng cách từ mọi tàu thật tới bờ và vật cản ≥ d_safe (với t < T₀ là nhờ A0; với tàu–tàu cần thêm tương tự cho [0, T₀], hoặc dùng ε toàn thời gian cho cặp tàu).
+
+*Vì sao hạ A3* (theo hướng của thầy: cân bằng giả thiết và chứng minh): với 10 seed IRL, sup ε trên cả lượt chạy là 0.74 m, nằm ở quá độ ban đầu t ≈ 3 s, còn sau T₀ = 8 s chỉ là 0.45 m. Đòi A3 cho mọi t buộc biên lớn gần gấp đôi, nên đội co nhiều hơn cần thiết. Bản đã hạ cộng A0 vẫn kiểm được bằng dữ liệu (`results/moc9/calib.md`).
 
 *Chứng minh:* HOCBF bậc 2 (Xiao–Belta) cho tập an toàn của tàu ảo bất biến tiến. Sau đó dùng bất đẳng thức tam giác; khoảng cách có dấu tới bờ là hàm 1-Lipschitz.
 
