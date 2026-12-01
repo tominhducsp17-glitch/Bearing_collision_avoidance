@@ -32,6 +32,7 @@ Tách thành 4 ý nhỏ để xếp mức cho từng ý.
 - **Ames19 (25):** h_s = ‖Δp‖² − Δ² cho cặp robot.
 - **Xiao19 (11)–(14)** cho HOCBF bậc 2; ràng buộc của ta là trường hợp α tuyến tính (Xiao19 Nx4).
 - **Paper B (31)–(35):** HOCBF bậc 2, h = ‖ΔP‖² − (l_i + l_j)², chạy phân tán trên tàu thật.
+- **Riêng cho đội ASV (thêm 1/12):** Gu23 (ISSf-CBF tàu–tàu và tàu–vật cản, QP có chặn đầu vào, TNNLS 2023); Jiang24a (ISSf-HOCBF, TFS 2024, là [20] của Paper A).
 - **Khác:** ta đặt lên *tàu ảo* (tham chiếu), còn các bài trên đặt lên hệ thật. Riêng điểm này thuộc C1c.
 
 ### C1b. Biên D_ij = d_min + ε_i + ε_j bằng bất đẳng thức tam giác
@@ -50,6 +51,7 @@ Tách thành 4 ý nhỏ để xếp mức cho từng ý.
   - Đl2 cho bất biến của tập nới S_δ ∩ Ω_β, với điều kiện λ ≥ α + εµ/(4ρ) (18).
   - Nhận xét cuối bài: khi không biết V thì tăng α dần từ nhỏ.
 - **Lyu24:** cùng kiến trúc phân tầng (tham chiếu tích phân kép có CBF, tầng dưới ASV có bất định), nhưng chứng minh an toàn bỏ qua sai số bám.
+- **Jiang24b (TSMC 2024, thêm 1/12):** command governor phân tán dùng CBF trên lệnh vận tốc của đội ASV, có tàu–tàu, chặn vận tốc và lực. Tầng động lực học/thích nghi bám lệnh. Định lý 1 cũng bỏ qua sai số bám. Đây là bài gần nhất về kiến trúc cho ASV.
 - **Khác ta:**
   - Cohen24 có một tác tử, không có ràng buộc cặp; ROM bậc 1 (ta bậc 2, HOCBF); không có chặn đầu vào.
   - Bộ bám của Cohen24 là bộ có sẵn, có hàm Lyapunov. Của ta là H∞ IRL off-policy, chỉ UUB theo thực nghiệm.
@@ -74,10 +76,13 @@ Tách thành 4 ý nhỏ để xếp mức cho từng ý.
   - Li26 không tránh va chạm giữa các tác tử khi co.
   - Tập an toàn của Li26 là đĩa quanh p0 (8), rất bảo thủ.
   - Li26 phân tán (DAC); ta đặt ở leader.
+- **Jiang24b:** đội hình bao vây "co khi né vật cản" là hệ quả của luật rẽ, không phải biến quyết định.
+- **Quét web 1/12** (`scan_web_2026-12-01.md`): co theo vật cản bằng luật hoặc APF, không có chứng minh an toàn (JMSE 2026 cho USV–UAV; Sensors 2026; Symmetry 2025).
 - **Li26 trích [25] = Zhang và cộng sự, TASE 2024**, chính là [Zha24] ở `Related_paper/`. Cần đọc lại cả hai khi viết phần so sánh.
 
 ### C2b. Định lý khả thi cho QP có β dưới giả thiết hình học kênh (Định lý 2 dự kiến, B1–B3)
 **Mức: chưa thấy trong tập này.**
+- Bốn bài nhóm Peng (Gu23, Jiang24a, Jiang24b, Cong25) đều có chặn đầu vào trong QP, nhưng không có định lý khả thi.
 - Các cách bảo đảm khả thi có trong tập đều khác loại:
   - **Wang17 §VI:** chế độ phanh lai (17), CBF dạng phanh (15)–(16), Đl VI.2.
   - **Ames19 §III Đl4:** h dựng từ một thao tác né β, nên β luôn khả thi.
@@ -104,6 +109,7 @@ Tách thành 4 ý nhỏ để xếp mức cho từng ý.
 ## C3. (Ứng viên) Biên an toàn động lấy từ hàm Lyapunov của tầng thấp (h_V), dùng critic V̂ học được
 
 **Mức: có phần đã làm** (cho cấu trúc); **chưa thấy trong tập này** (cho V lấy từ critic học bằng IRL).
+- **Cong25 (40):** h_{i2} = h_{i1} − ‖s_{i,2}‖²/(2ξ_b), tức CBF backstepping trừ đi sai số bám ở tầng sau. Cùng họ ý tưởng.
 - **Cohen24 (14):** B = h(π(x)) − V(x)/µ, với V là simulation function của bộ bám. Cùng cấu trúc với h_V = h − (C_h/k₁)V trong PLAN Mốc 9b(iii). Điều kiện λ ≥ α + … (18) cũng là dạng "λ > α".
 - **WangP26:** đưa barrier vào hàm giá trị critic (29)–(30). Đây là chiều ngược lại (an toàn đi vào critic), không phải dùng critic làm biên an toàn.
 - [suy luận] Phần "V lấy từ critic của trò chơi H∞ có chiết khấu" không có trong tập. Rủi ro kỹ thuật đã ghi ở PLAN Mốc 9b. Cohen24 Đl2 cần V ≥ ρ‖·‖² và V̇ ≤ −λV + ι, hai điều mà critic có chiết khấu không tự có.

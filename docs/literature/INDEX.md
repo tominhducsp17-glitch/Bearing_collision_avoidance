@@ -1,4 +1,4 @@
-# Kiểm kê tài liệu (1/12/2026)
+# Kiểm kê tài liệu (1/12/2026; thêm 4 bài nhóm Peng cùng ngày)
 
 ## Phạm vi và nguồn thông tin
 
@@ -25,6 +25,10 @@
 | [Breeden21](Breeden21.md) | Control Barrier Functions in Sampled-Data Systems | J. Breeden, K. Garg, D. Panagou | arXiv | 2021 | arXiv:2103.03677v2 | `2103.03677v2.pdf` | Link code có thư mục "L-CSS" [không chắc] | Trung bình (U2) |
 | [Ames19](Ames19.md) | Control Barrier Functions: Theory and Applications | A. D. Ames, S. Coogan, M. Egerstedt, G. Notomista, K. Sreenath, P. Tabuada | arXiv | 2019 | arXiv:1903.11199v1 | `1903.11199v1.pdf` | Tổng quan | Trung bình (nền) |
 | [Liu24](Liu24.md) | A fast formation obstacle avoidance algorithm for clustered UAVs based on artificial potential field | Y. Liu, C. Chen, Y. Wang, T. Zhang, Y. Gong | Aerosp. Sci. Technol. 147, 108974 | 2024 | 10.1016/j.ast.2024.108974 | `1-s2.0-S127096382400107X-main.pdf` | 17 MB; nhiều công thức vỡ | Thấp (baseline APF) |
+| [Gu23](Gu23.md) | Safety-Critical Containment Maneuvering of Underactuated Autonomous Surface Vehicles Based on Neurodynamic Optimization With Control Barrier Functions | N. Gu, D. Wang, Z. Peng, J. Wang | IEEE Trans. Neural Netw. Learn. Syst. 34(6), 2882–2895 | 2023 | 10.1109/TNNLS.2021.3110014 | `Safety-Critical_Containment_...pdf` | Thêm 1/12 | Cao |
+| [Jiang24a](Jiang24a.md) | Safety-Critical Cooperative Target Enclosing Control of ASVs Based on Finite-Time Fuzzy Predictors and ISSf High-Order CBFs | Y. Jiang, Z. Peng, L. Liu, D. Wang, F. Zhang | IEEE Trans. Fuzzy Syst. 32(3), 816–830 | 2024 | 10.1109/TFUZZ.2023.3309706 | `Safety-Critical_Cooperative_Target_Enclosing_...pdf` | Thêm 1/12; [20] của Paper A | Cao |
+| [Jiang24b](Jiang24b.md) | Safety-Certified Multi-Target Circumnavigation With ASVs via Neurodynamics-Driven Distributed Optimization | Y. Jiang, Z. Peng, J. Wang | IEEE Trans. Syst. Man Cybern.: Syst. 54(4), 2092–2103 | 2024 | 10.1109/TSMC.2023.3336200 | `Safety-Certified_Multi-Target_...pdf` | Thêm 1/12; trang cuối [không chắc] | **Rất cao** (lớp lọc CBF trên lệnh cho đội ASV) |
+| [Cong25](Cong25.md) | Safety-Certified Distributed Formation Control of Networked ASVs by Unifying CLF and CBF | S. Cong, N. Gu, H. Wang, D. Wang, Z. Peng | J. Syst. Sci. Complex. 38(2), 837–856 | 2025 | 10.1007/s11424-025-4494-8 | `Safety-Certified Distributed Formation ...pdf` | Thêm 1/12 | Trung bình |
 | [Chen19](Chen19.md) | Learning by cheating | D. Chen, B. Zhou, V. Koltun, P. Krähenbühl | CoRL 2019 (theo trang đầu) | 2019 | arXiv:1912.12294v1 | `1912.12294v1.pdf` | | **Ngoài phạm vi** |
 | [Zhang21](Zhang21.md) | End-to-End Urban Driving by Imitating a Reinforcement Learning Coach | Z. Zhang, A. Liniger, D. Dai, F. Yu, L. Van Gool | arXiv | 2021 | arXiv:2108.08265v3 | `2108.08265v3.pdf` | | **Ngoài phạm vi** |
 | [Yang26](Yang26.md) | LiLo-VLA: Compositional Long-Horizon Manipulation via Linked Object-Centric Policies | Y. Yang, S. Cheng, Y. Fang, H. Bharadhwaj, M. Ding, G. Bertasius, D. Szafir | arXiv | 2026 | arXiv:2602.21531v1 | `2602.21531v1.pdf` | 26 MB | **Ngoài phạm vi** |
@@ -44,4 +48,5 @@
 ## Các file khác trong thư mục này
 
 - `matrix.md`: bảng đối chiếu mục (2)–(8).
+- `scan_web_2026-12-01.md`: kết quả quét trên web (mức sàng lọc)
 - `overlap.md`: đối chiếu với các đóng góp dự kiến, và các baseline tiềm năng.

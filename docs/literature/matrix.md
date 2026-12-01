@@ -33,10 +33,16 @@
 | **Breeden21** | Affine tổng quát (1); U compact | 1 tầng QP (20) | CBF + margin rời rạc ν (5), (7); bốn dạng ν0–ν3; cứng | **Lấy mẫu ZOH**: controller margin, physical margin δ(T) (Đn1–2); Đl1–4 | Không có định lý; margin lớn làm mất khả thi (§IV) | Không | Không áp dụng |
 | **Ames19** | Affine tổng quát (1) | CBF-QP 1 tầng; CLF-CBF-QP có slack | CBF (7); CBF nghịch đảo (Nx3); CBF mũ (§IV); h_s = ‖Δp‖² − Δ² (25); cứng | C ổn định tiệm cận (Nx6); trích [22] | **h dựng từ thao tác né β, nên β luôn khả thi (12), Đl4**; SOS (Mđ5) | Không | Không áp dụng |
 | **Liu24** | Quadrotor vị trí và tư thế (15), (19); v_max, a_max | Lực APF cộng vào lệnh vị trí (§3.2) | APF Morse (thế → ∞ ở d_min), g_o theo vận tốc vật cản, thế phụ; **mềm** | Không xét; không có chứng minh an toàn | Không có định lý | "Cực tiểu cục bộ", thoát bằng nhiễu ngẫu nhiên D_rov (39) | Không; đội hình vỡ rồi tái lập |
+| **Gu23** | ASV thiếu cơ cấu chấp hành + ESO thời gian cố định | QP phân tán trên lực của **tàu thật** (31) | ISSf-CBF tàu–tàu (28) và tàu–vật cản (30); cứng | ESO → ISSf (Đl1) | Chặn đầu vào trong QP; **không có khả thi** | Không | Không |
+| **Jiang24a** | ASV, động lực không biết, bộ dự báo mờ thời gian hữu hạn | QP trên lực của **tàu thật** (64) | **ISSf-HOCBF** (Đn9) tàu–tàu và tàu–vật cản; cứng | Sai số dự báo → ISSf (Đl1–2) | Chặn đầu vào; không có khả thi | Không | Không (bán kính cố định) |
+| **Jiang24b** | ASV + bộ dự báo mờ; dẫn đường động học | **Command governor**: QP trên **lệnh vận tốc** (37), rồi tầng động lực bám | 3 loại CBF (rẽ phải/trái, tăng/giảm tốc) (32)–(36); cứng | Đl1 coi bám lệnh là an toàn, **không bù sai số bám** | Chặn vận tốc + lực (đổi thành chặn trạng thái); không có khả thi | Không | Không có biến; "co khi né vật cản" chỉ là hệ quả |
+| **Cong25** | ASV đủ cơ cấu chấp hành bậc 2 (7) + bộ dự báo nơ-ron | CLF-CBF backstepping, QP (46) trên tàu thật | ISSf-CBF + h_{i2} = h − ‖s‖²/2ξ (40); cứng | Sai số dự báo → ISSf (49) | Chặn đầu vào; không có khả thi | Không | Không; **không có tàu–tàu** |
 
 ## Nhận xét chéo [suy luận]
 
-- [suy luận] **Vị trí ràng buộc an toàn.** Chỉ Lyu24 và Cohen24 đặt ràng buộc an toàn ở tầng tham chiếu, với tầng thực thi khác mô hình. Trong hai bài này, chỉ Cohen24 có chứng minh tính tới sai số bám. Wang17, Paper B và Ames19 đặt CBF trực tiếp lên hệ được điều khiển.
+- [suy luận] **Vị trí ràng buộc an toàn.** Chỉ Lyu24, Jiang24b và Cohen24 đặt ràng buộc an toàn ở tầng tham chiếu, với tầng thực thi khác mô hình. Trong ba bài này, chỉ Cohen24 có chứng minh tính tới sai số bám. Wang17, Paper B và Ames19 đặt CBF trực tiếp lên hệ được điều khiển.
 - [suy luận] **Biến co giãn.** Chỉ Li26 có biến co giãn do thuật toán quyết định theo vật cản. Li26 phạt mềm, dùng tích phân bậc 1, và không xét va chạm giữa tác tử.
 - [suy luận] **Khả thi có chứng minh.** Có ba cách trong tập tài liệu: phanh lai (Wang17); h dựng từ thao tác né (Ames19 §III); RFCS-CBF (Paper B), cách này bị slack làm yếu. Không bài nào có định lý khả thi cho nhiều ràng buộc cộng chặn gia tốc mà không dùng chế độ chuyển mạch.
 - [suy luận] **Deadlock.** Chỉ Wang17 và Paper B có phát hiện hình thức. Cả hai thoát bằng cách đổi lệnh danh định hoặc đích, không bằng đổi hình dạng đội hình.
+
+- [suy luận] **Khả thi trong nhóm Peng.** Cả 4 bài (Gu23, Jiang24a, Jiang24b, Cong25) đều có chặn đầu vào trong QP. Không bài nào có định lý khả thi.
