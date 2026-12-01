@@ -13,6 +13,7 @@ Chạy:   .venv/bin/python scripts/run_moc9_closed.py          (khoảng 3–5 p
                                                               sau đó chạy lại lệnh đầu để dùng ε_cal)
 """
 import json
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -35,9 +36,10 @@ from src.sim.runner import Formation, run_closed_loop                    # noqa:
 from proto_moc9 import make_channel                                      # noqa: E402
 from proto_moc9_s2 import make_s2                                        # noqa: E402
 
-OUT = ROOT / "results" / "moc9"
+CASE = os.environ.get("MOC9_CASE", "case1")      # MOC9_CASE=case2 để chạy Case 2 (6 tàu)
+OUT = ROOT / "results" / ("moc9" if CASE == "case1" else f"moc9_{CASE}")
 W_DIR = ROOT / "results" / "moc5_irl"
-SEED = 6
+SEED = {"case1": 6, "case2": 5}[CASE]          # seed IRL đại diện của Mốc 6
 T0 = 8.0          # A3 đã hạ: ‖p - p_d‖ <= ε chỉ đòi cho t >= T0 (sau quá độ hội tụ ban đầu)
 D_SAFE = 1.0
 T_END = 40.0
@@ -45,7 +47,7 @@ RUNS = [("S1", "fixed"), ("S1", "ours"), ("S2", "percbf"), ("S2", "ours")]
 CTRLS = ["M1", "IRL"]
 
 
-CALIB = ROOT / "results" / "moc9" / "calib.json"
+CALIB = OUT / "calib.json"
 
 
 def eps_from_calib(scen, ctrl, sc):
@@ -60,7 +62,7 @@ def eps_from_calib(scen, ctrl, sc):
 def calibrate(margin=1.10):
     """Phương án 1 (Mốc 8, Đức chốt 27/11): ε_cal = (1 + 10 %) · sup ε thật trên mọi seed IRL (và M1),
     đo với phương pháp của ta ở ε của config; rồi chạy lại với ε_cal và kiểm (c) trên mọi seed."""
-    cfg = load_case(ROOT / "config" / "case1.yaml")
+    cfg = load_case(ROOT / "config" / f"{CASE}.yaml")
     sc = cfg["safety"]
     scens = ("S1", "S2")
     jobs = [(sn, "ours", "IRL", sd, sc["eps"]["IRL"], False) for sn in scens for sd in range(10)]
@@ -117,7 +119,7 @@ def _one(job):
     """job = (scen, method, ctrl) or (scen, method, ctrl, seed, eps, save)."""
     scen, method, ctrl_name = job[:3]
     seed, eps_over, save = (job[3], job[4], job[5]) if len(job) > 3 else (SEED, None, True)
-    cfg = load_case(ROOT / "config" / "case1.yaml")
+    cfg = load_case(ROOT / "config" / f"{CASE}.yaml")
     cfg["sim"]["t_end"] = T_END
     F = Formation(cfg)
     sc = cfg["safety"]
@@ -130,7 +132,7 @@ def _one(job):
     if ctrl_name == "M1":
         ctrl = M1Controller()
     else:
-        Wz = np.load(W_DIR / f"case1_seed{seed}_W.npz")
+        Wz = np.load(W_DIR / f"{CASE}_seed{seed}_W.npz")
         ctrl = IRLController({int(k[2:]): Wz[k] for k in Wz.files}, LinearBasis(BASIS["main"]),
                              cfg["low_level"]["beta_eta"])
     filt = CBFFilter(sc["d_min"], eps, sc["alpha1"], sc["alpha2"], cfg["high_level"]["a_max"], d_safe=D_SAFE)
@@ -244,7 +246,7 @@ def plot_all(metrics):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
-    cfg = load_case(ROOT / "config" / "case1.yaml")
+    cfg = load_case(ROOT / "config" / f"{CASE}.yaml")
     F = Formation(cfg)
     c0, u, n = frame(cfg)
     for scen, methods, xlim in (("S1", ("fixed", "ours"), (-5, 200)), ("S2", ("percbf", "ours"), (20, 150))):
@@ -302,14 +304,14 @@ def plot_all(metrics):
                    Line2D([], [], marker="o", color="w", markerfacecolor="red", markersize=6, label="vi phạm")]
         fig.legend(handles=handles, loc="lower center", ncol=7, fontsize=9, frameon=False)
         name = {"S1": "S1: đi qua kênh thắt", "S2": "S2: vật cản chặn đường leader 2"}[scen]
-        fig.suptitle(f"Mốc 9 (tàu thật, Case 1) — {name}", fontsize=13)
+        fig.suptitle(f"Mốc 9 (tàu thật, {CASE.replace('case', 'Case ')}, {F.n} tàu) — {name}", fontsize=13)
         fig.savefig(OUT / f"moc9_{scen}.png", dpi=130, bbox_inches="tight")
         plt.close(fig)
 
 
 def table(metrics):
-    rows = ["| kịch bản | phương pháp | tầng thấp | bờ/vật cản min (m) | giữa tàu min (m) | ε max / giả định | "
-            "s min → cuối | κ min | qua lúc (s) | góc leader max | (a) | (c) |", "|" + "---|" * 12]
+    rows = ["| kịch bản | phương pháp | tầng thấp | bờ/vật cản min (m) | giữa tàu min (m) | ε max (t ≥ T0) / giả định | "
+            "s min → cuối | κ min | qua lúc (s) | góc leader max | (a) | (c') t ≥ T0 |", "|" + "---|" * 12]
     for (scen, m) in RUNS:
         for ctrl in CTRLS:
             r = metrics[f"{scen}_{m}_{ctrl}"]
@@ -317,10 +319,10 @@ def table(metrics):
                 rows.append(f"| {scen} | {m} | {ctrl} | phân kỳ: {r['diverged']} |" + " |" * 8)
                 continue
             rows.append(f"| {scen} | {m} | {ctrl} | {r['clear_real_min']:.2f} | {r['pair_real_min']:.2f} | "
-                        f"{r['eps_max']:.2f} / {r['eps_assumed']:.2f} | {r['s_min']:.2f} → {r['s_end']:.2f} | "
+                        f"{r['eps_max']:.2f} ({r['eps_settled']:.2f}) / {r['eps_assumed']:.2f} | {r['s_min']:.2f} → {r['s_end']:.2f} | "
                         f"{r['kappa_min']:.2f} | {r['t_pass'] if r['t_pass'] is not None else 'không qua'} | "
                         f"{r['lead_angle_max_deg']:.0f}° | {'✅' if r['clear_ok'] and r['pair_ok'] else '❌'} | "
-                        f"{'✅' if r['eps_ok'] else '❌'} |")
+                        f"{'✅' if r['eps_ok_settled'] else '❌'} |")
     return "\n".join(rows)
 
 
@@ -329,8 +331,10 @@ def main():
     if "--calib" in sys.argv:
         calibrate()
         return
-    if "--plot" in sys.argv:
+    if "--plot" in sys.argv or "--table" in sys.argv:
         metrics = json.loads((OUT / "metrics.json").read_text())
+        (OUT / "table.md").write_text(table(metrics) + "\n")
+        print(table(metrics))
     else:
         jobs = [(s, m, c) for (s, m) in RUNS for c in CTRLS]
         with ProcessPoolExecutor(len(jobs)) as ex:

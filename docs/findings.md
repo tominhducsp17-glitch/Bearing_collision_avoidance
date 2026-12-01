@@ -292,3 +292,26 @@ Cái giá: đội hình co sâu hơn (trước khoảng 3.3) và đi qua chậm 
 
 **Đã sửa trong `docs/contribution_statement.md`, Định lý 1:** A3 bản đã hạ, cùng A0 và A4 (giới hạn tốc độ đổi, α ≤ κ̇_max).
 **Còn mở:** an toàn tàu–tàu trong [0, T₀] với A3 đã hạ, hiện cần ε toàn thời gian cho cặp tàu.
+
+## 1/12/2026: Mốc 9, lượt 7 (Case 2: 6 tàu, 2 leader)
+
+**Cách chạy:** `MOC9_CASE=case2 .venv/bin/python scripts/run_moc9_closed.py [--calib]` → `results/moc9_case2/`. Seed IRL đại diện là 5. Kịch bản dựng như Case 1, theo hình học đội hình của Case 2.
+
+**Hiệu chuẩn** (A3 đã hạ, T₀ = 8 s, 10 seed): ε_cal của IRL là 0.489 (S1) và 0.50 (S2); của M1 là 0.144. Kiểm (c') và (a) đạt ở mọi seed. A0 thỏa: clearance trong [0, T₀] ≥ 3.7 m.
+
+**Kết quả** (seed đại diện, M1 và IRL):
+
+| | Bờ/vật cản min | Kích thước s | Qua vật cản | Ghi chú |
+|---|---|---|---|---|
+| S1 fixed | **−2.57 m** (leader chạm bờ) | giữ 8.62 | — | |
+| S1 của ta | 1.15 (M1) / 1.39 (IRL) | co 4.88 (M1) / 4.64 (IRL), giãn lại 8.59 | — | |
+| S2 percbf | 1.00 | 8.62 → **76** (đội hình vỡ) | 34–38 s | góc leader lệch 43°; với IRL, ε sau T₀ lên **1.98 m**, vượt ε giả định 0.5 m: (c') trượt |
+| S2 của ta | 2.08 | co 4.65, giãn lại 8.61 | **17.3 s** | |
+
+Mọi lượt: QP follower 0 bước vô nghiệm, 0 bước bỏ giới hạn tốc độ đổi. Gia tốc leader max: của ta 3.9–4.1 m/s² (S1), 8.3 m/s² (S2).
+
+**Kết luận:**
+- Thiết kế đứng được khi lên 6 tàu mà không cần chỉnh gì.
+- Thêm một luận cứ: khi đội hình vỡ (percbf), tầng thấp IRL bám kém hẳn. Đây là vòng U1 theo chiều xấu: tham chiếu méo làm ε lớn, nên giả thiết A3 sụp.
+
+Bảng `table.md` của cả hai case giờ kiểm (c') (t ≥ T₀) và in ε toàn thời gian kèm ε sau T₀.
