@@ -164,6 +164,7 @@ def _one(job):
         "eps_max": float(eps_t.max()), "eps_assumed": eps, "eps_ok": bool(eps_t.max() <= eps),
         "eps_settled": float(eps_t[t >= T0].max()), "eps_ok_settled": bool(eps_t[t >= T0].max() <= eps),
         "clear_min_before_T0": float(clr[t < T0].min()),
+        "pair_min_before_T0": float(dpair[t < T0].min()),
         "s_min": float(lg["s"].min()), "s_end": float(lg["s"][-1]), "kappa_min": float(lg["kappa"].min()),
         "t_pass": float(passed[0]) if len(passed) else None, "lead_angle_max_deg": float(np.degrees(np.abs(ang).max())),
         "bearing_rmse_t>10": float(np.sqrt(np.mean(e[t > 10] ** 2))),

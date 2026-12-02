@@ -25,6 +25,9 @@ class StraightChannel:
         self.W0, self.Wn = float(W0), float(Wn)
         self.a, self.b = xi_in, xi_in + L_taper
         self.c, self.d = self.b + L_narrow, self.b + L_narrow + L_taper
+        # Lipschitz constant of the lateral clearance q = w(xi) - sigma eta: sup sqrt(1 + w'^2);
+        # the follower bank margin is d_safe + lip * eps_i (thm:safety, eq:h-fb).
+        self.lip = float(np.sqrt(1.0 + (np.pi * (self.W0 - self.Wn) / (2.0 * L_taper)) ** 2))
 
     def coords(self, p):
         r = np.asarray(p, float) - self.o
@@ -86,6 +89,7 @@ class CircleObstacle:
 
     def __init__(self, o, R):
         self.o, self.R = np.asarray(o, float), float(R)
+        self.lip = 1.0                                  # ||p - o|| - R is 1-Lipschitz
 
     def clearance(self, p):
         return float(np.linalg.norm(np.asarray(p, float) - self.o) - self.R)

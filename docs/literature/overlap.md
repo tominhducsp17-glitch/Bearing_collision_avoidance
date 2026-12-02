@@ -68,7 +68,7 @@ Tách thành 4 ý nhỏ để xếp mức cho từng ý.
 ## C2. Co giãn vì an toàn: β là biến quyết định trong QP của leader; khả thi khi kênh hẹp; thoát deadlock; chỉ leader quyết định
 
 ### C2a. Kích thước đội hình do thuật toán chọn theo vật cản (không lập trình trước)
-**Mức: có phần đã làm.**
+**Mức: có phần đã làm.** Cập nhật 1/12: **Jang26** (arXiv 2611.17859, 13/11/2026) đã đặt kích thước làm biến quyết định của một QP trung tâm, với CBF cứng cho từng robot với tường. Đã đọc PDF: cấu trúc rất giống ta (tâm và mômen bậc hai affine theo (s0, g), hàng tường affine). Khác ta: swarm bậc 1, không giữ hình dạng, không có định lý khả thi (ở (s0, g) = 0 tập thể không đứng yên, nên không có điểm khả thi hiển nhiên), co và đẩy chung một ngân sách, không có cơ chế thoát kẹt, không có tầng thấp (xem `Jang26.md`).
 - **Li26:** hệ số co ρ̃ được chọn bằng tối ưu phân tán để tránh vật cản lồi ((8)–(10), (20)). Bài nhấn mạnh: "tham số co giãn được dẫn xuất theo thời gian thực, không định trước" (đóng góp 1).
 - **Khác ta:**
   - Li26 phạt mềm (barrier log trong chi phí); ta dùng ràng buộc HOCBF cứng, tuyến tính theo β.
@@ -78,6 +78,7 @@ Tách thành 4 ý nhỏ để xếp mức cho từng ý.
   - Li26 phân tán (DAC); ta đặt ở leader.
 - **Jiang24b:** đội hình bao vây "co khi né vật cản" là hệ quả của luật rẽ, không phải biến quyết định.
 - **Quét web 1/12** (`scan_web_2026-12-01.md`): co theo vật cản bằng luật hoặc APF, không có chứng minh an toàn (JMSE 2026 cho USV–UAV; Sensors 2026; Symmetry 2025).
+- **Zha24 (đã đọc 1/12, `Zha24.md`):** kích thước do kích thích kiểu trường thế f_i quyết định (35); HOCBF chỉ ràng buộc κ ≥ κ_min và biên độ; tránh vật cản không có định lý; phân tán (DAT); không xét sai số bám. Định lý 2 của Zha24 (chia sẻ được điều khiển) chỉ cho ràng buộc trên biến tỉ lệ.
 - **Li26 trích [25] = Zhang và cộng sự, TASE 2024**, chính là [Zha24] ở `Related_paper/`. Cần đọc lại cả hai khi viết phần so sánh.
 
 ### C2b. Định lý khả thi cho QP có β dưới giả thiết hình học kênh (Định lý 2 dự kiến, B1–B3)

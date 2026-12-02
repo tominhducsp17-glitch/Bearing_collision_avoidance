@@ -43,3 +43,49 @@ Kế hoạch: `docs/PLAN_phase2.md`. Mốc 7 xong (`scripts/run_moc7.py`, `docs/
 - Code nặng nên chạy nền và theo dõi (Đức muốn được cập nhật chủ động). Mỗi seed mất khoảng 40–250 s.
 - Đừng dùng `pkill -f <tên script>` trong cùng lệnh với tên đó: nó tự giết chính shell (exit 144). Tương tự, `pgrep -f <tên script>` trong vòng chờ sẽ khớp với chính lệnh chờ, nên vòng chờ không bao giờ thoát; hãy chờ theo PID (`while kill -0 <pid>`).
 - `results/` nằm trong `.gitignore`. Hình chọn lọc để xem trên GitHub đặt ở `docs/figures/`.
+
+## Cập nhật 1/12/2026 (cuối ngày)
+
+- Prototype Mốc 9 xong và chạy với tàu thật (Case 1 và Case 2): `scripts/run_moc9_closed.py`, `results/moc9*`, `docs/findings.md` (các lượt 1–7).
+- Đã gửi thầy bản báo cáo (artifact https://claude.ai/artifact/4bUNmUJbrvXm1ZT3VcS7gv). Đang chờ thầy trả lời 4 câu hỏi (tạp chí và HIL, A3 đã hạ, kiến trúc tập trung, Đ3).
+- **Quy trình viết toán và viết bài:** `WORKFLOW_PAPER.md` (đọc đầu mỗi phiên). Theo dõi ở `docs/STATUS.md`. Khung LaTeX ở `Paper_1_draft/` (`macros.tex`, `math/`, `sections/`).
+- **Việc tiếp theo:** bước a (phát biểu và giả thiết) của thm:feasibility (Định lý 2), chờ Đức duyệt.
+
+## Cập nhật 1/12/2026 (phiên viết toán đầu tiên)
+
+**Đã viết** (tiếng Anh, bản nháp):
+- `Paper_1_draft/macros.tex`;
+- `math/notation.tex`: bản đồ đích, luật leader, QP (eq:leader-qp);
+- `math/assumptions.tex`: B1–B3; A0–A4 còn để trống;
+- `math/lemmas/lem_target_dynamics.tex`;
+- `math/theorems/thm_feasibility.tex`: Định lý 2, phần (i)–(iii), chứng minh và nhận xét về giới hạn;
+- `sections/main_results.tex`;
+- `draft_math.tex`: file biên dịch tạm để xem riêng phần toán;
+- `citation.bib`: thêm Paper A và Breeden21.
+
+**Kiểm bằng số:** `scripts/check_thm_feasibility.py`, kết quả ở `results/check_thm_feasibility.md`. Không bước nào bị phản bác. Chỗ hở: xem `docs/STATUS.md`.
+
+**Tiếp theo:** Định lý 1 (thm:safety): điền A0–A4 vào assumptions.tex, rồi làm bước a và b.
+
+## Cập nhật 1/12/2026 (Định lý 1)
+
+- **Đã viết:** `math/theorems/thm_safety.tex`; A0–A4 trong `math/assumptions.tex` (B1 thêm w' Lipschitz); đoạn về bộ lọc follower trong `math/notation.tex` (eq:follower-qp, eq:h-ff đến eq:h-fb); thêm Xiao19 vào bib.
+- **Kiểm bằng số:** `scripts/check_thm_safety.py`, kết quả ở `results/check_thm_safety.md`: 8/8 lượt đạt.
+- **Biên dịch** `Paper_1_draft/draft_math.tex` trên Overleaf (đặt làm Main document).
+- **Tiếp theo:** sửa biên bờ của code (L_w); đồng bộ `docs/contribution_statement.md` với `assumptions.tex`; tìm điều kiện đủ cho A1 nếu thầy yêu cầu.
+
+## Cập nhật 1/12/2026 (chuẩn bị báo cáo thầy, xong)
+
+**Đã làm:**
+- Soát độc lập phần toán (agent không có ngữ cảnh): không có lỗi đại số hay lỗi dấu. Đã sửa mọi mục, xem `docs/STATUS.md`.
+- Đổi đánh số: Định lý 1 = thm:feasibility, Định lý 2 = thm:safety.
+- Code: biên bờ của follower dùng L_w. Đã chạy lại Mốc 9 (2 case) và 2 script kiểm; vẫn đạt.
+- Đọc Zha24 (ghi chú mới) và Lu20.
+- Phát hiện **Jang26** (arXiv 2611.17859): đụng ý "kích thước là biến của QP an toàn". Đã định vị lại Đ1 trong `docs/contribution_statement.md` và trang báo cáo.
+- Trang báo cáo gửi thầy: https://claude.ai/artifact/4bUNmUJbrvXm1ZT3VcS7gv (bản 2, đã chia sẻ bằng link).
+
+**Chờ:**
+- Thầy trả lời 5 câu hỏi (mục 6 của contribution_statement, mục 5 của trang báo cáo).
+- Jang26: đã có PDF và đã đọc toàn văn (1/12). Định vị không đổi. Còn nên có PDF của [15] trong Jang26 (Xu, Xiao, Ceron, RA-L 2026) trước khi viết related work; việc này không chặn báo cáo thầy.
+
+**Sau khi thầy trả lời:** chốt phạm vi (tạp chí, A1/A3, tập trung hay phân tán, Đ3), rồi code toàn bộ (Mốc 8–10), rồi viết bài theo WORKFLOW_PAPER.md mục 7.

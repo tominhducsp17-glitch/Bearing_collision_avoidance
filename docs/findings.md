@@ -315,3 +315,19 @@ Mọi lượt: QP follower 0 bước vô nghiệm, 0 bước bỏ giới hạn t
 - Thêm một luận cứ: khi đội hình vỡ (percbf), tầng thấp IRL bám kém hẳn. Đây là vòng U1 theo chiều xấu: tham chiếu méo làm ε lớn, nên giả thiết A3 sụp.
 
 Bảng `table.md` của cả hai case giờ kiểm (c') (t ≥ T₀) và in ε toàn thời gian kèm ε sau T₀.
+
+## 1/12/2026: chuẩn bị báo cáo thầy (lượt 8)
+
+**Code:** biên bờ của follower thành d_safe + L_w ε (L_w = √(1 + w'²)max = 1.20 / 1.235), theo thm:safety. Đã chạy lại Mốc 9 cho Case 1 và Case 2 cùng hai script kiểm. Kết quả gần như không đổi, mọi kiểm vẫn đạt.
+
+**Tài liệu:**
+- **Zha24** (TASE 2024) đọc toàn văn: kích thước do kích thích kiểu trường thế quyết định; HOCBF chỉ ràng buộc biến tỉ lệ (κ ≥ κ_min và chặn biên độ); không có định lý an toàn với vật cản; phân tán.
+- **Lu20** (TNNLS, [3] của Paper A): kích thước khi qua luồng hẹp được lập trình trước; không có CBF.
+- **Jang26** (arXiv 2611.17859, 13/11/2026, đọc bản HTML): **đã có ý kích thước là biến quyết định của QP an toàn**, với CBF cứng cho từng tác tử, qua lối hẹp. Khác ta: swarm bậc 1, không giữ hình dạng, không có định lý khả thi, không có tầng thấp. → Đ1 phải định vị lại; đã sửa `docs/contribution_statement.md`. Cần PDF của Jang26 và của [15] trong Jang26 (Xu, Xiao, Ceron, RA-L 2026).
+
+**Jang26, đọc PDF toàn văn (1/12):** bản HTML không bỏ sót điều gì quan trọng. Thêm ba điểm:
+- Cấu trúc gần ta: µ̇ = −Mg, ρ̇ affine theo s0, hàng tường affine theo (s0, g).
+- Ở (s0, g) = 0 tập thể vẫn chuyển động (F_i), nên không có điểm khả thi hiển nhiên. Bài không có định lý khả thi, chỉ có lập luận tĩnh về bề rộng (Mệnh đề 3).
+- Họ có hàng gắn kết r_cap(x) lấy từ hình học để co trước khi tới chỗ hẹp. Ta có thể mượn ý này, có trích.
+
+Kết luận: định vị Đ1 giữ nguyên. Điểm khác mạnh nhất là Định lý 1 (khả thi).

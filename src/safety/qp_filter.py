@@ -7,7 +7,8 @@
                 ||Pi_i|| <= a_max as a 16-gon CIRCUMSCRIBING the disc (so a saturated Pi_nom
                 stays feasible and is returned unchanged when no CBF is violated; the bound
                 is then exceeded by at most 1/cos(pi/16) - 1 = 2 %).
-Banks (env.banks, src/safety/environment.py): HOCBF (**) per follower, margin d_safe + eps_i.
+Banks (env.banks, src/safety/environment.py): HOCBF (**) per follower, margin d_safe + L_w eps_i
+(L_w = bank.lip, Lipschitz constant of the lateral clearance; 1 for obstacles), thm:safety eq:h-fb.
 Fast path: if Pi_nom satisfies every constraint it is the optimum and no QP is solved.
 Infeasible QP: one shared slack s >= 0 on the CBF rows only (acceleration bound kept hard),
 heavy penalty; the step is COUNTED as infeasible (an index of the paper, PLAN_phase2 §2).
@@ -57,7 +58,8 @@ class CBFFilter:
                 r[2 * a:2 * a + 2] = g
                 rows.append(r), rhs.append(bb + g @ aj), hs.append(h), psis.append(ps), labels.append(f"leader {j}-{i}")
             for bank in (getattr(env, "banks", None) or []) + (getattr(env, "obstacles", None) or []):  # (**)
-                for g, bb, h, ps in bank.hocbf_rows(pi, vi, self.d_safe + self._eps(i), self.a1, self.a2):
+                for g, bb, h, ps in bank.hocbf_rows(pi, vi, self.d_safe + getattr(bank, "lip", 1.0) * self._eps(i),
+                                                    self.a1, self.a2):
                     r = np.zeros(2 * nf)
                     r[2 * a:2 * a + 2] = g
                     rows.append(r), rhs.append(bb), hs.append(h), psis.append(ps)
