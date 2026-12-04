@@ -70,6 +70,10 @@ class CBFFilter:
         info = {"h_min": min(hs) if hs else np.inf, "psi1_min": min(psis) if psis else np.inf,
                 "active": 0, "infeasible": False, "qp": False}
         viol = A_cbf @ x0 - b_cbf
+        bad = viol < -1e-9                                     # rows the nominal input violates
+        hz = np.array([not (l.startswith("pair") or l.startswith("leader")) for l in labels], bool)
+        info["viol_hazard"] = bool(np.any(bad & hz))           # bank/obstacle rows (rule (V), findings 3/12)
+        info["viol_pair"] = bool(np.any(bad & ~hz))            # follower-follower / leader-follower rows
         if np.all(viol >= -1e-9) and (A_acc is None or np.all(A_acc @ x0 - b_acc >= -1e-9)):
             return dict(Pi_nom), info
         self.stats["qp_solved"] += 1

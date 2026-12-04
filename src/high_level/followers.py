@@ -39,6 +39,29 @@ def compute_nominal_accel(i, p, p_dot, neighbors, k_p, k_v):
     return Pi
 
 
+def vs_accel(i, p, p_dot, p_star, v_star, a_star, k_p, k_v):
+    """Virtual structure (findings 3/12, plan tuần 3–10/12): exact tracking of the target,
+    Pi_i = p*_ddot_i - k_p (p_i - p*_i) - k_v (p_dot_i - p*_dot_i).  p*, p*_dot, p*_ddot = T (p_l,
+    v_l, a_l) are broadcast by the leaders (the target map is linear). Error dynamics (no
+    saturation, no filter): e_ddot = -k_p e - k_v e_dot."""
+    return a_star[i] - k_p * (p[i] - p_star[i]) - k_v * (p_dot[i] - v_star[i])
+
+
+def bff_accel(i, p, p_dot, neighbors, k_p, k_v, acc):
+    """Bearing law with acceleration feed-forward, law (10) of Zhao & Zelazo (TCNS 2017):
+    Pi_i = -K_i^{-1} sum_j P_{g*_ij} [k_p (p_i - p_j) + k_v (p_dot_i - p_dot_j) - acc_j],
+    K_i = sum_j P_{g*_ij}.  acc_j: leader acceleration, or the neighbour follower's APPLIED Pi_j of
+    the previous step (distributed implementation; the one-step lag is a Jacobi sweep on B_ff,
+    spectral radius 0.87 / 0.97 in Case 1 / 2, so it converges). Solved jointly (no lag) the
+    error dynamics are e_ddot = -k_p e - k_v e_dot, i.e. identical to vs_accel."""
+    K, rhs = np.zeros((2, 2)), np.zeros(2)
+    for j, g in neighbors[i]:
+        P = projection(g)
+        K += P
+        rhs -= P @ (k_p * (p[i] - p[j]) + k_v * (p_dot[i] - p_dot[j]) - acc[j])
+    return np.linalg.solve(K, rhs)
+
+
 def saturate_accel(Pi, a_max):
     """||Pi|| <= a_max (norm saturation, direction kept). a_max = None -> Paper A (no limit).
     Deviation from Paper A chosen by Đức (26/11/2026): Eq. (13) gives ||Pi|| ~ 300 m/s^2 in the

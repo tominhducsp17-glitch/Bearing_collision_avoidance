@@ -1,5 +1,21 @@
 # STATUS phần toán (WORKFLOW_PAPER.md mục 3)
 
+## Cập nhật 4/12/2026 (hướng mới, Đức chốt 3–4/12)
+
+- **Ví dụ chính:** đích bearing p* = T p_ℓ, follower bám chính xác theo luật (10) Zhao–Zelazo (TCNS 2017). (13) của Paper A làm so sánh.
+- **thm:rate (mới, Định lý R):** luật leader có giới hạn tốc độ đổi, "QP đề xuất + bộ lọc chứng nhận kiểu backup". Phát biểu đã được Đức duyệt kèm 3 sửa (đã áp). Bước d có bản nháp. Bước c: `scripts/check_thm_rate.py`, mọi mục đạt.
+  **Lấp chỗ hở 1 và 2 của thm:feasibility ở tầng leader.**
+- **prop:exact (mới):** bám chính xác bỏ được A1, với (C1) ā ≤ Π_max − m kiểm trên tham số. Đã duyệt; ZOH gộp vào δ_e. Bước d có bản nháp. Bước c: đạt.
+
+| Label | Loại | Phát biểu | Chứng minh | Phụ thuộc | Script kiểm số | Chỗ hở còn mở |
+|---|---|---|---|---|---|---|
+| thm:rate | Định lý | đã duyệt 4/12 | nháp (bước d) | lem:target_dynamics | check_thm_rate.py [R-ii..iv]: đạt 5/5 | (ii) chặn κ và (iii) B1–B3 chưa làm lại cho bản có giới hạn tốc độ đổi; thoát kẹt không bảo đảm; trích Wang17 và backup CBF (chưa kiểm nguồn) |
+| prop:exact | Mệnh đề | đã duyệt 4/12 | nháp (bước d) | thm:rate, Zhao–Zelazo Đl 10 (phần giữa tàu), A0, A3 | check_thm_rate.py [P]: đạt 5/5 | hằng số c₂ (ZOH phần phản hồi) chưa tính tường minh; đo được c₂δ ≈ 1.3e−4 m |
+
+**Giả thiết đổi 4/12:** biên đích follower trong QP leader thành d_safe + L_w ε (thm:safety) hoặc d_safe + L_w(ε + δ_e) (prop:exact). Code: `run_week_bvs.py --fix/--brake*`. `run_moc9_closed.py` **chưa** đổi (vẫn d_safe + ε).
+**Chỗ hở 1 và 2 của thm:feasibility bên dưới:** đã có lời giải ở tầng leader qua thm:rate.
+
+
 Cập nhật: 1/12/2026. Bổ đề, thm:feasibility (Định lý 1) và thm:safety (Định lý 2) đã có bản nháp đầy đủ, **và đã qua một lượt soát độc lập**. Kết quả soát: không có lỗi đại số hay lỗi dấu; đã sửa tất cả các mục.
 
 **Đánh số mới (1/12):** Định lý 1 = thm:feasibility (khả thi), Định lý 2 = thm:safety (an toàn), đúng thứ tự trong `sections/main_results.tex`.

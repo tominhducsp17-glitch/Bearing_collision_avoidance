@@ -1,5 +1,7 @@
 # Bàn giao cho phiên làm việc tiếp theo (27/11/2026)
 
+> **Mới nhất (3/12/2026): đọc hai mục cuối file trước:** "Cập nhật 3/12/2026: ý kiến thầy" và "Kế hoạch tuần 3–10/12/2026" (6 bước và quy tắc chốt). Các mục phía trên là lịch sử.
+
 Đọc theo thứ tự: `PROJECT_CONTEXT.md` → `PLAN.md` → file này → `docs/findings.md` → `docs/assumptions.md`.
 
 ## Trạng thái
@@ -89,3 +91,54 @@ Kế hoạch: `docs/PLAN_phase2.md`. Mốc 7 xong (`scripts/run_moc7.py`, `docs/
 - Jang26: đã có PDF và đã đọc toàn văn (1/12). Định vị không đổi. Còn nên có PDF của [15] trong Jang26 (Xu, Xiao, Ceron, RA-L 2026) trước khi viết related work; việc này không chặn báo cáo thầy.
 
 **Sau khi thầy trả lời:** chốt phạm vi (tạp chí, A1/A3, tập trung hay phân tán, Đ3), rồi code toàn bộ (Mốc 8–10), rồi viết bài theo WORKFLOW_PAPER.md mục 7.
+
+## Cập nhật 3/12/2026: ý kiến thầy sau buổi báo cáo lần 1
+
+- Thầy đồng ý hướng đi, đã xem cả tính khả thi của prototype.
+- Thầy nhận định: tránh va chạm bằng CBF sẽ là xu hướng.
+- **Ba thứ cốt lõi phải giữ:** H∞ (tầng thấp), đội hình, tránh va chạm (CBF).
+- **Bearing không bắt buộc.** Thầy lo bearing đã là một ràng buộc (giữ hình dạng suốt quá trình), giờ chồng thêm tránh va chạm thì có thể quá khó. Nếu khó quá thì bỏ bearing.
+- **Thầy cho 1 tuần** khảo sát và làm thử kỹ hơn, để chốt: có giữ bearing không, và có viết theo hướng này không.
+
+## Kế hoạch tuần 3–10/12/2026 (chốt với Đức ngày 3/12)
+
+**Khung lý thuyết (đã chốt).** Phát biểu bổ đề, Định lý 1 và Định lý 2 cho lớp **"đội hình đích tuyến tính theo leader, co đều quanh tâm"** (p* = T p_ℓ, T tương thích với tịnh tiến và co đều). Lớp này có hai ví dụ cụ thể:
+- **bearing** (luật (13) của Paper A, follower tự hội tụ về đích, có độ trễ);
+- **virtual structure** (p*_i = c + λ r_i do leader phát; tàu ảo bám đích bằng Π = p̈* − k_p(p_d − p*) − k_v(ṗ_d − ṗ*), bão hòa a_max, cùng k_p, k_v, a_max với bearing).
+
+Ghi chú về phạm vi: (i) và (ii) của Định lý 1 đúng cho mọi T tuyến tính. Bổ đề giữ hình dạng và (iii) cần co đều. Affine (ép lệch, xoay) nằm ngoài lớp, chỉ để ở Remark hoặc làm hướng mở rộng.
+
+**Chưa chốt: ví dụ nào làm chính trong mô phỏng và trong cách kể.** Quyết định theo quy tắc dưới, ghi vào `docs/findings.md` **trước khi chạy** (bước 2).
+
+**Các bước:**
+1. **Khảo sát (~1.5 ngày).** (a) H∞/RL + đội hình + CBF, 2024–2026; (b) virtual structure và affine formation + CBF hoặc qua lối hẹp, bắt đầu từ Zhao TAC 2018; (c) các PDF đang chờ: Liu–Xiao–Belta arXiv 2310.00238, Su–Lanzon ICRA 2022, Xu–Xiao–Ceron RA-L 2026, HOCBF bản TAC 2022.
+2. **Ghi trước quy tắc chốt** vào `findings.md`.
+3. **Cài virtual structure** trong prototype (~1 ngày). Dùng chung QP leader, bộ lọc HOCBF follower, tầng thấp IRL. Test: không có vật cản thì độ trễ ‖p_d − p*‖ → 0.
+4. **Thí nghiệm (~1 ngày).** S1, S2, S2b × {bearing, VS} × {IRL seed đại diện, M1}; quét β_max ∈ {0.3; 0.6; 0.9}. Chỉ số: độ trễ max‖p_d − p*‖, mức can thiệp của bộ lọc follower, số bước vô nghiệm, ε, khoảng cách nhỏ nhất, thời gian qua.
+5. **Kiểm toán (~1 ngày).** (a) Viết lại bổ đề và Định lý 1 cho lớp chung. (b) Với VS: thử thay A1 bằng điều kiện kiểm được, tức giới hạn tốc độ đổi của (β, κ) đủ nhỏ để ‖p̈*‖ ≤ a_max, khi đó an toàn của follower với bờ và vật cản suy từ Định lý 1 cộng ε. Tính bằng số xem điều kiện có thỏa với tham số hiện tại không (hiện chặn là 10.5 > 5).
+6. **Bản ghi quyết định cho thầy** (1–2 trang) và cập nhật `contribution_statement.md`.
+
+**Quy tắc chốt:**
+- **Bearing làm chính** nếu cả hai điều sau đều đúng: độ trễ thêm nhỏ (dưới 20 % biên an toàn), và VS không biến A1 thành điều kiện kiểm được.
+- **VS làm chính, bearing là ví dụ thứ hai** (vẫn chạy mô phỏng, nêu lợi ích phân tán và mạch nối Paper A) nếu VS loại được A1.
+- Cả hai đường đều giữ đủ 3 thứ thầy cần: H∞, đội hình, CBF.
+
+**Cấu trúc toán (phần chính của bài; code chỉ để kiểm chứng):**
+- Bổ đề động học của đích, Định lý 1 và Định lý 2: chứng minh **một lần** cho lớp chung (T trừu tượng). Chứng minh hiện tại gần như không đổi, vì nó chỉ dùng p* = T p_ℓ và tính co đều.
+- Mỗi ví dụ có một **bổ đề ngắn** chứng minh nó thuộc lớp. Bearing: T = [I; −B_ff⁻¹B_fl] tương thích với tịnh tiến và co đều (cần chứng minh từ tính bất biến của bearing). VS: hiển nhiên.
+- Định lý 2 không phụ thuộc luật danh định của follower, vì bộ lọc HOCBF tác động lên Π bất kể Π_nom, nên dùng chung cho cả hai ví dụ.
+- **Riêng cho VS (nếu bước 5 thành công):** một hệ quả hoặc mệnh đề, trong đó A1 được thay bằng điều kiện kiểm được trên tốc độ đổi của (β, κ). Đây là kết quả chỉ ví dụ VS có.
+
+**Tiến độ (3/12, tối):** bước 1 và bước 2 xong. Khảo sát: `docs/literature/survey_2026-12-03.md`. Quy tắc chốt đã ghi vào cuối `docs/findings.md` (mục 3/12), có thêm 2 nhánh chẩn đoán (B13v, BFF) và **một đề xuất sửa quy tắc đang chờ Đức duyệt** (bearing theo luật (10) Zhao–Zelazo cũng bám đích chính xác như VS). Tiếp theo: bước 3 (cài VS và BFF trong `src/high_level/followers.py` + runner, test độ trễ → 0).
+
+**Tiến độ (3/12, khuya):** bước 3 xong (`follower_law="vs"|"bff"` trong runner; test `tests/test_follower_laws.py`). Bước 4 đã chạy (`scripts/run_week_bvs.py`, `results/week_bvs/table.md`). Áp quy tắc thì kết quả rơi vào **(R3), chờ Đức**. Ba đề xuất (a) sửa biên lệch giữa QP leader và bộ lọc follower, (b) chạy bộ tham số (V-số), (c) đổi phép kiểm (V-mô phỏng): xem cuối `docs/findings.md`.
+**Tiến độ (3/12, lượt 2):** đã chạy (a)(b)(c) (`results/week_bvs_fix/`). Vẫn rơi vào (R3). Kết luận: bám chính xác bỏ được hàng bờ/vật cản ở follower khi gia tốc đích ≤ a_max, nhưng điều này chưa ép được, vì QP leader có giới hạn tốc độ đổi không luôn khả thi (chỗ hở 2 của thm:feasibility). Nháp mệnh đề: `docs/prop_exact_tracking_draft.md`. **Chờ Đức chọn hướng** (3 phương án, xem trả lời trong phiên).
+**Quyết định (3/12, Đức):** phương án 2, hạn 5/12. Đội hình đích bearing (p* = T p_ℓ) + bám chính xác có tiếp dẫn (luật (10), Zhao–Zelazo TCNS 2017, đã kiểm bản in) làm chính; (13) làm so sánh; hàng bờ/vật cản ở follower chỉ là lớp dự phòng. Việc đang làm: chứng minh khả thi QP leader có giới hạn tốc độ đổi. Hết hạn mà chưa xong thì ghi A4' là giả thiết dữ liệu, rồi viết bản ghi quyết định cho thầy. Chi tiết: cuối `docs/findings.md`.
+**Tiến độ (4/12, ngày 1/2):**
+- `SafeScalingBrake` (chứng nhận phanh) chạy 100 lượt: 0 bỏ giới hạn tốc độ đổi, đích luôn an toàn. VS bỏ hàng bờ/vật cản an toàn ở 30/30 lượt với bộ thỏa (C1).
+- Cái giá: co sâu hơn 6–38 %, nên tiêu chí 10 % trượt. Đề xuất bộ BV2.
+- Nháp toán: `docs/thm_rate_feasibility_draft.md` (Định lý R) và `docs/prop_exact_tracking_draft.md`. Chờ Đức duyệt phát biểu (bước a), rồi làm bước c/d và bản ghi cho thầy.
+**Tiến độ (4/12, ngày 2/2, xong):**
+- Bao chặt (bậc thang) không giảm co thừa của BV2, nhưng làm bộ mặc định gần trùng QP cũ mà vẫn giữ giới hạn tốc độ đổi.
+- Bước c (`check_thm_rate.py`) đạt. Bước d: `thm_rate.tex`, `prop_exact.tex`.
+- STATUS đã cập nhật. Tiếp: bản ghi cho thầy (artifact).

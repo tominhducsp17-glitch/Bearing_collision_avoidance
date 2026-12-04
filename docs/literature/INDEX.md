@@ -52,3 +52,4 @@
 - `matrix.md`: bảng đối chiếu mục (2)–(8).
 - `scan_web_2026-12-01.md`: kết quả quét trên web (mức sàng lọc)
 - `overlap.md`: đối chiếu với các đóng góp dự kiến, và các baseline tiềm năng.
+- `survey_2026-12-03.md`: khảo sát tuần 3–10/12 (bước 1). Đọc toàn văn Zhao18 (TAC 2018, affine), Su22 (ICRA 2022), Liu24 (arXiv 2310.00238), Xiao22 (TAC 2022, HOCBF), Xu26 (RA-L 2026, [15] của Jang26); Zhao–Zelazo TCNS 2017 luật (7)/(10)/(18) qua bản HTML.

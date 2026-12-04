@@ -15,7 +15,7 @@ import numpy as np
 from src.graph.bearing import bearing_laplacian, partition, check_ff_invertible
 from src.high_level.followers import (neighbor_table, compute_nominal_accel, accel_to_Xi,
                                       heading_rate, virtual_vessel_rhs, rot2, saturate_accel,
-                                      soft_start)
+                                      soft_start, vs_accel, bff_accel)
 from src.high_level.leaders import centroid_map, leader_velocities, target_formation
 from src.high_level.scaling import PiecewiseScaling
 
@@ -139,7 +139,7 @@ from src.low_level.augmented_state import build_X                     # noqa: E4
 
 def run_closed_loop(cfg, controller, k_v=None, beta_eta=2.0, safety_filter=None, env=None,
                     t_end=None, log_every=10, disturbance=True, record_irl=False,
-                    high_level_uses="actual", a_max="config", leader_law=None):
+                    high_level_uses="actual", a_max="config", leader_law=None, follower_law="b13"):
     """leader_law (Mốc 9, src/high_level/safe_scaling.py): callable (p_l, t) -> (v_l, a_l), called
     once per step and held over the step (ZOH, like Pi); replaces the schedule of Eq. (9).
     Followers are real vessels (Eq. (1)) driven by `controller.tau(eta, nu, eta_d, ups_d,
@@ -150,7 +150,14 @@ def run_closed_loop(cfg, controller, k_v=None, beta_eta=2.0, safety_filter=None,
     delta of each follower: the data set of phase 1 of Algorithm 2 (out["irl"]).
     high_level_uses="actual" (Paper A, Eq. (13)) or "virtual": Pi computed from the virtual
     vessels, so that Omega is an exogenous reference generator as assumed in (20) (used for
-    the phase-1 data collection, see replication_report.md Mốc 5)."""
+    the phase-1 data collection, see replication_report.md Mốc 5).
+    follower_law (tuần 3–10/12, findings 3/12): "b13" = Eq. (13) of Paper A; "vs" = virtual
+    structure (followers.vs_accel, target broadcast by the leaders); "bff" = bearing law with
+    acceleration feed-forward (followers.bff_accel, Zhao–Zelazo law (10)). The position/velocity
+    fed back is chosen by high_level_uses for every law. Every law is saturated at a_max and
+    then filtered. out["filter_dev"][k] = max_i ||Pi_i - Pi_nom,i|| at step k; out["viol_hazard"],
+    out["viol_pair"]: per step, the nominal input violated a bank/obstacle row / a vessel row."""
+    assert follower_law in ("b13", "vs", "bff"), follower_law
     F = Formation(cfg, k_v)
     if a_max != "config":
         F.a_max = a_max
@@ -177,12 +184,17 @@ def run_closed_loop(cfg, controller, k_v=None, beta_eta=2.0, safety_filter=None,
             "cbf_h_min", "cbf_qp")
     n_qp = n_inf = 0
     log = {k: [] for k in keys}
+    dev, v_hz, v_pr = np.zeros(N + 1), np.zeros(N + 1, bool), np.zeros(N + 1, bool)
+    Pi_prev = {i: np.zeros(2) for i in F.followers}          # applied Pi of the last step (bff)
+    v_l_prev = None
     rec = {"t": [], "X": [], "U": [], "D": []}
     for k in range(N + 1):
         t = k * dt
         p_l, xs, xd = unpack(x)
         if leader_law is None:
             v_l = leader_velocities(p_l, t, F.v_c, F.schedule, F.C)
+            a_l = np.zeros_like(v_l) if v_l_prev is None else (v_l - v_l_prev) / dt
+            v_l_prev = v_l.copy()
         else:
             v_l, a_l = leader_law(p_l, t)
         p, p_dot, psi, r = {}, {}, {}, {}
@@ -197,12 +209,23 @@ def run_closed_loop(cfg, controller, k_v=None, beta_eta=2.0, safety_filter=None,
             vh = {**p_dot, **{i: rot2(xd[a, 2]) @ xd[a, 3:5] for a, i in enumerate(F.followers)}}
         else:
             ph, vh = p, p_dot
-        Pi_nom = {i: saturate_accel(compute_nominal_accel(i, ph, vh, F.nb, F.k_p, F.k_v), F.a_max)
-                  for i in F.followers}
+        if follower_law == "b13":
+            raw = {i: compute_nominal_accel(i, ph, vh, F.nb, F.k_p, F.k_v) for i in F.followers}
+        elif follower_law == "vs":
+            T3 = [target_formation(z, F.B_fl, F.B_ff) for z in (p_l, v_l, a_l)]   # p* = T p_l is linear
+            ps, vs_, as_ = ({i: Z[i - 1] for i in range(1, F.n + 1)} for Z in T3)
+            raw = {i: vs_accel(i, ph, vh, ps, vs_, as_, F.k_p, F.k_v) for i in F.followers}
+        else:
+            acc = {**{i: a_l[a] for a, i in enumerate(F.leaders)}, **Pi_prev}
+            raw = {i: bff_accel(i, ph, vh, F.nb, F.k_p, F.k_v, acc) for i in F.followers}
+        Pi_nom = {i: saturate_accel(raw[i], F.a_max) for i in F.followers}
         vs, others = filter_inputs(F, p_l, v_l, t, xd)
         if leader_law is not None:
             others = {i: (p_l[a].copy(), v_l[a].copy(), a_l[a].copy()) for a, i in enumerate(F.leaders)}
         Pi, finfo = safety_filter.filter(Pi_nom, vs, env, t, others=others)
+        Pi_prev = {i: np.array(Pi[i], float) for i in F.followers}
+        dev[k] = max(np.linalg.norm(Pi[i] - Pi_nom[i]) for i in F.followers)
+        v_hz[k], v_pr[k] = finfo.get("viol_hazard", False), finfo.get("viol_pair", False)
         n_qp += bool(finfo.get("qp", False))
         n_inf += bool(finfo.get("infeasible", False))
         psi_v = {**{i: F.psi0 for i in F.leaders},
@@ -263,6 +286,7 @@ def run_closed_loop(cfg, controller, k_v=None, beta_eta=2.0, safety_filter=None,
     out["formation"] = F
     out["dt_log"] = dt * log_every
     out["cbf_counts"] = {"steps": N + 1, "qp_solved": n_qp, "infeasible": n_inf}
+    out["filter_dev"], out["viol_hazard"], out["viol_pair"] = dev, v_hz, v_pr
     if record_irl:
         out["irl"] = {k: np.array(v) for k, v in rec.items()}
     return out

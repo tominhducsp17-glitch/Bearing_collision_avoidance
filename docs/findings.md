@@ -331,3 +331,285 @@ Bảng `table.md` của cả hai case giờ kiểm (c') (t ≥ T₀) và in ε t
 - Họ có hàng gắn kết r_cap(x) lấy từ hình học để co trước khi tới chỗ hẹp. Ta có thể mượn ý này, có trích.
 
 Kết luận: định vị Đ1 giữ nguyên. Điểm khác mạnh nhất là Định lý 1 (khả thi).
+
+## 3/12/2026: tuần 3–10/12, bước 1 (khảo sát) và bước 2 (quy tắc chốt, ghi TRƯỚC khi chạy)
+
+### Bước 1: tóm tắt khảo sát (chi tiết: `docs/literature/survey_2026-12-03.md`)
+
+- Đã đọc toàn văn 5 PDF đang chờ: Zhao18 (TAC, affine), Su22 (ICRA, choke-point), Liu24 (arXiv 2310.00238, khả thi HOCBF), Xiao22 (TAC, HOCBF), Xu26 (RA-L, swarmalator). Quét web cho (a) và (b); các bài MDPI/Wiley bị chặn, ghi là chưa đọc.
+- Không bài nào đã đọc sinh quỹ đạo leader trực tuyến bằng QP an toàn có định lý khả thi cho đội hình giữ hình dạng. Zhao18 nêu đúng việc này là chuyện để ngỏ (quỹ đạo leader của họ sinh trước). Tổ hợp "H∞ học được + đội hình + CBF với bờ/vật cản" vẫn chưa thấy ai làm.
+- A1 không suy ra được từ Xiao22 (Định lý 5, Hệ quả 1) hay Liu24: cả hai chỉ xử lý **một** HOCBF cộng chặn đầu vào; Liu24 tự nêu xung đột nhiều ràng buộc là việc để sau.
+
+### Ba điều tự kiểm, khác với điều ghi trong HANDOFF
+
+1. **"Bearing có độ trễ" không phải là bản chất của bearing.** (13) của Paper A đúng là luật (7) của Zhao–Zelazo (TCNS 2017): không có tiếp dẫn gia tốc láng giềng, và định lý gốc chỉ cho vận tốc leader hằng. Luật (10) của cùng bài thêm số hạng −v̇_j:
+   Π_i = −K_i⁻¹ Σ_j P_g*ij [k_p(p_i − p_j) + k_v(ṗ_i − ṗ_j) − p̈_j],  K_i = Σ_j P_g*ij.
+   Tự kiểm lại: (Bp)_f = B_ff e với e = p_f − p*_f, và Σ_j P_ij p̈_j = K_i p̈_i − (Bp̈)_i. Từ đó B_ff(ë + k_v ė + k_p e) = 0, mà B_ff khả nghịch nên **ë = −k_p e − k_v ė**. Đây đúng là phương trình sai số của VS trong kế hoạch. Vậy biến số quyết định là "follower có bám đích chính xác không", chứ không phải "bearing hay VS".
+2. **"Cùng k_p, k_v" chưa có nghĩa là cùng băng thông.** Với (13), sai số thỏa ë = −k_p B_ff e − k_v B_ff ė − p̈*_f. Mode chậm nhất có hệ số k_p λ_min(B_ff), với λ_min(B_ff) = **0.145** (Case 1) và **0.039** (Case 2). Độ trễ tĩnh khi đích có gia tốc 1 m/s² là ≤ 1/(k_p λ_min) = 0.23 m (Case 1) và 0.85 m (Case 2). VS dùng k_p vô hướng nên nhanh hơn nhiều với cùng con số k_p. Còn luật (10) Zhao–Zelazo chuẩn hóa bằng K_i⁻¹ nên có cùng băng thông với VS.
+3. **(13) trong code dùng vị trí tàu thật** (đúng Paper A; `high_level_uses="actual"`), còn VS trong kế hoạch dùng p_d (tàu ảo). Hai khác biệt chồng lên nhau, nên phải có nhánh chẩn đoán để tách.
+
+Thêm hai điều kiểm bằng số (cấu hình hiện tại, `config/case*.yaml`):
+- Với leader nhất quán (luật leader của ta giữ p_ℓ = c + λ r_ℓ), đích bearing và đích VS **trùng nhau**: T_bearing p_ℓ = T_VS p_ℓ. Vậy QP leader và Định lý 1 áp nguyên văn cho cả hai.
+- Chặn ‖p̈*_i‖ ≤ κ̇_max‖v_c‖ + β̇_max r_max + β_max² r_max: 10.49 (Case 1), 13.3 (Case 2) với (1, 0.4, 0.6). Số hạng β_max² r_max đóng góp 2.3 / 3.6 m/s², nên muốn ≤ a_max = 5 thì phải hạ cả β_max chứ không chỉ κ̇_max. Ví dụ (κ̇, β̇, β_max) = (0.4, 0.1, 0.6) cho 5.19 / 6.89, vẫn chưa đạt.
+
+### Bước 2: quy tắc chốt (ghi trước khi chạy; không sửa sau khi có số)
+
+**Các nhánh.** Cả bốn nhánh đều dùng chung: k_p, k_v theo config của case; bão hòa ‖Π_nom‖ ≤ a_max = 5; `SafeScalingQP` mặc định (α = 1, κ̇_max = 1, β̇_max = 0.4, β_max = 0.6); `CBFFilter` mặc định; luật hướng (14); tầng thấp IRL seed đại diện (Case 1: 6, Case 2: 5) và M1; ε_cal theo `results/moc9*/calib.json`; T0 = 8 s.
+
+| Mã | Luật tàu ảo follower | Phản hồi | Vai trò |
+|---|---|---|---|
+| **B13** | (13) của Paper A | tàu thật | nhánh "bearing" của quy tắc |
+| **VS** | Π = p̈* − k_p(p_d − p*) − k_v(ṗ_d − ṗ*), với p̈* = T p̈_ℓ (cùng p̈_ℓ đưa vào bộ lọc follower) | tàu ảo | nhánh "VS" của quy tắc |
+| B13v | (13) | tàu ảo | chẩn đoán: tách ảnh hưởng của phản hồi |
+| BFF | (10) Zhao–Zelazo, bão hòa như mọi nhánh; vòng đại số giữa các follower giải chung bằng một hệ tuyến tính | tàu ảo | chẩn đoán: bearing có tiếp dẫn |
+
+**Lưới chạy.**
+- S1, S2, S2b × 4 nhánh × {IRL, M1}, Case 1; S1, S2 × 4 nhánh × {IRL, M1}, Case 2.
+- Quét β_max ∈ {0.3; 0.6; 0.9}: S1, S2, Case 1, IRL, nhánh B13 và VS.
+- Test trước khi chạy (bước 3): không vật cản, đích khởi tạo đúng, thì VS và BFF có max‖p_d − p*‖ ≤ 1e−3 m.
+
+**Chỉ số** (mọi số lấy từ `results/`):
+- Độ trễ L = max_{i∈F, t≥T0} ‖p_d,i − p*_i‖. Ghi thêm bản toàn thời gian.
+- Mức can thiệp của bộ lọc follower: tỉ lệ bước có ‖Π − Π_nom‖ > 1e−6, và trung bình ‖Π − Π_nom‖ với t ≥ T0.
+- Số bước QP follower vô nghiệm, số bước bỏ giới hạn tốc độ đổi.
+- ε thật (t ≥ T0); khoảng cách nhỏ nhất (bờ/vật cản, giữa tàu thật); thời gian qua; s nhỏ nhất.
+
+**Quy tắc** (biên an toàn = d_safe = 1.0 m, nên 20 % là **0.20 m**):
+
+- **(R1) Bearing làm chính** nếu cả hai điều sau đều đúng:
+  - (R1a) L(B13) − L(VS) ≤ 0.20 m ở **mọi** lượt chạy S1, S2 (cả hai case, cả IRL và M1, β_max = 0.6);
+  - (R1b) điều kiện (V) dưới đây **không** đạt.
+- **(R2) VS làm chính, bearing là ví dụ thứ hai** nếu (V) đạt.
+- **(V) "VS loại được A1"** khi cả ba điều sau cùng đúng:
+  - (V-toán) Có phát biểu và phác thảo chứng minh tới bước b của WORKFLOW (mỗi bước có căn cứ) cho mệnh đề sau. Với VS, nếu sai số tại T0 nhỏ hơn δ_e và ‖p̈*‖ ≤ a_max − k_p δ_e − k_v δ̇_e trên [T0, ∞), thì ‖p_d − p*‖ ≤ δ_e, và an toàn của follower với bờ, vật cản và giữa các tàu suy ra từ Định lý 1 cộng ε, cộng δ_e, **không cần A1**.
+  - (V-số) Điều kiện trên ‖p̈*‖, tính từ (κ̇_max, β̇_max, β_max, ‖v_c‖, r_max) như ở trên, thỏa với tham số mặc định; hoặc thỏa với bộ tham số mới làm thời gian qua và s nhỏ nhất ở S1, S2 xấu đi không quá 10 % (tính trên nhánh VS).
+  - (V-mô phỏng) Ở mọi lượt chạy VS của S1, S2: 0 bước QP follower vô nghiệm, và với t ≥ T0 các hàng bờ/vật cản của bộ lọc follower can thiệp ở ≤ 1 % số bước.
+- **(R3) Ngoài hai trường hợp trên** (VS không loại được A1 và (R1a) trượt): quy tắc của Đức không phủ trường hợp này. Không tự quyết; báo Đức kèm số.
+- Nhánh chẩn đoán B13v, BFF **không** vào quy tắc. Chúng chỉ dùng để giải thích nguyên nhân.
+
+**Đề xuất sửa quy tắc (chờ Đức duyệt; chưa áp dụng).** Nếu BFF đạt (V) giống VS, thì "loại A1" là tính chất của lớp "follower bám đích chính xác", không riêng gì VS. Khi đó có thể giữ **bearing làm chính, dùng luật (10) Zhao–Zelazo** (cũng là bài gốc của (9) trong Paper A), và phát biểu hệ quả bỏ A1 cho cả lớp, với hai ví dụ là BFF và VS. Cái giá: phải lấy gia tốc của láng giềng; khác (13) của Paper A; vòng đại số giữa các follower.
+
+**Giới hạn đã biết trước:**
+- (R1a) đặt ngưỡng theo d_safe, không theo biên bờ của follower d_safe + L_w ε.
+- Ở Case 2, λ_min(B_ff) = 0.039 nên (R1a) gần như chắc trượt nếu đích có gia tốc ≥ 0.3 m/s². Dự đoán này ghi ở đây trước khi chạy.
+
+### Bước 3: cài VS và BFF (3/12)
+
+**Code:**
+- `src/high_level/followers.py`: thêm `vs_accel` và `bff_accel` (luật (10) Zhao–Zelazo; bản phân tán dùng Π đã lọc của láng giềng ở bước trước).
+- `src/sim/runner.run_closed_loop(..., follower_law="b13"|"vs"|"bff")`; mặc định "b13" nên mọi script cũ không đổi. Nhánh VS lấy p*, ṗ*, p̈* = T(p_ℓ, v_ℓ, a_ℓ), với cùng a_ℓ đưa vào bộ lọc follower. Runner ghi thêm ở mọi bước `filter_dev`, `viol_hazard`, `viol_pair`.
+- `src/safety/qp_filter.py`: thêm cờ `viol_hazard`/`viol_pair` (lệnh danh định vi phạm hàng bờ/vật cản, hay hàng giữa các tàu). Hành vi của bộ lọc không đổi.
+- Test `tests/test_follower_laws.py`; toàn bộ 53/53 test đạt.
+
+**Kết quả test:**
+- **BFF giải chung trùng VS đến 1e−9 với mọi trạng thái leader** (cả hai case). Tự kiểm đại số: Π_f = −B_ff⁻¹[k_p(B_fℓ p_ℓ + B_ff p_f) + k_v(…) + B_fℓ a_ℓ] = p̈*_f − k_p e − k_v ė.
+  Vậy trong code, "VS" thực chất là **bearing có tiếp dẫn, giải tập trung**. BFF chỉ khác VS ở chỗ phân tán (trễ một bước Jacobi, ρ = 0.87 / 0.97) và ở bão hòa từng tàu.
+- Vòng kín không vật cản, leader co giãn β(t) = 0.3 sin(0.4t) (‖p̈*‖ ≈ 1 m/s²), M1, phản hồi tàu ảo, độ trễ max với t ≥ 12 s:
+  - VS **0.42 mm**;
+  - BFF **0.47 mm** (phần dư do giữ hằng trong mỗi bước, dt = 1 ms);
+  - (13): **0.247 m**, khớp dự đoán 1/(k_p λ_min(B_ff)) = 0.23 m cho mỗi 1 m/s².
+- Chạy thử 10 s cho thấy đuôi quá độ ban đầu (sai số đầu 12–16 m, bão hòa a_max = 5) có thể kéo quá T0 = 8 s. L theo định nghĩa đã chốt vẫn tính từ T0; khi báo cáo sẽ nói rõ phần nào là đuôi quá độ.
+
+### Bước 4: thí nghiệm (3/12), áp quy tắc đã chốt
+
+`scripts/run_week_bvs.py`: 48 lượt, khoảng 3 phút. Kết quả ở `results/week_bvs/table.md` và `metrics.json`. ε của S2b lấy theo S2 (chưa hiệu chuẩn riêng).
+
+**Áp quy tắc đúng như đã ghi:**
+- **(R1a) trượt** ở 6/8 lượt. Hiệu L(B13) − L(VS):
+  - Case 1: S1 0.04 / −0.01 m (đạt); S2 0.41 / 0.36 m;
+  - Case 2: S1 1.78 / 0.57 m; S2 2.33 / 0.58 m.
+  Dự đoán ghi trước (Case 2 trượt) đúng.
+- **(V-mô phỏng) trượt** với tham số mặc định: 0 bước vô nghiệm, nhưng các hàng bờ/vật cản bị lệnh danh định của VS vi phạm ở tới 28 % số bước (S1).
+- **(V-số) trượt** với tham số mặc định (chặn 10.5 / 13.3 > 5). Chưa chạy bộ tham số thay thế.
+- (V-toán) chưa làm.
+- ⇒ Với dữ liệu hiện có, kết quả rơi vào **(R3): ngoài phạm vi quy tắc, báo Đức, không tự quyết.**
+
+**Vì sao VS chưa loại được hàng bờ/vật cản** (chẩn đoán trên `*_VS_M1_b0.6.npz`):
+1. **Biên lệch giữa hai tầng** (lỗi nhất quán của khung chung, mọi nhánh đều chịu):
+   - QP leader đặt biên cho đích follower là d_safe + ε, nên đích đi sát tới 1.145 m (Case 1, S1, M1).
+   - Bộ lọc follower đòi d_safe + L_w ε = 1.173 m (L_w = 1.2).
+   - Bộ lọc vì vậy buộc phải đẩy tàu ảo khỏi đích. Riêng điều này đã cho L ≈ 0.2 m ở S1, ở **mọi** nhánh (B13 0.19–0.27, VS 0.20–0.23).
+2. **HOCBF bậc hai bảo thủ hơn CBF bậc một của QP leader.** Ở S2, đích cách vật cản ≥ 4.4 m mà hàng vật cản vẫn bị vi phạm 130 bước (t = 14–15.3 s). Đích an toàn không kéo theo việc lệnh bám đích thỏa điều kiện HOCBF.
+3. **Bão hòa.** Gia tốc đích của follower lên 5.96 (Case 1, S2) và 6.81 m/s² (Case 2, S2), vượt a_max = 5. Đây là phần lớn của L ≈ 1 m của VS ở S2.
+
+**Điều chắc chắn từ số liệu:**
+- **An toàn của tàu thật đạt ở cả 48 lượt, mọi nhánh:**
+  - bờ/vật cản ≥ 1.05 m, giữa các tàu ≥ 3.76 m (với t ≥ T0);
+  - 0 bước QP follower vô nghiệm, 0 bước bỏ giới hạn tốc độ đổi;
+  - ε thật ≤ ε giả định.
+  Khác biệt giữa các nhánh nằm ở độ lệch so với đích và mức can thiệp, không nằm ở an toàn.
+- **Bám chính xác có lợi rõ khi phản hồi giống nhau:**
+  - Case 2, S1: B13v 0.66 / 0.59 m, còn VS 0.15 / 0.14 m;
+  - S2b (bất lợi cho bearing): B13 3.7–4.4 m, còn VS 1.2–1.3 m.
+- **BFF phân tán gần bằng VS** khi không có vật cản cắt ngang (Case 2, S1: 0.22 so với 0.15). Ở S2, S2b thì BFF kém hơn VS (0.7–1.1 và 4.4–5.1 m), vì bộ lọc can thiệp lan qua gia tốc của láng giềng.
+- **Phản hồi tàu thật làm B13 xấu thêm** khi IRL bám kém: Case 2, S2: B13 3.44 so với B13v 1.51 m.
+- **Quét β_max:** ở S1 kết quả của 0.3, 0.6, 0.9 trùng nhau, nên ở S1 |β| không chạm 0.3 (lý do chưa kiểm). Ở S2, β_max = 0.3 hạ L của VS từ 1.06 xuống 0.12 m (gia tốc đích vẫn 5.9; chưa phân tích).
+
+**Đề xuất cho Đức (cần duyệt vì đụng vào quy tắc đã chốt):**
+- (a) **Sửa lỗi khung chung:** QP leader dùng biên d_safe + L_w ε cho đích follower, khớp eq:h-fb. Áp cho mọi nhánh, chạy lại cả lưới. Đây là sửa lỗi, không phải chỉnh để có lợi.
+- (b) **Chạy bộ tham số của (V-số)** (β_max = 0.3, β̇_max = 0.1, κ̇_max = α = 0.45, cho chặn ‖p̈*‖ ≤ 4.5 ở cả hai case) và đo cái giá theo tiêu chí 10 %.
+- (c) **(V-mô phỏng) đang đo sai thứ cần đo.** Mệnh đề của VS nói hàng bờ/vật cản của bộ lọc follower **không cần nữa** (an toàn suy từ Định lý 1 + ε + δ_e), chứ không nói lệnh danh định thỏa điều kiện HOCBF. Phép kiểm đúng là chạy VS **bỏ các hàng bờ/vật cản** ở follower, rồi kiểm an toàn thật và δ_e. Muốn đổi định nghĩa này thì cần Đức duyệt.
+
+### Bước 4, lượt 2 (3/12): (a) sửa biên, (b) bộ tham số V, (c) VS bỏ hàng bờ/vật cản
+
+`.venv/bin/python scripts/run_week_bvs.py --fix`: 88 lượt. Kết quả ở `results/week_bvs_fix/table.md` và `metrics.json`. Lượt 1 vẫn giữ ở `results/week_bvs/`.
+
+**(a) Sửa biên.** QP leader giờ dùng d_safe + L_w ε cho đích follower, khớp eq:h-fb.
+- **Sửa chẩn đoán ở lượt 1:** biên lệch **không** phải nguyên nhân chính.
+  - Sau khi sửa, VS (bộ mặc định, còn hàng bờ) ở Case 1 S1 vẫn vi phạm hàng bờ ở 27.9 % số bước, và L chỉ giảm từ 0.195 xuống 0.184 m (M1).
+  - Bỏ hàng bờ thì L = **0.001 m**.
+  - Vậy nguyên nhân chính là điều kiện HOCBF của follower (a1 = 1, a2 = 2) chặt hơn CBF bậc một của QP leader. Đích an toàn, nhưng lệnh bám đích không thỏa điều kiện HOCBF.
+- (R1a) vẫn trượt 6/8, với số gần như cũ.
+
+**(b) Bộ V** (β_max = 0.3, β̇_max = 0.1, κ̇_max = α = 0.45): **(V-số) trượt.**
+- **QP leader có giới hạn tốc độ đổi chặt thường xuyên vô nghiệm.** Giới hạn bị bỏ ở 1216 bước (Case 1, S2 và S2b), 42–793 bước (Case 2, S1), 242–314 bước (Case 2, S2). Mỗi lần bỏ, gia tốc đích vọt lên **116–823 m/s²**.
+  Đây là chỗ hở 2 của thm:feasibility (khả thi khi có giới hạn tốc độ đổi), nay lộ ra bằng số. Với bộ mặc định (β̇_max = 0.4) thì giới hạn không bị bỏ bước nào.
+- Cái giá vượt 10 %: s nhỏ nhất giảm 20–37 % (ví dụ 3.98 → 2.43, Case 1 S1 M1). Thời gian qua chỉ tăng 2–4 %.
+- Ở những đoạn giới hạn còn giữ, gia tốc đích nằm dưới chặn (2.2–2.8 m/s²), và B13 cũng hưởng lợi: ở S2b, L của B13 giảm từ 3.7–4.4 xuống 0.44 m.
+
+**(c) VS bỏ hàng bờ/vật cản ở follower** (vẫn giữ hàng giữa các tàu):
+- Bộ mặc định, S1 và S2 (8 lượt): an toàn thật đạt (bờ/vật cản ≥ 1.09 m, giữa tàu ≥ 4.21 m), 0 bước vô nghiệm. Nhưng δ_e = max L = **1.03 m** ở S2, do bão hòa (gia tốc đích 6–6.8 > a_max).
+- **Bộ mặc định, S2b, M1: tàu thật chạm 0.85 m < d_safe = 1.0, vi phạm an toàn.** Với IRL là 1.07 m.
+  Đúng như mệnh đề dự báo: khi (C1) không thỏa, bỏ hàng bờ/vật cản là không an toàn.
+- Bộ V: an toàn thật đạt ở mọi kịch bản kể cả S2b (≥ 1.72 m), nhưng có 1 bước vô nghiệm (Case 2 S1, hàng giữa các tàu, lúc bỏ giới hạn tốc độ đổi).
+
+**Áp quy tắc:** (R1a) trượt; (V) trượt (V-số trượt; V-mô phỏng theo định nghĩa đã chốt trượt; theo định nghĩa đề xuất thì đạt ở bộ mặc định cho S1, S2 nhưng S2b vi phạm). ⇒ vẫn là **(R3): báo Đức.**
+
+**Kết luận kỹ thuật:**
+1. Bám chính xác (VS, tương đương bearing có tiếp dẫn giải tập trung) loại được nhu cầu về hàng bờ/vật cản ở follower **khi gia tốc đích nằm dưới a_max** (bằng chứng số; chiều ngược lại chỉ thấy ở S2b, chưa chứng minh). Khi đó L ≈ 0.001 m. Luật (13) không có tính chất này.
+2. Điều kiện "gia tốc đích ≤ a_max" không ép được bằng giới hạn hộp trên (β̇, κ̇), vì QP leader có giới hạn tốc độ đổi không luôn khả thi.
+   - Chỗ thật sự còn thiếu là **một định lý khả thi cho QP leader có giới hạn tốc độ đổi**: coi (β, κ) là trạng thái, cần biên "quãng phanh" theo κ̇_max.
+   - Chỗ thiếu này nằm ở tầng leader, chung cho cả bearing và VS.
+3. Cho đến khi có định lý đó, VS chỉ **đổi A1 (khả thi của bộ lọc follower) lấy A4' (gia tốc đích ≤ a_max − m)**. A4' chỉ phụ thuộc đầu ra của QP leader, nên kiểm trên dữ liệu dễ hơn A1, nhưng vẫn là giả thiết.
+
+## 3/12/2026: QUYẾT ĐỊNH HƯỚNG CỦA ĐỨC (sau bước 4)
+
+**Đức chọn phương án 2, giới hạn 2 ngày (đến hết 5/12/2026).**
+
+**Ví dụ chính của bài:**
+- Đội hình đích **định nghĩa bằng bearing**: p* = T p_ℓ, với T = [I; −B_ff⁻¹B_fℓ] (Paper A, (8)).
+- Follower **bám chính xác có tiếp dẫn gia tốc**, theo luật (10) của Zhao–Zelazo.
+- **Luật (13) của Paper A là phương pháp so sánh.**
+- Trong cài đặt vẫn giữ các hàng bờ/vật cản ở bộ lọc follower làm **lớp dự phòng**, nhưng **định lý không dựa vào chúng**.
+
+**Nguồn, đã kiểm trên bản chính thức** (PDF bản in TCNS, có header "IEEE TRANSACTIONS ON CONTROL OF NETWORK SYSTEMS, VOL. 4, NO. 3, SEPTEMBER 2017", trang 429–438; đối chiếu thêm bản arXiv 1506.05636, đánh số trùng nhau):
+- S. Zhao, D. Zelazo, "Translational and scaling formation maneuver control via a bearing-based approach", *IEEE Trans. Control Netw. Syst.*, vol. 4, no. 3, pp. 429–438, Sept. 2017. DOI 10.1109/TCNS.2015.2507547 (đăng trực tuyến sớm năm 2015).
+- **Paper A và `citation.bib` ghi năm 2015.** Đã sửa bib thành 2017 và thêm DOI; giữ khóa `zhao2015translational`.
+- Mục III-A: **luật (7)**, u_i = −Σ_j P_g*ij [k_p(p_i − p_j) + k_v(v_i − v_j)]. **Định lý 3:** hội tụ mũ **chỉ khi vận tốc leader hằng**. Bài viết rõ: khi vận tốc leader thay đổi, "the tracking errors may not converge to zero … additional acceleration feedback is required". **(13) của Paper A chính là luật (7).**
+- Mục III-B: **luật (10)**, u_i = −K_i⁻¹ Σ_j P_g*ij [k_p(p_i − p_j) + k_v(v_i − v_j) − v̇_j], K_i = Σ_j P_g*ij. Bổ đề 3: K_i khả nghịch nếu đích duy nhất. **Định lý 4:** với mọi vận tốc leader thay đổi theo thời gian, sai số hội tụ mũ toàn cục.
+- Mục IV-B: **luật (18)**, bản bão hòa (chỉ phần phản hồi bị bão hòa, phần tiếp dẫn K_i⁻¹ΣP v̇_j giữ nguyên). **Định lý 8:** hội tụ tiệm cận toàn cục.
+- Mục IV-C: **Định lý 10, điều kiện không va chạm cho luật (10)**: ‖p_i − p_j‖ > γ với mọi t nếu sai số ban đầu đủ nhỏ so với min‖p*_i − p*_j‖ − γ. Chứng minh dựa trên ‖p_i − p_j‖ ≥ ‖p*_i − p*_j‖ − √n_f‖δ_p‖ và V = k_p δ_pᵀδ_p + δ_vᵀδ_v không tăng.
+
+**Hệ quả cho phần đóng góp** (sửa nháp `docs/prop_exact_tracking_draft.md`):
+- **Phần "giữa các tàu" (bước 4 của mệnh đề nháp) về bản chất là Định lý 10 của Zhao–Zelazo**: phải trích, không nhận là của ta.
+- Phần của ta gồm:
+  - (i) đích có ràng buộc **bờ/vật cản**, bảo đảm bởi QP leader (Định lý 1); Zhao–Zelazo coi quỹ đạo leader là cho trước và không có môi trường;
+  - (ii) **bão hòa** a_max cộng điều kiện gia tốc đích (C1);
+  - (iii) bán kính bám ε của tầng thấp H∞ học được;
+  - (iv) min‖p*_i − p*_j‖ được bảo đảm **bởi chính QP leader** (s ≥ s_min), thay vì là giả thiết trên quỹ đạo leader cho trước.
+- **Cài đặt hiện tại khác luật (10) ở bão hòa:** ta bão hòa cả lệnh (gồm phần tiếp dẫn), còn (18) chỉ bão hòa phần phản hồi. Khi (C1) thỏa và trạng thái nằm trong Ω_m thì không có bão hòa, nên hai cách trùng nhau. Khi bài cần nhắc tới bão hòa, ghi rõ khác biệt này.
+- Bản giải tập trung (nhánh "VS" trong code) trùng luật (10) theo đại số (test `test_bff_fixed_point_equals_vs`). Bản phân tán trễ một bước là nhánh "BFF".
+
+**Kế hoạch 2 ngày (4–5/12):**
+- **Mục tiêu:** chứng minh khả thi cho QP leader có giới hạn tốc độ đổi (chỗ hở 2 của thm:feasibility), để (C1) suy ra từ tham số.
+- **Hết 5/12 mà chưa xong:** dừng; ghi A4' (‖p̈*_i‖ ≤ a_max − m trên [T0, ∞)) là giả thiết kiểm bằng dữ liệu; viết bản ghi quyết định 1–2 trang cho thầy.
+
+## 4/12/2026: ngày 1/2, QP leader có giới hạn tốc độ đổi, khả thi bằng chứng nhận phanh
+
+**Ý tưởng** (nháp toán: `docs/thm_rate_feasibility_draft.md`):
+- (β, κ) là trạng thái. Mỗi lựa chọn x được kèm "kế hoạch phanh": giảm |β| và κ về 0 với tốc độ tối đa cho phép.
+- Nhờ đích co đều, quỹ đạo phanh của mỗi đích nằm trong một **hình bình hành tường minh** Q_k(x), với một cạnh theo v_c và một cạnh theo r_k.
+- Kế hoạch "phanh tiếp" là đuôi của kế hoạch bước trước, nên các Q_k lồng nhau. Từ đó có khả thi đệ quy với **mọi** hình dạng bờ hay vật cản, an toàn của đích **cả giữa hai lần lấy mẫu**, và giới hạn tốc độ đổi không bao giờ phải bỏ.
+
+**Code:** `SafeScalingBrake` (`src/high_level/safe_scaling.py`).
+- Đề xuất bằng QP cũ, giới hạn trong hộp tốc độ đổi. Nếu đề xuất không được chứng nhận thì chiếu (chia đôi) về đoạn [x_b, đề xuất].
+- Chứng nhận: khoảng cách đúng từ tâm vật cản tròn tới hình bình hành; với bờ thì dùng lưới 7×7 cộng biên Lipschitz.
+- Script: `scripts/run_week_bvs.py --brake` (60 lượt), kết quả ở `results/week_bvs_brake/`.
+
+**Hai lỗi gặp khi cài, đã sửa:**
+1. **Biên Lipschitz của lưới quá thô với vật cản tròn.** Khi đích đứng sát biên, mọi chuyển động đều bị từ chối, nên đội kẹt ở S2. Sửa: tính khoảng cách đúng từ điểm tới hình bình hành.
+2. **Mô hình kế hoạch không khớp ZOH.** Runner giữ hằng *vận tốc* leader, nên thang co mỗi bước nhân (1 + βδ), không phải e^{βδ}. Khi β < 0, đội co lố một chút mỗi bước, trôi dưới s_min khoảng 1e−4, và từ đó không bước nào chứng nhận được nữa. Sửa: E = Π(1 + δβ_j).
+
+**Kết quả** (60 lượt; bộ "Bdef" = tốc độ đổi mặc định; bộ "BV" = β_max 0.3, β̇ 0.1, κ̇ = α = 0.45, thỏa (C1)):
+- **Cả 60 lượt: 0 bước bỏ giới hạn tốc độ đổi, 0 lần chứng nhận x_b thất bại, đích luôn ngoài biên** (khoảng cách đích − biên nhỏ nhất = 1.7e−5 m > 0, ở Case 2 S1 Bdef IRL; đo trên log 50 ms).
+  Với QP cũ, bộ V phải bỏ giới hạn ở 42–1216 bước, và gia tốc đích vọt lên 116–823 m/s².
+- **BV:**
+  - gia tốc đích max 2.57–3.56 m/s², dưới chặn (C1) là 3.75 / 4.46 như dự báo của Định lý R(iv);
+  - **VS bỏ hàng bờ/vật cản an toàn ở mọi kịch bản kể cả S2b**: bờ/vật cản ≥ 1.45 m, giữa tàu ≥ 3.00 m, 0 bước vô nghiệm;
+  - L = 0.0007–0.033 m ở Case 1. Ở Case 2, L = 0.135 m ở mọi kịch bản, là đuôi quá độ ban đầu tại T0 (sai số đầu 12–17 m) — (C2), sẽ hết nếu khởi tạo tàu ảo tại đích;
+  - bám chính xác hơn hẳn (13) trên cùng leader: ví dụ Case 2 S1 IRL, VS 0.135 m so với B13 4.97 m.
+- **Bdef** (vi phạm (C1), gia tốc đích 5.7–8.1): vẫn không bỏ giới hạn bước nào, nhưng **chứng nhận rất bảo thủ**:
+  - Case 1 S1 IRL không qua được trong 40 s;
+  - Case 2 S1 bị kẹt (κ → 0) một lần rồi thoát, qua lúc 34.4–34.7 s (QP cũ: 28.3 s).
+- **Cái giá của BV:** co quá đà. Ví dụ Case 1 S1 M1: QP cũ co tới s = 4.0; BV co tới **2.46** rồi mới giãn lại, vì β̇_max = 0.1 quá chậm để dừng co.
+  - s nhỏ nhất giảm 25–38 % so với QP cũ bộ mặc định;
+  - thời gian qua: −3 % (Case 1 S2) đến +18 % (Case 2 S1 IRL).
+  - **Theo tiêu chí 10 % đã chốt, BV trượt về cái giá.**
+- Đang thử thêm BV2 (β_max 0.3, β̇ 0.18, κ̇ = α = 0.3) và BV3 (β_max 0.2, β̇ 0.23, κ̇ = α = 0.3); cả hai thỏa (C1) với chặn 3.41 / 4.41. Mọi bộ đã thử đều báo ở đây.
+
+**BV2, BV3** (`scripts/run_week_bvs.py --brake2`, 40 lượt, `results/week_bvs_brake2/`). So với QP cũ bộ mặc định (`results/week_bvs_fix`, VS):
+
+| | BV | BV2 | BV3 |
+|---|---|---|---|
+| an toàn thật (VS bỏ hàng bờ/vật cản), 0 vô nghiệm, 0 bỏ giới hạn, 0 lỗi chứng nhận | 10/10 | 10/10 | 10/10 |
+| gia tốc đích max (chặn (C1)) | 2.57–3.56 (3.75 / 4.46) | 1.99–2.84 (3.41 / 4.41) | 2.04–3.72 (3.41 / 4.41) |
+| thời gian qua so với QP cũ | −6 % … +18 % | **−11 % … +11 %** | +5 % … +21 % |
+| s nhỏ nhất so với QP cũ | −16 % … −38 % | −6 % … −36 % | −16 % … −35 % |
+| đạt tiêu chí cái giá 10 % | 0/10 | 1/10 | 0/10 |
+
+**Kết luận về (V-số):**
+- (C1) thỏa **theo thiết kế** với cả ba bộ, nhờ Định lý R. Gia tốc đích đo được luôn dưới chặn.
+- **Tiêu chí cái giá 10 % đã chốt thì trượt** với cả ba bộ. Cái giá chủ yếu nằm ở **độ co**: đội co sâu hơn 6–38 %, vì β̇ nhỏ khiến pha co không dừng kịp. Thời gian qua với BV2 nằm trong −11 % … +11 %, gần ngưỡng.
+- Cái giá này không phải về an toàn: cả 30 lượt bỏ hàng bờ/vật cản đều an toàn. Nó là méo về **kích thước** (hình dạng vẫn giữ).
+- **Đề xuất chọn BV2** (β_max 0.3, β̇_max 0.18, κ̇_max = α = 0.3) làm bộ của bài, và nêu "co sâu hơn" là giới hạn.
+- Đã thử 3 bộ (BV, BV2, BV3) và báo đủ cả ba; không thử thêm.
+- Hướng giảm co quá đà, chưa làm: cho QP đề xuất biết trước giới hạn tốc độ đổi của β, tức dừng co sớm.
+
+## 4/12/2026: Đức duyệt phát biểu Định lý R và mệnh đề bám chính xác, kèm sửa; đổi quy tắc
+
+**Duyệt kèm sửa:**
+1. **(iv) của Định lý R:** hiệu vận tốc đúng là (Δκ/δ) v_c + (Δβ/δ + β_n β_{n+1}) r_k(t_n). Bản nháp cũ đếm trùng số hạng Δβ·β_n.
+   - Chặn mới: ā = κ̇_max‖v_c‖ + (β̇_max + β_max²) · (s_max/s_nom) · max_k‖r̄_k‖.
+   - BV2: 3.41 (Case 1) và 4.41 (Case 2) m/s², vẫn dưới a_max − m = 4.5.
+2. **Tên thuật toán leader:** "QP đề xuất + bộ lọc chứng nhận kiểu backup (dò trên đoạn [x_b, đề xuất])". Cert không lồi, nên câu "QP luôn có nghiệm" đổi thành **"luôn tồn tại lệnh an toàn (phanh tiếp)"**.
+3. **Mệnh đề:** đưa ZOH vào phát biểu. Sai số O(δ) gộp vào δ_e, không để thành chỗ hở.
+
+**Đức đổi quy tắc có ý thức (4/12):** chấp nhận co sâu hơn để có bảo đảm A1/A4 theo tham số; tiêu chí 10 % được đặt trước khi có Định lý R.
+- Trước khi chốt BV2: thử tối đa nửa ngày thay hình bình hành phanh bằng bao lồi của đường cong (a(t), b(t)) để giảm độ co thừa, và báo cả kết quả không đạt.
+- Sau đó làm bước c, bước d, STATUS, và bản ghi quyết định cho thầy.
+
+**Nhận xét khi cài (agent, 4/12):** bất biến của Định lý R chỉ cần là "đường phanh thật của lệnh đang dùng không chạm vùng nguy hiểm".
+- Đường phanh thật của x_b là đuôi của đường phanh thật bước trước.
+- Vì vậy chứng nhận chỉ cần là một phép bao ngoài **đủ** của đường phanh: hình bình hành, bao lồi, hay hợp các hộp dọc đường cong đều được, và các phép bao **không cần lồng nhau**.
+- Nhờ đó Bổ đề R2 gọn hơn, và trường hợp "x_b không qua được phép kiểm bằng lưới" không còn là ngoại lệ.
+
+## 4/12/2026: ngày 2/2, bao chặt đường phanh (bậc thang), bước c, bước d
+
+**Bao chặt** (`SafeScalingBrake(cert="stair")`, 12 hộp dọc đường phanh; `run_week_bvs.py --brake3`, 30 lượt, `results/week_bvs_brake3/`):
+- **Mục tiêu Đức đặt (giảm co thừa của BV2): không đạt.**
+  - s nhỏ nhất không đổi so với hình bình hành: 2.30 / 3.72 / 2.48 / 3.08 / 3.35.
+  - Thời gian qua cải thiện nhẹ (Case 1 S1 M1: 31.4 → 29.75 s); số bước phải chiếu giảm 1.2–5 lần.
+  - Nguyên nhân co thừa là β̇_max nhỏ cộng QP đề xuất không biết giới hạn tốc độ đổi, không phải phép bao.
+- **Phát hiện có lợi: với bộ mặc định (Bdef), bậc thang cho kết quả gần trùng QP cũ không giới hạn**, mà vẫn giữ giới hạn ở mọi bước:
+
+  | | QP cũ (bỏ giới hạn khi cần) | Bdef hình bình hành | Bdef bậc thang |
+  |---|---|---|---|
+  | Case 1 S1 IRL: qua / s min | 28.35 / 3.60 | không qua / 3.76 | **28.95 / 3.60** |
+  | Case 2 S1 IRL | 28.35 / 4.55 | 34.65 / 4.47 | **28.75 / 4.55** |
+  | Case 1 S2 | 19.95 / 2.98 | 20.5 / 3.04 | **19.95 / 2.98** |
+
+  Vậy **Định lý R (luôn có lệnh an toàn, không bao giờ bỏ giới hạn, đích an toàn giữa hai lần lấy mẫu) có được mà gần như không mất hiệu năng.** Hai chế độ cho bài:
+  - (a) **bộ mặc định + bậc thang:** Định lý R + Định lý 2 (bộ lọc follower, A1);
+  - (b) **bộ BV2:** Định lý R + Mệnh đề bám chính xác (**bỏ A1, bỏ bộ lọc follower**); cái giá là co sâu hơn.
+- **Minh họa (C1) là cần:** Bdef bỏ hàng bờ/vật cản ở S2b M1 có gia tốc đích 6.4 > a_max, bám trễ 0.52 m, và tàu thật chạm **0.90 m < d_safe**. BV2 cùng kịch bản an toàn.
+
+**Bước c** (`scripts/check_thm_rate.py`, `results/check_thm_rate.md`; BV2, bám chính xác, không có hàng bờ/vật cản ở follower, M1, 5 kịch bản): **mọi mục đạt.**
+- [R-ii]: giới hạn tốc độ đổi chạm đúng mức tối đa, 0 bước bỏ.
+- [R-iii]: đích − biên ≥ 0.486 m ở t_n và ở điểm giữa bước.
+- [R-iv]: đồng nhất thức sai ≤ 3e−14 m/s; gia tốc đích 2.56–3.37 ≤ ā = 3.42 / 4.41.
+- [P]: ‖Π_nom‖ ≤ 2.52 (không bão hòa); tàu thật cách bờ/vật cản ≥ 1.66 m, giữa tàu ≥ 3.38 m.
+- **Chỗ còn mở:** ‖e‖ (t ≥ 20 s) = 4.2e−4 m ở Case 1 S1, lớn hơn riêng c₁āδ = 2.9e−4. Phần dư khoảng 1.3e−4 thuộc c₂δ (giữ hằng phần phản hồi); hằng số c₂ chưa tính tường minh.
+
+**Bước d** (Đức tự upload và biên dịch trên Overleaf):
+- mới: `math/theorems/thm_rate.tex` (Định lý R) và `math/theorems/prop_exact.tex` (mệnh đề);
+- sửa: `math/notation.tex` (biên đích theo kết quả; luật (10) Zhao–Zelazo là ví dụ chính), `sections/main_results.tex` (thêm hai file), `citation.bib` (năm 2017 và DOI của Zhao–Zelazo, sửa trước đó).
