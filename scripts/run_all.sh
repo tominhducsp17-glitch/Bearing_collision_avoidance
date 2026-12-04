@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy lại toàn bộ phần tái tạo Paper A theo thứ tự các mốc (docs/report_paperA.md, mục 5).
+# Chạy lại toàn bộ phần tái tạo Paper A theo thứ tự các mốc (docs/phase1_replication/report_paperA.md, mục 5).
 # Dùng:  bash scripts/run_all.sh [quick|full]
 #   quick (mặc định): test + tầng cao + M1 + bài đồ chơi + hình báo cáo, dùng lại trọng số
 #                     IRL đã học (results/moc5_irl/*_W.npz). Khoảng 10 phút.

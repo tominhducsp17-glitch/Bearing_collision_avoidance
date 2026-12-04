@@ -1,7 +1,7 @@
 # Liu24: thuật toán tránh vật cản nhanh cho đội hình UAV dựa trên trường thế nhân tạo
 
 Y. Liu, C. Chen, Y. Wang, T. Zhang, Y. Gong, "A fast formation obstacle avoidance algorithm for clustered UAVs based on artificial potential field", Aerospace Science and Technology 147 (2024) 108974. DOI 10.1016/j.ast.2024.108974.
-File: `paper_tham khao/1-s2.0-S127096382400107X-main.pdf`. PDF 17 MB; trích chữ được, nhưng nhiều công thức bị vỡ.
+File: `papers/2_lien_quan/1-s2.0-S127096382400107X-main.pdf`. PDF 17 MB; trích chữ được, nhưng nhiều công thức bị vỡ.
 
 ## (1) Bài toán
 Đội hình quadrotor leader–follower hình thành trong thời gian hữu hạn, và tránh nhanh các vật cản tĩnh và động. Trong đó có vật cản nhanh hơn tốc độ tối đa của UAV (Tóm tắt, mục 1).

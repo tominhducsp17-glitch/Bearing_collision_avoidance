@@ -63,7 +63,7 @@ def test_m1_steady_velocity_error_matches_delta_over_k(case1):
 
 
 def test_controller_side_does_not_import_plant():
-    """PROJECT_CONTEXT §5.2.4: only the plant, the simulators (runner, phase-1 episodes) and the
+    """docs/archive/PROJECT_CONTEXT.md §5.2.4: only the plant, the simulators (runner, phase-1 episodes) and the
     baselines may import src.models.vessel (M, C, D)."""
     allowed = {"src/models/vessel.py", "src/sim/runner.py", "src/sim/episodes.py"}
     offenders = []

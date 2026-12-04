@@ -1,6 +1,6 @@
 # Case 1 (Paper A, Sec. 4.2): 4 vessels, leaders 1-2, followers 3-4. Graph: Fig. 2.
 # Góc có thể viết dạng chuỗi chứa "pi" (vd "pi/4"); src/config.py tự đổi sang số.
-# Mọi lựa chọn không có trong bài: xem docs/assumptions.md (số mục ghi trong ngoặc).
+# Mọi lựa chọn không có trong bài: xem docs/phase1_replication/assumptions.md (số mục ghi trong ngoặc).
 name: case1
 
 sim:
@@ -37,7 +37,7 @@ high_level:
     - [15.0, 25.0, 0.0]
     - [25.0, 40.0, -0.073]
 
-low_level:              # Mốc 5: H∞ IRL off-policy (assumptions.md, mục 1, 2, 8, 10, K1, K4)
+low_level:              # Mốc 5: H∞ IRL off-policy (docs/phase1_replication/assumptions.md, mục 1, 2, 8, 10, K1, K4)
   beta_eta: 2.0
   q: 100.0              # Q' = blkdiag(q I_6, 0)
   tau_nom: [1100.0, 300.0, 30.0]   # K4: R = diag(1/tau_nom^2); R = I của Paper A là biến thể

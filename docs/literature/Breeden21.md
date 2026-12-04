@@ -1,7 +1,7 @@
 # Breeden21: CBF trong hệ lấy mẫu dữ liệu
 
 J. Breeden, K. Garg, D. Panagou, "Control Barrier Functions in Sampled-Data Systems", arXiv:2103.03677v2 [math.OC], 16/6/2021.
-File: `paper_tham khao/2103.03677v2.pdf`. Trang đầu không ghi nơi đăng và không có DOI.
+File: `papers/2_lien_quan/2103.03677v2.pdf`. Trang đầu không ghi nơi đăng và không có DOI.
 [không chắc] Đường dẫn code ở chú thích 2 có thư mục ".../2021/L-CSS", gợi ý IEEE Control Systems Letters. Đây không phải thông tin xuất bản.
 
 ## (1) Bài toán

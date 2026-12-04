@@ -11,7 +11,7 @@ weights w(tau) = exp(-alpha (tau - t_{j-1})), behaviour data (X, u, d):
 with u_k = W_a^(k)T phi(X), d_k = W_d^(k)T psi(X) the policies under evaluation and
 (W_c, W_a, W_d) = (W_c^(k+1), W_a^(k+1), W_d^(k+1)) the unknowns. Stacking (*) over the M
 intervals gives rho1 W = rho2 (Eq. (60)); note rho2 = -int(...) as in [M15] (77) — the sign
-printed in (58)-(59) of Paper A is wrong (assumptions.md B-5).
+printed in (58)-(59) of Paper A is wrong (docs/phase1_replication/assumptions.md B-5).
 
 vec(.) is column-major: phi^T W_a w = kron(w, phi)^T vec(W_a).
 Integrals use the ZOH trapezoid rule on the n_sub sub-steps of each interval: u, d are
@@ -24,7 +24,7 @@ import numpy as np
 
 
 class RankDeficientError(RuntimeError):
-    """rho1 lacks full column rank: not enough excitation (PROJECT_CONTEXT §5.4.5)."""
+    """rho1 lacks full column rank: not enough excitation (docs/archive/PROJECT_CONTEXT.md §5.4.5)."""
 
 
 @dataclass
@@ -61,7 +61,7 @@ class OffPolicyHinf:
         """rcond: None -> plain least squares (exact problems, Mốc 4). A value such as 1e-6
         truncates singular directions below rcond * s_max of the column-scaled rho1, i.e. the
         weights of directions the data do not excite are set by the minimum-norm rule instead
-        of being amplified (replication_report.md, Mốc 5)."""
+        of being amplified (docs/phase1_replication/replication_report.md, Mốc 5)."""
         self.rcond = rcond
         self.sigma, self.phi, self.psi = sigma, phi, psi
         self.Q_fn = Q_fn                    # X (..., n) -> X^T Q' X  (...)

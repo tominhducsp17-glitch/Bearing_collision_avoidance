@@ -10,15 +10,15 @@
 |---|---|
 | **Đã có người làm** | Có bài trong tập này làm đúng điều đó |
 | **Có phần đã làm** | Có bài làm phần lớn, hoặc làm cùng ý với khác biệt nhỏ |
-| **Chưa thấy trong tập này** | Không tìm thấy trong 11 bài. **Không có nghĩa là mới**: tập này nhỏ, và chưa tính ba bài ở `Related_paper/` ([Mol21], [Zha24], [Nae26]) |
+| **Chưa thấy trong tập này** | Không tìm thấy trong 11 bài. **Không có nghĩa là mới**: tập này nhỏ, và chưa tính ba bài ở `papers/2_lien_quan/` ([Mol21], [Zha24], [Nae26]) |
 
-**Nguồn danh sách đóng góp:** `docs/related_work.md` §3 (mục 1–4) và `docs/PLAN_phase2.md` (Mốc 8–11, §4). Tôi chỉ lấy *nội dung đóng góp được nêu*. Các nhận định so sánh lấy từ đọc bài gốc, không chép từ hai file đó.
+**Nguồn danh sách đóng góp:** `docs/archive/related_work.md` §3 (mục 1–4) và `docs/PLAN_phase2.md` (Mốc 8–11, §4). Tôi chỉ lấy *nội dung đóng góp được nêu*. Các nhận định so sánh lấy từ đọc bài gốc, không chép từ hai file đó.
 
 **Lưu ý về đánh số.** `PLAN_phase2.md` gọi "Đ1" cho hai thứ khác nhau:
 - Mốc 9 gọi co giãn β là "đóng góp Đ1";
 - Mốc 10 gọi biên ε cho tầng thấp học được là "đóng góp Đ1".
 
-Trong `related_work.md` §3, biên ε là mục 1, còn β là mục 2. File này theo số của `related_work.md` (C1–C4) và cần thống nhất lại.
+Trong `docs/archive/related_work.md` §3, biên ε là mục 1, còn β là mục 2. File này theo số của `docs/archive/related_work.md` (C1–C4) và cần thống nhất lại.
 
 ---
 
@@ -79,7 +79,7 @@ Tách thành 4 ý nhỏ để xếp mức cho từng ý.
 - **Jiang24b:** đội hình bao vây "co khi né vật cản" là hệ quả của luật rẽ, không phải biến quyết định.
 - **Quét web 1/12** (`scan_web_2026-12-01.md`): co theo vật cản bằng luật hoặc APF, không có chứng minh an toàn (JMSE 2026 cho USV–UAV; Sensors 2026; Symmetry 2025).
 - **Zha24 (đã đọc 1/12, `Zha24.md`):** kích thước do kích thích kiểu trường thế f_i quyết định (35); HOCBF chỉ ràng buộc κ ≥ κ_min và biên độ; tránh vật cản không có định lý; phân tán (DAT); không xét sai số bám. Định lý 2 của Zha24 (chia sẻ được điều khiển) chỉ cho ràng buộc trên biến tỉ lệ.
-- **Li26 trích [25] = Zhang và cộng sự, TASE 2024**, chính là [Zha24] ở `Related_paper/`. Cần đọc lại cả hai khi viết phần so sánh.
+- **Li26 trích [25] = Zhang và cộng sự, TASE 2024**, chính là [Zha24] ở `papers/2_lien_quan/`. Cần đọc lại cả hai khi viết phần so sánh.
 
 ### C2b. Định lý khả thi cho QP có β dưới giả thiết hình học kênh (Định lý 2 dự kiến, B1–B3)
 **Mức: chưa thấy trong tập này.**
@@ -153,7 +153,7 @@ Mọi baseline đều chạy trên cùng tầng thấp (IRL chính, M1 phụ) v�
 | B8 | Biên lấy mẫu (sampled-data margin) | Breeden21 ν1, ν3 (Đl1, Đl3) | Có (cần chặn a_max, v_max của tàu ảo) | Chuyển từ bậc tương đối 1 sang HOCBF: áp vào ràng buộc cuối ψ1 + α2ψ1 ≥ 0. Phần này bài không làm sẵn [suy luận] | Nhỏ đến vừa |
 | B9 | Thay ε bằng số hạng ISSf ‖L_g h‖²/ε | Cohen24 (13) | Có dạng, nhưng **bài cho ROM bậc 1** | Phải tự dẫn bản bậc 2 cho tàu ảo, phần này không có trong bài | Vừa (có rủi ro lý thuyết) |
 | B10 | MPC cuốn chiếu với CBF rời rạc, đội hình mềm qua slack | Lyu24 (10)–(15) | Tham số tầng cao có (N_p = 4T_s, T_s = 0.1, γ_s = 0.03); **Bảng I, II không trích được** nhưng ta dùng kịch bản riêng | Thay CNO (PNN + PSO) bằng NLP hoặc QP chuẩn; dùng đội hình bearing thay cho displacement d_ij, việc này phải tự thiết kế | Lớn |
-| B11 | Co giãn kiểu [Zha24] | Ngoài tập này (`Related_paper/2023TASE_scaling.pdf`) | Chưa kiểm trong lượt này | Theo PLAN Mốc 10, mục 5 | Chưa ước tính |
+| B11 | Co giãn kiểu [Zha24] | Ngoài tập này (`papers/2_lien_quan/2023TASE_scaling.pdf`) | Chưa kiểm trong lượt này | Theo PLAN Mốc 10, mục 5 | Chưa ước tính |
 
 [suy luận] Nếu phải chọn ít baseline nhất mà vẫn bao được các trục so sánh:
 - **B1:** không lọc.

@@ -1,7 +1,7 @@
 """Second-order HOCBF for the virtual vessels (double integrators, p_ddot = Pi), Mốc 7.
 
 Pair (i, j), dp = p_i - p_j, dv = v_i - v_j, margin D_ij = d_min + eps_i + eps_j
-(PROJECT_CONTEXT §4.2: virtual vessels D apart  =>  real vessels d_min apart):
+(docs/archive/PROJECT_CONTEXT.md §4.2: virtual vessels D apart  =>  real vessels d_min apart):
     h      = ||dp||^2 - D^2
     h_dot  = 2 dp^T dv
     h_ddot = 2 ||dv||^2 + 2 dp^T (Pi_i - Pi_j)

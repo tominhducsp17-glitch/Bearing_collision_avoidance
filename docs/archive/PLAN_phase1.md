@@ -1,14 +1,14 @@
 # PLAN: tái tạo Paper A (giai đoạn 1)
 
 Người viết: coding agent. Người duyệt: Đức. Ngày: 26/11/2026.
-Tài liệu đi kèm: [docs/reference_code_notes.md](docs/reference_code_notes.md) (khảo sát hai repo tham khảo).
+Tài liệu đi kèm: [docs/archive/reference_code_notes.md](reference_code_notes.md) (khảo sát hai repo tham khảo).
 
 **Cách đọc.** Mục (b) có các nhãn sau:
 - **[CẦN CHỐT]**: Đức phải quyết.
 - **[XÁC NHẬN]**: agent đã có đề xuất kèm bằng chứng, Đức chỉ cần đồng ý hoặc bác.
 - **[ĐÃ RÕ]**: suy ra được bằng toán hoặc từ code, chỉ ghi lại.
 
-Sau khi Đức chốt, nội dung mục (b) sẽ được chép sang `docs/assumptions.md`. Mục 5 cuối file gom toàn bộ câu hỏi theo thứ tự ưu tiên.
+Sau khi Đức chốt, nội dung mục (b) sẽ được chép sang `docs/phase1_replication/assumptions.md`. Mục 5 cuối file gom toàn bộ câu hỏi theo thứ tự ưu tiên.
 
 Ký hiệu (mục 3, ý 15 của PROJECT_CONTEXT): `beta_s` là tốc độ co giãn β(t); `beta_eta` là hệ số backstepping β_η; `alpha_disc` là chiết khấu α; `alpha_v` là vận tốc ảo α_i; R_p ≡ J_p.
 
@@ -20,15 +20,15 @@ Gốc dự án là `Paper_1/` (không lồng thêm thư mục `formation_cbf/` n
 
 ```
 Paper_1/
-├── PROJECT_CONTEXT.md, PLAN.md, README.md
+├── docs/archive/PROJECT_CONTEXT.md, docs/archive/PLAN_phase1.md, README.md
 ├── requirements.txt              numpy, scipy, matplotlib, pyyaml, pytest
-├── Main_paper/, Side_paper/      PDF (không sửa)
+├── papers/1_goc/, papers/3_phu/      PDF (không sửa)
 ├── external/                     repo tham khảo, chỉ đọc, không thuộc code dự án
 ├── docs/
-│   ├── reference_code_notes.md   (đã viết ở Mốc 0)
-│   ├── notation.md               bảng ký hiệu paper ↔ tên biến
-│   ├── assumptions.md            các lựa chọn ở mục (b), sau khi Đức chốt
-│   └── replication_report.md     Mốc 6
+│   ├── docs/archive/reference_code_notes.md   (đã viết ở Mốc 0)
+│   ├── docs/phase1_replication/notation.md               bảng ký hiệu paper ↔ tên biến
+│   ├── docs/phase1_replication/assumptions.md            các lựa chọn ở mục (b), sau khi Đức chốt
+│   └── docs/phase1_replication/replication_report.md     Mốc 6
 ├── config/
 │   ├── case1.yaml, case2.yaml    mọi tham số Mục 4 của Paper A + các lựa chọn ở (b)
 │   └── toy_irl.yaml              Mốc 4
@@ -114,7 +114,7 @@ Paper_1/
 | 12 | Giả thiết 1 bị vi phạm khi β ≠ 0 | Mô phỏng đúng như bài, ghi vào báo cáo | | ĐÃ RÕ |
 | 13 | Leader là tàu có động lực học hay điểm động học | **Điểm động học**: η_l tích phân đúng (9) với ψ_l = ψ₀ cố định, không có plant, không có nhiễu, τ = 0 khi tính tổng lực | Trang 19: "we only control two followers"; các Hình 6, 16 chỉ có follower | **CẦN CHỐT** |
 | 14 | M1 (62): υ_e, Ξ_ε là gì | Xem B-14 | | **CẦN CHỐT** |
-| 15 | Ký hiệu trùng | Đổi tên như dòng "Ký hiệu" ở đầu file; lập bảng trong `docs/notation.md` | | ĐÃ RÕ |
+| 15 | Ký hiệu trùng | Đổi tên như dòng "Ký hiệu" ở đầu file; lập bảng trong `docs/phase1_replication/notation.md` | | ĐÃ RÕ |
 
 ### b.2 Các chỗ mơ hồ mới phát hiện khi đọc bài và code
 
@@ -131,7 +131,7 @@ Paper_1/
 | B-9 | Các số liệu hình ảnh không nhất quán | Chỉ ghi vào báo cáo: (i) Case 2, s ban đầu trên Hình 12 ≈ 24, trong khi tính từ trạng thái đầu đã cho ra 32.8; (ii) Bellman error ở Hình 11 cỡ 25, ở Hình 19 cỡ 5·10⁻⁴; (iii) số vòng lặp là 20 (Case 1) và 10 (Case 2) | | ĐÃ RÕ |
 | B-10 | X(1..9) là gì | **(A) đúng chữ (20)–(21):** X = [z_η(3); z_υ(3); p_d(2); ψ_d; ϑ_d(2); ω_d; ϑ̇_d(2); ω̇_d], nên X(1..9) = [z; p_d; ψ_d]. **(B):** X(1..9) = [z; υ_d]. Config `basis_state_indices`. Mặc định chạy (A); (B) là biến thể có nhãn | Vì G = K = [Λ; 0], u* và d* chỉ phụ thuộc ∂V/∂z_υ, nên việc chỉ dùng 9 thành phần là một lựa chọn xấp xỉ. Với (A), cơ sở chứa **vị trí tuyệt đối** p_d (chạy từ 0 đến 160 m): chính sách không bất biến tịnh tiến, ngoại suy xa vùng thu dữ liệu, ρ₁ có các cột p_d² cỡ 2.5·10⁴. ψ_d ≈ π/4 lại đóng vai trò một hằng số bù. Với (B), có feedforward theo vận tốc, hợp lý về vật lý nhưng lệch chữ | **CẦN CHỐT** |
 | B-11 | Vị trí đặt bộ lọc an toàn | Lọc trên Π (mục a) | (12) là song ánh giữa Ξ_p và Π | XÁC NHẬN |
-| B-12 | Đường dẫn PDF trong PROJECT_CONTEXT (`papers/…`) sai | Sửa §1 của PROJECT_CONTEXT thành `Main_paper/…`, `Side_paper/…`. Agent sửa nếu Đức cho phép | | XÁC NHẬN |
+| B-12 | Đường dẫn PDF trong PROJECT_CONTEXT (`papers/…`) sai | Sửa §1 của PROJECT_CONTEXT thành `papers/1_goc/…`, `papers/3_phu/…`. Agent sửa nếu Đức cho phép | | XÁC NHẬN |
 | B-13 | Môi trường | Tạo `.venv` bằng `uv` với numpy, scipy, matplotlib, pyyaml, pytest (máy hiện chưa có scipy, matplotlib). Có nên `git init` thư mục dự án không (hiện chưa là repo git; `external/` sẽ được gitignore)? | | **CẦN CHỐT** |
 | B-14 | M1 (62) | Ba cách hiểu. **(A)** υ_e = υ − υ_d, Ξ = υ̇_d: chỉ bám vận tốc, không phản hồi vị trí. **(B)** υ_e = z_υ = υ − alpha_v, Ξ = d(alpha_v)/dt: có phản hồi vị trí qua (16). **(C)** như (B) nhưng hệ số ζ nhân với khối lượng. Mặc định (B) với ζ đúng như in. Ghi chú thêm: (62) dùng khối lượng đường chéo, bỏ qua m23 | Với (A) hoặc (B), sai số vận tốc xác lập ≈ δ/ζ = 3/0.5 = **6 m/s**, quá lớn so với RMSE 0.11 của M1. Với (C), sai số ≈ δ/(m·ζ) ≈ 0.23 m/s, hợp lý hơn | **CẦN CHỐT** |
 | B-15 | Tích phân số và lấy mẫu | RK4, dt = 1e-3 cho các lần chạy 40 s. Pha 1 dùng dt = 1e-4 (10 bước con mỗi khoảng T = 1e-3, như OffQLCTS dùng d = 10), tích phân hình thang. Mẫu rand của δ đổi mỗi 1e-3 s | Code của nhóm dùng bước cố định 0.001 s | XÁC NHẬN |
@@ -155,7 +155,7 @@ Mỗi mốc kết thúc bằng: toàn bộ test qua; hình lưu trong `results/`
 
 ### Mốc 1: Mô hình tàu và hình học bearing
 
-Các file: `requirements.txt`, `config/case1.yaml`, `case2.yaml`, `models/vessel.py`, `graph/bearing.py`, `sim/integrators.py`, `docs/notation.md`.
+Các file: `requirements.txt`, `config/case1.yaml`, `case2.yaml`, `models/vessel.py`, `graph/bearing.py`, `sim/integrators.py`, `docs/phase1_replication/notation.md`.
 
 Tiêu chí hoàn thành: mọi test dưới đây qua; in bảng vị trí đích của Case 1 và Case 2.
 
@@ -232,7 +232,7 @@ Test và kiểm tra:
 
 ### Mốc 6: Tái tạo Case 1, Case 2 và viết báo cáo so sánh
 
-Các file: `scripts/make_figures.py`, `docs/replication_report.md`.
+Các file: `scripts/make_figures.py`, `docs/phase1_replication/replication_report.md`.
 
 Nội dung:
 - Chạy M1 và IRL cho cả hai case, cùng seed.

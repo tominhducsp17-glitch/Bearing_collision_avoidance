@@ -1,7 +1,7 @@
 # Lyu24: lập kế hoạch cuốn chiếu an toàn và điều khiển đội hình ASV bằng tối ưu nơ-ron cộng tác
 
 G. Lyu, Z. Peng, J. Wang, "Safety-Critical Receding-Horizon Planning and Formation Control of Autonomous Surface Vehicles via Collaborative Neurodynamic Optimization", IEEE Trans. Cybernetics 54(12), 2024, tr. 7236–7246. DOI 10.1109/TCYB.2024.3474714.
-File: `paper_tham khao/Safety-Critical_Receding-Horizon_Planning_and_Formation_Control_of_Autonomous_Surface_Vehicles_via_Collaborative_Neurodynamic_Optimization.pdf`.
+File: `papers/2_lien_quan/Safety-Critical_Receding-Horizon_Planning_and_Formation_Control_of_Autonomous_Surface_Vehicles_via_Collaborative_Neurodynamic_Optimization.pdf`.
 
 ## (1) Bài toán
 Đội ASV thiếu cơ cấu chấp hành, có bất định mô hình và nhiễu môi trường, phải giữ đội hình dịch chuyển (displacement) quanh một leader ảo. Đội phải tránh vật cản tĩnh biết trước, vật cản động, và tránh va chạm lẫn nhau (Tóm tắt, mục I).

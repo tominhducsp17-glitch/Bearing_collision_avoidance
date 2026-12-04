@@ -1,4 +1,4 @@
-"""Safety layer interface (PROJECT_CONTEXT §6.1, §6.3). Identity filter here;
+"""Safety layer interface (docs/archive/PROJECT_CONTEXT.md §6.1, §6.3). Identity filter here;
 the CBF-QP filter on the virtual vessels' acceleration Pi is src/safety/qp_filter.py (Mốc 7).
 """
 from dataclasses import dataclass, field

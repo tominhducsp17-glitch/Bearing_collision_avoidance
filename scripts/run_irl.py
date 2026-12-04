@@ -45,7 +45,7 @@ def train(cfg, opts, followers, seed=None):
     cost is kept, and accepted only if it beats the P part of the behaviour policy. Otherwise
     one more batch of data (new seed, appended) is collected, up to phase1.max_batches.
     seed=None keeps the seeds of the original runs (variants table); an int s uses the seed
-    scheme of experiments/moc5/irl_select2.py (10 000 s + ...)."""
+    scheme of docs/archive/experiments/moc5/irl_select2.py (10 000 s + ...)."""
     ll = copy.deepcopy(cfg["low_level"])
     ll.update({k: v for k, v in opts.items() if k in ll})
     p1 = ll["phase1"]

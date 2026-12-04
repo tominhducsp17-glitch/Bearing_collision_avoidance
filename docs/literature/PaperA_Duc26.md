@@ -1,9 +1,9 @@
 # PaperA_Duc26: điều khiển đội hình co giãn theo bearing, cascade, cho nhiều tàu mặt nước bị nhiễu, dùng RL off-policy
 
 H. A. N. Duc, M. H. Phung, P. N. Dao, "Bearing-based cascade formation scaling control for multiple perturbed surface vehicles via off-policy reinforcement learning", Journal of the Franklin Institute 363 (2026) 109193. DOI 10.1016/j.jfranklin.2026.109193.
-File: `Main_paper/Bearing based.pdf`. Trong dự án gọi là "Paper A" hoặc "bài 3".
+File: `papers/1_goc/Bearing based.pdf`. Trong dự án gọi là "Paper A" hoặc "bài 3".
 
-Ghi chú này đọc lại trực tiếp từ PDF. Các sai khác đã tìm thấy khi tái tạo nằm ở `docs/report_paperA.md` và không được chép vào đây.
+Ghi chú này đọc lại trực tiếp từ PDF. Các sai khác đã tìm thấy khi tái tạo nằm ở `docs/phase1_replication/report_paperA.md` và không được chép vào đây.
 
 ## (1) Bài toán
 Đội tàu mặt nước (SV) gồm vài leader và các follower phải đạt đội hình theo bearing mục tiêu g*_ij. Đội hình co giãn theo kích thước do leader lập trình. Mỗi follower bám quỹ đạo tham chiếu bằng bộ điều khiển H∞ không cần mô hình, học bằng IRL off-policy (Tóm tắt, mục 1).
@@ -65,7 +65,7 @@ Không áp dụng.
 - **Hình:** quỹ đạo, ảnh chụp đội hình, góc yaw, công sức điều khiển (Hình 7), sai số vận tốc, trọng số hội tụ sau khoảng 15 vòng lặp (Hình 10), sai số Bellman (Hình 11), kích thước đội hình (Hình 12).
 
 ## (11) Những gì bài không nói rõ
-(Chỉ ghi điều thấy khi đọc lại PDF. Danh sách đầy đủ có trong `docs/report_paperA.md`.)
+(Chỉ ghi điều thấy khi đọc lại PDF. Danh sách đầy đủ có trong `docs/phase1_replication/report_paperA.md`.)
 - Bán kính UUB của sai số bám dưới dạng số.
 - Cách thu dữ liệu sao cho Ω_i "tự trị" khi t ≥ T1 trong lúc tầng cao vẫn đang hội tụ (đoạn trước (20)).
 - Định lý 1 giả thiết V_i* bán xác định dương, nhưng dùng nó như hàm Lyapunov cho Z.
@@ -73,5 +73,5 @@ Không áp dụng.
 
 ## (12) Liên hệ với dự án [suy luận]
 - [suy luận] Kiến trúc cascade (tầng cao tích phân kép, tầng thấp không cần mô hình) là chỗ cho phép đặt CBF lên tàu ảo không nhiễu. Định lý 1 chỉ cho UUB của Z, không cho bán kính số, nên ε của ta phải đo, không suy ra được từ bài.
-- [suy luận] Co giãn trong Paper A là β(t) lập trình trước ở leader. Một bộ chọn β theo môi trường (vật cản hoặc độ rộng luồng) là phần mở rộng tự nhiên. Li26 làm việc tương tự cho tích phân bậc nhất bằng tối ưu barrier. Zhang 2024 (TASE, ngoài tập này, `Related_paper/2023TASE_scaling.pdf`) được Li26 trích là [25].
+- [suy luận] Co giãn trong Paper A là β(t) lập trình trước ở leader. Một bộ chọn β theo môi trường (vật cản hoặc độ rộng luồng) là phần mở rộng tự nhiên. Li26 làm việc tương tự cho tích phân bậc nhất bằng tối ưu barrier. Zhang 2024 (TASE, ngoài tập này, `papers/2_lien_quan/2023TASE_scaling.pdf`) được Li26 trích là [25].
 - [suy luận] Π_i dùng vị trí tàu thật của láng giềng (sau (13)). Vì vậy sai số bám của láng giềng đi vào tầng cao. Nếu ràng buộc CBF lấy vị trí tàu ảo mà Π lấy vị trí tàu thật, hai thứ không nhất quán. Cần ghi rõ ta dùng biến nào.

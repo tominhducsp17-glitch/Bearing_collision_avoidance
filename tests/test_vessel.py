@@ -1,4 +1,4 @@
-"""Plant checks (PROJECT_CONTEXT §5.4.3): Eqs. (1)-(2), parameters p. 18."""
+"""Plant checks (docs/archive/PROJECT_CONTEXT.md §5.4.3): Eqs. (1)-(2), parameters p. 18."""
 import numpy as np
 import pytest
 

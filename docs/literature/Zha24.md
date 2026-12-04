@@ -2,7 +2,7 @@
 
 X. Zhang, Q. Yang, J. Lyu, X. Zhao, H. Fang, "Distributed Variation Parameter Design for Dynamic Formation Maneuvers with Bearing Constraints", IEEE Trans. Automation Science and Engineering 21(3), 2024, tr. 3664–3677.
 Thông tin xuất bản lấy từ danh mục tài liệu của Li26 ([25]) và trang IEEE Xplore 10149046. [không chắc] Bản PDF có trong máy là bản tác giả, không có trang bìa của tạp chí.
-File: `Related_paper/2023TASE_scaling.pdf`. Ghi chú đọc ngày 1/12/2026.
+File: `papers/2_lien_quan/2023TASE_scaling.pdf`. Ghi chú đọc ngày 1/12/2026.
 
 ## (1) Bài toán
 Thiết kế trực tuyến, phân tán, tham số co giãn κ và tịnh tiến q của toàn đội hình theo "kích thích" từ môi trường, sao cho các bearing được giữ nguyên (Tóm tắt, mục II-C).

@@ -1,7 +1,7 @@
 # Xiao19: hàm barrier điều khiển cho hệ có bậc tương đối cao (HOCBF)
 
 W. Xiao, C. Belta, "Control Barrier Functions for Systems with High Relative Degree", arXiv:1903.04706v2 [cs.SY], 13/3/2019.
-File: `paper_tham khao/1903.04706v2.pdf`. Trang đầu không ghi nơi đăng, cũng không có DOI; chỉ có mã arXiv.
+File: `papers/2_lien_quan/1903.04706v2.pdf`. Trang đầu không ghi nơi đăng, cũng không có DOI; chỉ có mã arXiv.
 
 ## (1) Bài toán
 Mở rộng CBF cho ràng buộc có bậc tương đối m ≥ 2 (HOCBF), tổng quát hơn CBF mũ của [13]. Bài cũng phân tích ảnh hưởng của việc chọn hàm lớp K lên miền khả thi, và xử lý xung đột giữa HOCBF và giới hạn đầu vào (Tóm tắt).

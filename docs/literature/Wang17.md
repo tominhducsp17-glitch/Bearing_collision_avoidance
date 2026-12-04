@@ -1,7 +1,7 @@
 # Wang17: chứng nhận barrier an toàn cho hệ nhiều robot không va chạm
 
 L. Wang, A. D. Ames, M. Egerstedt, "Safety Barrier Certificates for Collisions-Free Multirobot Systems", IEEE Trans. Robotics 33(3), 2017, tr. 661–674. DOI 10.1109/TRO.2017.2659727.
-File: `paper_tham khao/SafetyBarrierCertificatesForCollisionFreeMultiRobotSystems-WangEtAl.pdf`.
+File: `papers/2_lien_quan/SafetyBarrierCertificatesForCollisionFreeMultiRobotSystems-WangEtAl.pdf`.
 [không chắc] Trang cuối là 674: suy ra từ số trang PDF (14 trang bắt đầu từ 661). Tiêu đề trong file ghi "Collisions-Free".
 
 ## (1) Bài toán

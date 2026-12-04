@@ -1,7 +1,7 @@
 # Zhang21: lái xe đầu-cuối bằng cách bắt chước một "huấn luyện viên" RL (ngoài phạm vi)
 
 Z. Zhang, A. Liniger, D. Dai, F. Yu, L. Van Gool, "End-to-End Urban Driving by Imitating a Reinforcement Learning Coach", arXiv:2108.08265v3 [cs.CV], 4/10/2021.
-File: `paper_tham khao/2108.08265v3.pdf`. Trang đầu không ghi nơi đăng và không có DOI.
+File: `papers/2_lien_quan/2108.08265v3.pdf`. Trang đầu không ghi nơi đăng và không có DOI.
 
 ## (1) Bài toán
 Huấn luyện một chuyên gia RL ("Roach") ánh xạ ảnh nhìn từ trên xuống thành hành động liên tục trong CARLA. Chuyên gia này giám sát dày đặc cho tác tử học bắt chước chỉ dùng camera đơn (Tóm tắt, Hình 1).

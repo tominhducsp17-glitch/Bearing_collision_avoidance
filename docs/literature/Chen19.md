@@ -1,7 +1,7 @@
 # Chen19: Learning by cheating (ngoài phạm vi)
 
 D. Chen, B. Zhou, V. Koltun, P. Krähenbühl, "Learning by cheating", arXiv:1912.12294v1 [cs.RO], 27/12/2019. Trang đầu ghi "3rd Conference on Robot Learning (CoRL 2019), Osaka, Japan". Không có DOI trên trang đầu.
-File: `paper_tham khao/1912.12294v1.pdf`.
+File: `papers/2_lien_quan/1912.12294v1.pdf`.
 
 ## (1) Bài toán
 Lái xe đô thị từ ảnh camera (CARLA, NoCrash) bằng học bắt chước hai giai đoạn. Một tác tử "đặc quyền" được thấy trạng thái thật của môi trường, rồi dạy lại cho tác tử chỉ dùng ảnh (Tóm tắt).

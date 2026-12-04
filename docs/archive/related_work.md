@@ -1,6 +1,6 @@
 # Các bài liên quan và đóng góp còn đứng được
 
-Lập ngày 27/11/2026. Agent đã đọc toàn văn ba bài trong `Related_paper/`:
+Lập ngày 27/11/2026. Agent đã đọc toàn văn ba bài trong `papers/2_lien_quan/`:
 
 - **[Mol21]** T. G. Molnar, R. K. Cosner, A. W. Singletary, W. Ubellacker, A. D. Ames, *Model-free safety-critical control for robotic systems*, IEEE RA-L 2021 (arXiv 2109.09047).
 - **[Zha24]** X. Zhang, Q. Yang, J. Lyu, X. Zhao, H. Fang, *Distributed variation parameter design for dynamic formation maneuvers with bearing constraints*, IEEE TASE 2024 (file `2023TASE_scaling.pdf`).

@@ -1,6 +1,6 @@
 # PLAN giai đoạn 2: tầng an toàn CBF trên tàu ảo (Mốc 7–11)
 
-Lập ngày 27/11/2026, dựa trên đề xuất của Đức (bảng Mốc 7–11) và kết quả Mốc 5–6. **Cập nhật lần 1 (27/11, sau Mốc 7):** thêm quy trình chỉnh α (Mốc 8), thiết kế lại Mốc 9 (β là biến quyết định), thêm Mốc 9b, bổ sung baseline cho Mốc 10, và thêm §4 (phát biểu định lý dự kiến). Khảo sát liên quan: `docs/related_work.md`. Các mục đánh **[CHỐT]** cần Đức duyệt trước khi code mốc tương ứng. Số liệu kịch bản ở §3 là bản nháp do agent đề xuất.
+Lập ngày 27/11/2026, dựa trên đề xuất của Đức (bảng Mốc 7–11) và kết quả Mốc 5–6. **Cập nhật lần 1 (27/11, sau Mốc 7):** thêm quy trình chỉnh α (Mốc 8), thiết kế lại Mốc 9 (β là biến quyết định), thêm Mốc 9b, bổ sung baseline cho Mốc 10, và thêm §4 (phát biểu định lý dự kiến). Khảo sát liên quan: `docs/archive/related_work.md`. Các mục đánh **[CHỐT]** cần Đức duyệt trước khi code mốc tương ứng. Số liệu kịch bản ở §3 là bản nháp do agent đề xuất.
 
 Quy ước tên: "bài 3" = Paper A (bearing + H∞ IRL); "bài 6" = Paper B (RHTF-CBF cho multi-QUAV, thoát deadlock bằng chỉnh trạng thái mong muốn).
 
@@ -25,7 +25,7 @@ Quy ước tên: "bài 3" = Paper A (bearing + H∞ IRL); "bài 6" = Paper B (RH
 
 ## 2. Các mốc
 
-### Mốc 7: CBF giữa các tàu (kịch bản S0) — ✅ xong 27/11 (`docs/moc7_table.md`)
+### Mốc 7: CBF giữa các tàu (kịch bản S0) — ✅ xong 27/11 (`docs/phase1_replication/moc7_table.md`)
 
 Code:
 - `src/safety/cbf.py`: HOCBF bậc 2 cho một cặp, h = ‖p_i − p_j‖² − D², ψ₁ = ḣ + α₁h, điều kiện ψ̇₁ + α₂ψ₁ ≥ 0. Điều kiện này tuyến tính theo (Π_i, Π_j). Dạng có thành phần thay đổi theo thời gian theo (31)–(35) của bài 6, dùng lại ở S3.
@@ -61,7 +61,7 @@ Kiểm: S1, S2, S3 với lịch co giãn cố định (63), không lọc và có
 
 ### Mốc 9: co giãn do an toàn quyết định và thoát deadlock (S1, S2) — **thiết kế lại**
 
-Ý chính (đóng góp Đ1 trong `related_work.md`): **tốc độ co giãn β(t) là biến quyết định trong một QP của leader**, chịu các ràng buộc an toàn thật, thay vì do một lịch cố định (63) hoặc một heuristic quyết định.
+Ý chính (đóng góp Đ1 trong `docs/archive/related_work.md`): **tốc độ co giãn β(t) là biến quyết định trong một QP của leader**, chịu các ràng buộc an toàn thật, thay vì do một lịch cố định (63) hoặc một heuristic quyết định.
 
 Mô hình: leader là điểm động học theo (9), ṗ_l = v_c + β(p_l − c), và ċ = v_c. Vị trí đích của mọi tàu (kể cả follower, vì p\*_f = −B_ff⁻¹B_fl p_l là tuyến tính) cũng thỏa ṗ\*_k = v_c + β(p\*_k − c). Kích thước s của đội hình đích thỏa ṡ = β s. Mọi ràng buộc dưới đây đều tuyến tính theo β và có bậc tương đối 1, vì β đi thẳng vào vận tốc.
 

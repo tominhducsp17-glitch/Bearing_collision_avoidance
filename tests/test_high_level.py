@@ -1,4 +1,4 @@
-"""High level alone, perfect tracking (PROJECT_CONTEXT §5.4.2): Eqs. (9)-(14), (63)."""
+"""High level alone, perfect tracking (docs/archive/PROJECT_CONTEXT.md §5.4.2): Eqs. (9)-(14), (63)."""
 import copy
 
 import numpy as np
@@ -69,7 +69,7 @@ def _static(cfg):
 
 def test_static_leaders_damping_matches_linear_analysis(case1):
     """Static leaders: with k_v = 20 the bearing error dies out; with Paper A's k_v = 0.1
-    (zeta ~ 0.01, assumptions.md K2) it is still large after 20 s."""
+    (zeta ~ 0.01, docs/phase1_replication/assumptions.md K2) it is still large after 20 s."""
     cfg = _static(case1)
     for k_v, expect_small in ((20.0, True), (0.1, False)):
         L = run_perfect_tracking(cfg, k_v=k_v, t_end=20.0, log_every=500)

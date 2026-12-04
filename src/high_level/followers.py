@@ -4,9 +4,9 @@ Virtual vessel of follower i (state p_d, psi_d, theta_d; theta_d is the BODY-fra
     p_d_dot     = R_p(psi_d) theta_d                                    (10)
     theta_d_dot = Xi_p                                                  (11)
     psi_d_dot   = omega_d                                               (14)
-Interface of PROJECT_CONTEXT §6.1:  compute_nominal_accel -> SafetyFilter -> accel_to_Xi
+Interface of docs/archive/PROJECT_CONTEXT.md §6.1:  compute_nominal_accel -> SafetyFilter -> accel_to_Xi
 -> virtual_vessel_rhs (integrated by the runner). The filter acts on Pi (earth-frame
-acceleration, p_d_ddot = Pi), see assumptions.md B-11.
+acceleration, p_d_ddot = Pi), see docs/phase1_replication/assumptions.md B-11.
 """
 import numpy as np
 
@@ -66,7 +66,7 @@ def saturate_accel(Pi, a_max):
     """||Pi|| <= a_max (norm saturation, direction kept). a_max = None -> Paper A (no limit).
     Deviation from Paper A chosen by Đức (26/11/2026): Eq. (13) gives ||Pi|| ~ 300 m/s^2 in the
     first second (k_p = 30, initial offsets 10-20 m), which is unphysical and drives the learned
-    low level far outside its data (replication_report.md, Mốc 5). Applied to EVERY method."""
+    low level far outside its data (docs/phase1_replication/replication_report.md, Mốc 5). Applied to EVERY method."""
     if a_max is None:
         return Pi
     n = np.linalg.norm(Pi)
@@ -81,11 +81,11 @@ def accel_to_Xi(Pi, psi_d, omega_d, theta_d):
 
 
 def heading_rate(i, psi, follower_neighbors, b_i, psi0, k_omega):
-    """Eq. (14) in the form of [L21] (6) (assumptions.md item 4):
+    """Eq. (14) in the form of [L21] (6) (docs/phase1_replication/assumptions.md item 4):
     omega_d,i = -k_omega [ sum_{j in N_i ∩ V_f} (psi_i - psi_j) + b_i (psi_i - psi0) ],
     psi = VIRTUAL headings psi_d (leaders: psi0); b_i = 1 iff follower i is adjacent to a leader.
     (With actual headings, psi_d integrates a large omega_d while the real vessel lags and
-    winds up by ~12 rad in Case 1 -> see replication_report.md, Mốc 3.)"""
+    winds up by ~12 rad in Case 1 -> see docs/phase1_replication/replication_report.md, Mốc 3.)"""
     s = sum(psi[i] - psi[j] for j in follower_neighbors[i])
     return -k_omega * (s + b_i * (psi[i] - psi0))
 

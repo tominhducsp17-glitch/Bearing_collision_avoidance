@@ -1,7 +1,7 @@
 # Jang26: điều hướng an toàn từng tác tử cho tập thể robot điều khiển bằng một trường affine phát chung
 
 S. Jang, S. Ceron, W. Xiao, "Per-Agent-Safe Navigation of Globally Driven Robot Collectives via Affine Field Design", arXiv:2611.17859v1 [cs.RO], 13/11/2026. 9 trang. Tác giả: NTU Singapore (Jang, Xiao) và U. Michigan (Ceron).
-**Đã đọc PDF toàn văn** (`paper_tham khao/2611.17859v1.pdf`, 1/12/2026). Ghi chú cũ lấy từ bản HTML; bản này thay thế. Bản v1 trên arXiv, chưa thấy ghi nơi nộp.
+**Đã đọc PDF toàn văn** (`papers/2_lien_quan/2611.17859v1.pdf`, 1/12/2026). Ghi chú cũ lấy từ bản HTML; bản này thay thế. Bản v1 trên arXiv, chưa thấy ghi nơi nộp.
 
 ## (1) Bài toán
 - Tập thể robot kiểu swarmalator, N = 50 robot, trong không gian 2D hoặc 3D.

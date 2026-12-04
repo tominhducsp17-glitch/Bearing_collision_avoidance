@@ -41,7 +41,7 @@ high_level:
     - [15.0, 25.0, 0.0]
     - [25.0, 40.0, -0.073]
 
-low_level:              # Mốc 5: H∞ IRL off-policy (assumptions.md, mục 1, 2, 8, 10, K1, K4)
+low_level:              # Mốc 5: H∞ IRL off-policy (docs/phase1_replication/assumptions.md, mục 1, 2, 8, 10, K1, K4)
   beta_eta: 2.0
   q: 100.0              # Q' = blkdiag(q I_6, 0)
   tau_nom: [1100.0, 300.0, 30.0]   # K4: R = diag(1/tau_nom^2); R = I của Paper A là biến thể

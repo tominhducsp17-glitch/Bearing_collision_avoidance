@@ -1,7 +1,7 @@
 # Jiang24b: bao vây nhiều mục tiêu có chứng nhận an toàn bằng ASV, dùng tối ưu phân tán chạy bằng mạng nơ-ron
 
 Y. Jiang, Z. Peng, J. Wang, "Safety-Certified Multi-Target Circumnavigation With Autonomous Surface Vehicles via Neurodynamics-Driven Distributed Optimization", IEEE Trans. Syst. Man Cybern.: Syst. 54(4), 2024, tr. 2092–2103 [không chắc về trang cuối]. DOI 10.1109/TSMC.2023.3336200.
-File: `paper_tham khao/Safety-Certified_Multi-Target_Circumnavigation_...pdf`.
+File: `papers/2_lien_quan/Safety-Certified_Multi-Target_Circumnavigation_...pdf`.
 
 ## (1) Bài toán
 Đội ASV bao vây theo vòng tròn quanh tâm của một nhóm mục tiêu. Các ASV tránh vật cản tĩnh và động, tránh mục tiêu và tránh lẫn nhau. Có ràng buộc vận tốc và ràng buộc lực/mô men (Tóm tắt).

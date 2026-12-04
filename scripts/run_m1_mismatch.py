@@ -1,4 +1,4 @@
-"""M1 khi mô hình danh định sai (phụ lục của báo cáo tái tạo, docs/report_paperA.md).
+"""M1 khi mô hình danh định sai (phụ lục của báo cáo tái tạo, docs/phase1_replication/report_paperA.md).
 
 Chạy:  .venv/bin/python scripts/run_m1_mismatch.py     (khoảng 3 phút)
 Kết quả: results/m1_mismatch/{table.md, metrics.json, <case>_mismatch.png}

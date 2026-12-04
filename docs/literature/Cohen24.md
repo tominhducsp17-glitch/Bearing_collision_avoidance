@@ -1,7 +1,7 @@
 # Cohen24: tổng hợp bộ điều khiển an toàn dùng mô hình bậc thấp (ROM)
 
 M. H. Cohen, N. Csomay-Shanklin, W. D. Compton, T. G. Molnar, A. D. Ames, "Safety-Critical Controller Synthesis with Reduced-Order Models", arXiv:2411.16479v1 [eess.SY], 25/11/2024.
-File: `paper_tham khao/2411.16479v1.pdf`. Trang đầu không ghi nơi đăng và không có DOI.
+File: `papers/2_lien_quan/2411.16479v1.pdf`. Trang đầu không ghi nơi đăng và không có DOI.
 PDF chứa nhiều khối "latexit" nhúng, nên văn bản trích bị lẫn rác. Tôi đã lọc trước khi đọc. [không chắc] Một vài ký hiệu trong (13), (14), (17) bị mất (ví dụ hệ số 1/µ trước V, các hệ số ε, σ).
 
 ## (1) Bài toán

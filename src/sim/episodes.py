@@ -1,4 +1,4 @@
-"""Phase 1 of Algorithm 2 for the vessel: episodic data collection (replication_report.md, Mốc 5).
+"""Phase 1 of Algorithm 2 for the vessel: episodic data collection (docs/phase1_replication/replication_report.md, Mốc 5).
 
 Why episodes (all found in Mốc 5, see findings.md):
  * The off-policy Bellman equation needs an AUTONOMOUS augmented system (Eq. (20), [M15]):

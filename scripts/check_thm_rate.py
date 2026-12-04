@@ -1,5 +1,5 @@
-"""Bước c (WORKFLOW_PAPER mục 2): kiểm bằng số Định lý R (docs/thm_rate_feasibility_draft.md) và
-mệnh đề bám chính xác (docs/prop_exact_tracking_draft.md). Tự sinh lại dữ liệu.
+"""Bước c (WORKFLOW_PAPER mục 2): kiểm bằng số Định lý R (docs/math_drafts/thm_rate_feasibility.md) và
+mệnh đề bám chính xác (docs/math_drafts/prop_exact_tracking.md). Tự sinh lại dữ liệu.
 
 Lượt chạy: leader SafeScalingBrake với bộ BV2 (β_max 0.3, β̇ 0.18, κ̇ = α = 0.3); follower bám chính
 xác (follower_law="vs", tương đương luật (10) Zhao–Zelazo giải tập trung), bộ lọc follower KHÔNG có hàng
@@ -37,7 +37,7 @@ import run_week_bvs as W                                                 # noqa:
 
 BV2 = dict(beta_max=0.3, rate_beta=0.18, rate_kappa=0.3, alpha=0.3)
 M_MARGIN, T0, D_SAFE = 0.5, 8.0, 1.0
-C1 = {"case1": 0.086, "case2": 0.047}          # ‖L⁻¹[s/(s²+k_v s+k_p)]‖_L1, docs/prop_exact_tracking_draft.md
+C1 = {"case1": 0.086, "case2": 0.047}          # ‖L⁻¹[s/(s²+k_v s+k_p)]‖_L1, docs/math_drafts/prop_exact_tracking.md
 
 
 class Probe(SafeScalingBrake):

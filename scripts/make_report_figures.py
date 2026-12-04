@@ -1,4 +1,4 @@
-"""Hình cho báo cáo tái tạo Paper A (docs/report_paperA.md).
+"""Hình cho báo cáo tái tạo Paper A (docs/phase1_replication/report_paperA.md).
 
 Chạy:  .venv/bin/python scripts/make_report_figures.py [--no-learning] [--no-gif]
 Cần:   trọng số IRL của Mốc 5 (results/moc5_irl/<case>_seed<s>_W.npz) và seed đại diện

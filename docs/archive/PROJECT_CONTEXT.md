@@ -57,7 +57,7 @@ Phần thu dữ liệu và học off-policy H∞ của Paper A **không có code
 
 **Đọc code trong file `.slx`** (không cần MATLAB): file `.slx` là file zip. Giải nén, rồi đọc thẻ `<P Name="script">` trong `simulink/stateflow/chart_*.xml`. Mỗi file ứng với một khối MATLAB Function, tên khối nằm trong thẻ `<P Name="name">`. Các khối chính: `Dynamics` (plant M, C, D), `Kinematics`, `Kinematics Controller` (prescribed performance), `RL controller/Controller` (actor-critic, có `gradPhi`), `eta_0/MATLAB Function` (quỹ đạo leader).
 
-Sau khi khảo sát, viết `docs/reference_code_notes.md` gồm:
+Sau khi khảo sát, viết `docs/archive/reference_code_notes.md` gồm:
 
 1. bảng đối chiếu từng phần của repo với từng phần của Paper A: giống, khác, hay không có;
 2. tham số M, C, D trích nguyên văn từ code và kết luận về cách cài plant;
@@ -159,7 +159,7 @@ Các hình cần tái tạo: 3 và 14 (quỹ đạo), 4 và 15 (ảnh chụp đ�
 
 ## 3. Chỗ Paper A mơ hồ hoặc mâu thuẫn: KHÔNG được đoán lặng lẽ
 
-Mỗi mục dưới đây: agent chọn một cách hợp lý, **ghi vào `docs/assumptions.md`** (lý do, ảnh hưởng), và **báo Đức trong bản kế hoạch**.
+Mỗi mục dưới đây: agent chọn một cách hợp lý, **ghi vào `docs/phase1_replication/assumptions.md`** (lý do, ảnh hưởng), và **báo Đức trong bản kế hoạch**.
 
 1. **Q_i = 100·I₃** nhưng theo (23) Q_i phải 6×6. Có thể là 100·I₆.
 2. **γ hay γ²**: (22) viết γ_i·dᵀd, còn (25)–(30) viết γ². Dùng γ² cho nhất quán với lý thuyết H∞.
@@ -239,7 +239,7 @@ Mỗi mục dưới đây: agent chọn một cách hợp lý, **ghi vào `docs/
 ### 5.2 Nguyên tắc cấu trúc
 
 1. **Mỗi file ứng với một khối của paper**, đặt tên theo khối (xem gợi ý 5.3). Đọc tên file là biết nó ứng với mục nào của bài.
-2. **Mỗi hàm có docstring ghi số công thức** của Paper A (ví dụ `"""Eq. (13): bearing-based reference acceleration."""`). Tên biến bám ký hiệu của bài khi có thể (`z_eta`, `z_upsilon`, `Xi_p`, `W_c`), và có bảng đối chiếu ký hiệu trong `docs/notation.md`.
+2. **Mỗi hàm có docstring ghi số công thức** của Paper A (ví dụ `"""Eq. (13): bearing-based reference acceleration."""`). Tên biến bám ký hiệu của bài khi có thể (`z_eta`, `z_upsilon`, `Xi_p`, `W_c`), và có bảng đối chiếu ký hiệu trong `docs/phase1_replication/notation.md`.
 3. **Tách tham số ra file cấu hình** (`config/case1.yaml`, `case2.yaml`), không hard-code trong thuật toán.
 4. **Tách plant và controller**: controller không được import tham số M, C, D (trừ baseline M1, phải ghi rõ).
 5. **Hàm thuần, ít trạng thái ẩn**: mỗi bước mô phỏng nhận trạng thái và trả trạng thái mới; log đầy đủ để vẽ hình.
@@ -253,9 +253,9 @@ Mỗi mục dưới đây: agent chọn một cách hợp lý, **ghi vào `docs/
 formation_cbf/
 ├── README.md                    cách chạy, sơ đồ module
 ├── docs/
-│   ├── notation.md              bảng ký hiệu paper ↔ tên biến
-│   ├── assumptions.md           mọi lựa chọn cho các chỗ mơ hồ ở mục 3
-│   └── replication_report.md    so kết quả với Paper A
+│   ├── docs/phase1_replication/notation.md              bảng ký hiệu paper ↔ tên biến
+│   ├── docs/phase1_replication/assumptions.md           mọi lựa chọn cho các chỗ mơ hồ ở mục 3
+│   └── docs/phase1_replication/replication_report.md    so kết quả với Paper A
 ├── config/                      case1.yaml, case2.yaml
 ├── src/
 │   ├── models/vessel.py         (1)–(2), tham số trang 18, nhiễu δ(t)
@@ -305,12 +305,12 @@ Ngoài các chỉ số của Paper A, log thêm **khoảng cách nhỏ nhất gi
 
 ## 7. Cách làm việc với Đức
 
-1. **Bước đầu tiên: không viết code.** Đọc Paper A (và lướt Paper B mục 3.2), khảo sát hai repo theo mục 1.2 và viết `docs/reference_code_notes.md`, rồi nộp **bản kế hoạch** gồm:
+1. **Bước đầu tiên: không viết code.** Đọc Paper A (và lướt Paper B mục 3.2), khảo sát hai repo theo mục 1.2 và viết `docs/archive/reference_code_notes.md`, rồi nộp **bản kế hoạch** gồm:
    - cấu trúc thư mục, file chính và vai trò của từng file;
    - lựa chọn cho **từng mục** trong mục 3 (mơ hồ/mâu thuẫn), cần Đức chốt mục nào;
    - thứ tự các mốc, mỗi mốc có tiêu chí kiểm tra (mục 5.4);
    - rủi ro (chỗ nào có thể không tái tạo được kết quả).
 2. Chờ Đức duyệt. Sau đó làm **từng mốc**, mỗi mốc dừng lại báo kết quả kiểm thử và hình.
-3. Khi kết quả lệch Paper A: **báo và giải thích**, không chỉnh tham số tùy tiện cho khớp số. Ghi vào `docs/replication_report.md`.
+3. Khi kết quả lệch Paper A: **báo và giải thích**, không chỉnh tham số tùy tiện cho khớp số. Ghi vào `docs/phase1_replication/replication_report.md`.
 4. Nhận xét trong code và tài liệu: **ngắn, rõ, ghi số công thức**. Đức sẽ đọc từng file.
 5. Không tự mở rộng phạm vi (không thêm CBF, không thêm baseline M2–M4) khi chưa được yêu cầu.

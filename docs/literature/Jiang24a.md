@@ -1,7 +1,7 @@
 # Jiang24a: bao vây mục tiêu hợp tác an toàn cho ASV, dùng bộ dự báo mờ thời gian hữu hạn và ISSf-HOCBF
 
 Y. Jiang, Z. Peng, L. Liu, D. Wang, F. Zhang, "Safety-Critical Cooperative Target Enclosing Control of Autonomous Surface Vehicles Based on Finite-Time Fuzzy Predictors and Input-to-State Safe High-Order Control Barrier Functions", IEEE Trans. Fuzzy Syst. 32(3), 2024, tr. 816–830. DOI 10.1109/TFUZZ.2023.3309706.
-File: `paper_tham khao/Safety-Critical_Cooperative_Target_Enclosing_...pdf`. Đây là [20] của Paper A.
+File: `papers/2_lien_quan/Safety-Critical_Cooperative_Target_Enclosing_...pdf`. Đây là [20] của Paper A.
 
 ## (1) Bài toán
 Đội ASV thiếu cơ cấu chấp hành bao vây một tàu mục tiêu đang cơ động, theo đội hình vòng tròn. Các ASV tránh vật cản và tránh lẫn nhau. Mô hình động lực, hệ số khuếch đại đầu vào và nhiễu đều không biết; đầu vào bị chặn (Tóm tắt).

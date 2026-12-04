@@ -83,7 +83,7 @@ Ghi thêm:
 
 ## 3. Baseline M3 (AISMC) và M4 (FXESO)
 
-Hai baseline này **chưa làm ở giai đoạn này** (PROJECT_CONTEXT §7.5). Dưới đây ghi lại để dùng sau.
+Hai baseline này **chưa làm ở giai đoạn này** (docs/archive/PROJECT_CONTEXT.md §7.5). Dưới đây ghi lại để dùng sau.
 
 ### 3.1 M3: `AISMC/AISMC.m` (bài [42]: M. Van, ISA Trans. 2019)
 
@@ -140,7 +140,7 @@ Bài toán: LQR tuyến tính ẋ = Ax + Bu, Q-learning off-policy dùng hàm ad
 4. **Giải:** `sol = pinv(X1'X1) X1' Y`, tức phương trình chuẩn. Tham số Q, R chỉ dùng khi tính vế phải (`rewardFunction`), không cần mô hình.
 5. **Lặp chính sách trên cùng một bộ dữ liệu** (`modelTrain`): mỗi vòng dựng lại ma trận hồi quy theo K hiện tại. Cấu trúc này giống pha 2 của Thuật toán 2.
 
-Ta lấy ý (1) và (5). Riêng ý (4), ta dùng `numpy.linalg.lstsq` (phân tích QR/SVD) thay cho phương trình chuẩn, vì phương trình chuẩn bình phương số điều kiện; nghiệm vẫn như nhau khi ρ₁ đủ hạng. Đồng thời in hạng và số điều kiện của ρ₁ (PROJECT_CONTEXT §5.4.5).
+Ta lấy ý (1) và (5). Riêng ý (4), ta dùng `numpy.linalg.lstsq` (phân tích QR/SVD) thay cho phương trình chuẩn, vì phương trình chuẩn bình phương số điều kiện; nghiệm vẫn như nhau khi ρ₁ đủ hạng. Đồng thời in hạng và số điều kiện của ρ₁ (docs/archive/PROJECT_CONTEXT.md §5.4.5).
 
 ## 5. Những gì trong repo KHÔNG dùng cho Paper A, và lý do
 

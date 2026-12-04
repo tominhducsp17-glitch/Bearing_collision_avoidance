@@ -5,11 +5,11 @@
     fbar_v = -(c23 r + d22 v + d23 r)/m_v
     fbar_r = -(c31 u + c32 v + d32 v + d33 r)/m_r,     m_u, m_v, m_r = m11, m22, m33
 
-alpha = virtual velocity (16) (assumptions.md B-14, interpretation B).
+alpha = virtual velocity (16) (docs/phase1_replication/assumptions.md B-14, interpretation B).
 Gains: k = (20, 12, 5) from [L21] (main configuration); Paper A prints zeta = (0.5, 0.7, 0.5)
 (variant). Like [L21] (27), the off-diagonal inertia m23 is ignored and delta is not compensated.
 
-**USES THE TRUE MODEL M, C, D** (allowed for this baseline only, PROJECT_CONTEXT §5.2.4).
+**USES THE TRUE MODEL M, C, D** (allowed for this baseline only, docs/archive/PROJECT_CONTEXT.md §5.2.4).
 """
 import numpy as np
 
@@ -26,10 +26,10 @@ class M1Controller:
     def __init__(self, k=K_L21, beta_eta=2.0, full_inertia=False, model_error=(0.0, 0.0)):
         """full_inertia=False: (62)/[L21](27) literally (diagonal m_xi, m23 ignored).
         full_inertia=True: same law with the full M, C, D (exact feedback linearisation,
-        tau = M alpha_dot + C nu + D nu - k z_ups), see replication_report.md Mốc 3.
+        tau = M alpha_dot + C nu + D nu - k z_ups), see docs/phase1_replication/replication_report.md Mốc 3.
         model_error = (e_M, e_D): the controller's NOMINAL model is M_n = (1 + e_M) M,
         C_n = (1 + e_M) C (C is built from the entries of M), D_n = (1 + e_D) D, while the plant
-        keeps the true values (report_paperA.md, "M1 khi mô hình sai")."""
+        keeps the true values (docs/phase1_replication/report_paperA.md, "M1 khi mô hình sai")."""
         self.k = np.asarray(k, float)
         self.beta_eta = beta_eta
         self.e_M, self.e_D = model_error

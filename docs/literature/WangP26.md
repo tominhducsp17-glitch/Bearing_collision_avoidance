@@ -1,7 +1,7 @@
 # WangP26: RL tối ưu cho bám đội hình UAV có ràng buộc an toàn
 
 P. Wang, C. Yu, F. Deng, J. Chen, "Reinforcement Learning-Based Optimal Formation Tracking for UAVs With Safety Constraints", IEEE Trans. Neural Networks and Learning Systems 37(6), 2026, tr. 2969–2980. DOI 10.1109/TNNLS.2025.3643630.
-File: `paper_tham khao/Reinforcement_Learning-Based_Optimal_Formation_Tracking_for_UAVs_With_Safety_Constraints.pdf`.
+File: `papers/2_lien_quan/Reinforcement_Learning-Based_Optimal_Formation_Tracking_for_UAVs_With_Safety_Constraints.pdf`.
 Mã ngắn "WangP26" để phân biệt với Wang17 (L. Wang, Ames, Egerstedt).
 
 ## (1) Bài toán

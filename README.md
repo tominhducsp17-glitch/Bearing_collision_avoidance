@@ -1,23 +1,55 @@
 # Bearing_collision_avoidance
 
-Tái tạo bài *Bearing-based cascade formation scaling control for multiple perturbed surface vehicles via off-policy reinforcement learning* (Duc, Phung, Dao, J. Franklin Inst. 2026), làm nền để thêm tầng an toàn CBF tránh va chạm.
+Mở rộng Paper A (Duc, Phung, Dao, *Bearing-based cascade formation scaling control for multiple perturbed surface vehicles via off-policy reinforcement learning*, J. Franklin Inst. 363 (2026) 109193). Thêm tầng an toàn CBF và co giãn đội hình do an toàn quyết định, để đội tàu đi qua luồng hẹp và vật cản. Giữ ba thứ cốt lõi: tầng thấp H∞, đội hình, tránh va chạm.
 
-- Bối cảnh và yêu cầu: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)
-- Kế hoạch, các mốc: [PLAN.md](PLAN.md)
-- Mọi giả thiết cho chỗ bài gốc mơ hồ: [docs/assumptions.md](docs/assumptions.md)
-- Bảng ký hiệu: [docs/notation.md](docs/notation.md)
+## Đọc gì khi muốn…
 
-## Cài đặt
+| Muốn | Đọc |
+|---|---|
+| Biết dự án đang ở đâu, việc tiếp theo | [docs/HANDOFF.md](docs/HANDOFF.md): **hai mục cuối file**; các mục trên là lịch sử |
+| Biết trạng thái từng định lý, chỗ hở | [docs/STATUS.md](docs/STATUS.md) |
+| Biết vì sao một quyết định được đưa ra, số liệu từng lượt chạy | [docs/findings.md](docs/findings.md): sổ phát hiện, ghi theo thời gian |
+| Đóng góp của bài, so với các bài khác | [docs/contribution_statement.md](docs/contribution_statement.md) |
+| Viết toán, viết bài | [WORKFLOW_PAPER.md](WORKFLOW_PAPER.md), rồi `Paper_1_draft/` (compile `draft_math.tex` trên Overleaf) |
+| Nháp toán chưa đưa vào LaTeX (tiếng Việt) | [docs/math_drafts/](docs/math_drafts/) |
+| Tra một bài báo | [docs/literature/INDEX.md](docs/literature/INDEX.md) (ghi chú từng bài), PDF ở `papers/` |
+| Kế hoạch baseline, Monte Carlo (Mốc 8–11) | [docs/PLAN_phase2.md](docs/PLAN_phase2.md) |
+| Phần tái tạo Paper A (giai đoạn 1, đã xong) | [docs/phase1_replication/report_paperA.md](docs/phase1_replication/report_paperA.md) |
+| Quy tắc làm việc cho agent | [CLAUDE.md](CLAUDE.md) |
+
+## Thư mục
+
+```
+Paper_1/
+├── README.md, CLAUDE.md, WORKFLOW_PAPER.md
+├── Paper_1_draft/        bản thảo LaTeX, đồng bộ tay với Overleaf (không commit)
+├── papers/               PDF (không commit)
+│   ├── 1_goc/            Paper A, Paper B
+│   ├── 2_lien_quan/      các bài có ghi chú trong docs/literature/
+│   └── 3_phu/            đọc thêm, chưa ghi chú
+├── docs/
+│   ├── HANDOFF.md, STATUS.md, findings.md, contribution_statement.md, PLAN_phase2.md   ← đang dùng
+│   ├── math_drafts/      nháp Định lý R, mệnh đề bám chính xác
+│   ├── literature/       ghi chú từng bài, bảng đối chiếu, khảo sát
+│   ├── figures/          hình chọn lọc cho báo cáo
+│   ├── phase1_replication/  tái tạo Paper A: báo cáo, giả thiết, ký hiệu, bảng Mốc 6–7
+│   └── archive/          tài liệu cũ, không cần đọc (xem archive/README.md)
+├── src/                  code chính (mô hình tàu, tầng cao, tầng thấp IRL, an toàn, mô phỏng)
+├── scripts/              script chạy thí nghiệm, kiểm định lý, vẽ hình
+├── tests/                test tự động
+├── config/               case1.yaml (4 tàu), case2.yaml (6 tàu)
+└── results/              kết quả chạy (không commit; mục lục: results/README.md)
+```
+
+## Cài đặt và chạy
 
 ```bash
 uv venv .venv && uv pip install -p .venv -r requirements.txt
+.venv/bin/python -m pytest -q                       # toàn bộ test
+.venv/bin/python scripts/run_week_bvs.py --brake2   # thí nghiệm bearing so với VS, luật leader có chứng nhận (bộ BV2)
+.venv/bin/python scripts/check_thm_rate.py          # kiểm bằng số Định lý R và mệnh đề bám chính xác
 ```
 
-## Chạy
+Lệnh hay dùng khác nằm trong [CLAUDE.md](CLAUDE.md).
 
-```bash
-.venv/bin/python -m pytest -q                 # toàn bộ test
-.venv/bin/python scripts/check_geometry.py    # bảng hình học + phân tích cản tầng cao
-```
-
-PDF các bài báo và repo tham khảo của bên thứ ba **không** nằm trong repo này (xem `.gitignore`, `docs/reference_code_notes.md`).
+Repo code tham khảo của bên thứ ba đã xóa khỏi máy (5/12/2026). Cách tải lại: [docs/archive/reference_code_notes.md](docs/archive/reference_code_notes.md).

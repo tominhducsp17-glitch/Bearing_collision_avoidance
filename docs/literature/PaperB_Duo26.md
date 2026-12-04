@@ -1,7 +1,7 @@
 # PaperB_Duo26: điều khiển an toàn cho nhiều quadrotor có nhiễu và bão hòa đầu vào bằng RHTF-CBF
 
 L. Duo, H. Yin, P. Fu, A. Li, "Safety-critical control of multi-QUAVs under external disturbances and input saturation using RHTF-CBF", Journal of the Franklin Institute 363 (2026) 109129. DOI 10.1016/j.jfranklin.2026.109129.
-File: `Main_paper/1656_JFI 26_Safety-critical control of multi-QUAVs under external disturbances and input saturation using RHTF-CBF.pdf`. Trong dự án gọi là "Paper B" hoặc "bài 6".
+File: `papers/1_goc/1656_JFI 26_Safety-critical control of multi-QUAVs under external disturbances and input saturation using RHTF-CBF.pdf`. Trong dự án gọi là "Paper B" hoặc "bài 6".
 
 ## (1) Bài toán
 N quadrotor bay tới điểm đích trên quỹ đạo mong muốn riêng, tránh va chạm lẫn nhau: ‖ΔP_ij‖ ≥ l_i + l_j (5). Có nhiễu gió và bão hòa đầu vào. Có ba mục tiêu phụ: QP luôn khả thi, tránh deadlock, và không cần giả thiết chặn nhiễu hay chặn đạo hàm nhiễu (Tóm tắt, mục 1).

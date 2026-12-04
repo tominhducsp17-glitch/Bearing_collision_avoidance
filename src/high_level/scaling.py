@@ -1,4 +1,4 @@
-"""Formation scaling-rate schedule beta_s(t) (PROJECT_CONTEXT §6.2).
+"""Formation scaling-rate schedule beta_s(t) (docs/archive/PROJECT_CONTEXT.md §6.2).
 
 Stage 1: the fixed piecewise schedule of Eq. (63). Stage 2 will replace this object by a
 parameter-generation layer that picks beta_s from the environment; anything with a

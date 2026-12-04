@@ -1,4 +1,4 @@
-"""Bearing geometry checks (PROJECT_CONTEXT §5.4.1): Eqs. (6)-(8)."""
+"""Bearing geometry checks (docs/archive/PROJECT_CONTEXT.md §5.4.1): Eqs. (6)-(8)."""
 import numpy as np
 import pytest
 

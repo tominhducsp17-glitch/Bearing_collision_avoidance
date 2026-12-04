@@ -19,7 +19,7 @@ class IRLController:
 
 
 class BehaviourPolicy:
-    """Phase 1 of Algorithm 2 (assumptions.md §1, K1): stable, exploring, model-free:
+    """Phase 1 of Algorithm 2 (docs/phase1_replication/assumptions.md §1, K1): stable, exploring, model-free:
         tau = -K_b z_ups - K_i int z_ups dt + e_i(t),   e_i = probing signal (replaceable, §6.4).
     The integral term (K_i > 0) removes the steady offset of z_ups, which otherwise makes the
     z_ups regressors collinear with the (almost constant) upsilon_d features."""

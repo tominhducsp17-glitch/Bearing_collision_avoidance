@@ -1,7 +1,7 @@
 # Yang26: LiLo-VLA, thao tác dài hạn ghép từ các chính sách theo đối tượng (ngoài phạm vi)
 
 Y. Yang, S. Cheng, Y. Fang, H. Bharadhwaj, M. Ding, G. Bertasius, D. Szafir, "LiLo-VLA: Compositional Long-Horizon Manipulation via Linked Object-Centric Policies", arXiv:2602.21531v1 [cs.RO], 25/2/2026.
-File: `paper_tham khao/2602.21531v1.pdf`, 26 MB. Trang đầu không ghi nơi đăng và không có DOI.
+File: `papers/2_lien_quan/2602.21531v1.pdf`, 26 MB. Trang đầu không ghi nơi đăng và không có DOI.
 
 ## (1) Bài toán
 Thao tác robot dài hạn, không cần huấn luyện cho tác vụ mới (zero-shot). Bài tách hai phần:

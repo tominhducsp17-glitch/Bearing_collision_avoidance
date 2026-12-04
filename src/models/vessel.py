@@ -4,7 +4,7 @@
     M nu_dot = -C(nu) nu - D(nu) nu + tau + delta(t)   nu = [u, v, r]  (body frame)
 
 Numerical values: p. 18 of Paper A, implemented exactly as in the authors' reference
-code (`AISMC/C.m`, `AISMC/D.m`; see docs/reference_code_notes.md §2). In particular
+code (`AISMC/C.m`, `AISMC/D.m`; see docs/archive/reference_code_notes.md §2). In particular
 d11 uses u^2 and d22, d23, d32 use |u| (not |v| as in CyberShip II).
 
 ONLY the simulator (sim/runner.py) and the model-based baseline M1 may import this
@@ -71,7 +71,7 @@ class Disturbance:
           3   - 0.2 sin(0.1t) - 0.1 cos(0.02t) + 0.1 rand ]
     rand ~ U[0,1), redrawn every `dt_hold` seconds and held constant in between
     (zero-order hold, mimicking Simulink evaluating rand(1) once per 1 ms step;
-    assumptions.md B-15). Pre-generated from `seed` -> fully reproducible.
+    docs/phase1_replication/assumptions.md B-15). Pre-generated from `seed` -> fully reproducible.
     `enabled=False` gives delta = 0 (for tests).
     """
 

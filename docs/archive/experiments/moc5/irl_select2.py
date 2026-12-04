@@ -1,5 +1,5 @@
 import sys, numpy as np, time
-exec(open("experiments/moc5/irl_select.py").read().split("for seed in (0, 2, 3, 4):")[0])
+exec(open("docs/archive/experiments/moc5/irl_select.py").read().split("for seed in (0, 2, 3, 4):")[0])
 print("J(behaviour P part W0) =", f"{val_cost(W0):.3g}")
 for seed in (0, 4):
     t0 = time.time(); W = {}; info = []

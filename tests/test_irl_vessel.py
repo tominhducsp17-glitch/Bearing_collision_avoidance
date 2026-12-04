@@ -39,7 +39,7 @@ def test_zero_initial_policy_is_not_admissible():
     """Paper A starts Algorithm 2 from W = 0 (tau = 0). On the linearised vessel error system the
     discounted open loop is unstable (backstepping term +beta in z_ups), so policy iteration from
     zero converges to a WRONG (non-stabilising) ARE solution; from the behaviour gains it converges
-    (assumptions.md item 8)."""
+    (docs/phase1_replication/assumptions.md item 8)."""
     A, B, E, u0, _ = _oracle()
     assert np.linalg.eigvals(A - 0.05 * np.eye(9)).real.max() > 0.5
     P = game_are(A, B, E, Q9, R_NORM, 5.0, 0.1)

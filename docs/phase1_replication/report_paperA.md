@@ -4,7 +4,7 @@
 
 Ngày 28/11/2026. Người làm: Tô Minh Đức (cùng coding agent). Code: github.com/tominhducsp17-glitch/Bearing_collision_avoidance.
 
-Tái tạo bằng Python, không có code gốc (code của nhóm tác giả đã mất). Chi tiết từng mốc: `docs/replication_report.md`. Danh sách giả thiết đánh số: `docs/assumptions.md`. Sổ phát hiện: `docs/findings.md`.
+Tái tạo bằng Python, không có code gốc (code của nhóm tác giả đã mất). Chi tiết từng mốc: `docs/phase1_replication/replication_report.md`. Danh sách giả thiết đánh số: `docs/phase1_replication/assumptions.md`. Sổ phát hiện: `docs/findings.md`.
 
 ---
 
@@ -41,13 +41,13 @@ Tái tạo bằng Python, không có code gốc (code của nhóm tác giả đ�
 | Trọng số hội tụ sau vài vòng | 7–20 vòng (Hình 10, 18) | vòng được chọn: 2–17 (trên 10 seed, mọi follower) | `figures/report/case1_learning.png` |
 | Algorithm 2 đúng về toán | — | khớp nghiệm ARE (sai số 1e-10 đến 1e-7) và khớp phép lặp dùng mô hình **ở từng vòng** | `figures/moc4/convergence.png` |
 
-![](figures/report/case1_overview.png)
+![](../figures/report/case1_overview.png)
 
 *Case 1, M1 (cam) so với IRL (xanh). (a) quỹ đạo kèm ảnh chụp đội hình; (b) sai số bearing; (c) kích thước đội hình; (d) bán kính sai số bám ε(t) = max_i ‖p_i − p_d,i‖; (e) sai số vận tốc; (f) lực surge. Case 2: `figures/report/case2_overview.png`. Ảnh động: `figures/report/case1_animation.gif`.*
 
 ### 2.2 Bảng chỉ số (cấu hình chính, a_max = 5 m/s², khởi động mềm ω_d, có nhiễu δ)
 
-IRL: trung vị [min, max] trên 10 seed của pha học. Bảng đầy đủ: `docs/moc6_table.md`.
+IRL: trung vị [min, max] trên 10 seed của pha học. Bảng đầy đủ: `docs/phase1_replication/moc6_table.md`.
 
 | | Case 1, M1 | Case 1, IRL | Case 2, M1 | Case 2, IRL |
 |---|---|---|---|---|
@@ -90,7 +90,7 @@ Plant giữ nguyên. M1 tính lực từ một mô hình danh định lệch: M_
 | M1, k × 10 | 3.1 | 1.9 | 0.98 | **0.017** | 0.72 | phân kỳ | phân kỳ | 4.8 | phân kỳ |
 | IRL (không dùng mô hình), 10 seed | 0.21 [0.12, 0.60], không đổi theo sai số mô hình | | | | | | | | |
 
-![](figures/report/case1_mismatch.png)
+![](../figures/report/case1_mismatch.png)
 
 Đọc kết quả:
 - **Khi mô hình đúng, M1 khuếch đại cao là tốt nhất** (ε 0.017 m, nhỏ hơn IRL khoảng 12 lần). Phải nói thẳng điều này.
@@ -99,7 +99,7 @@ Plant giữ nguyên. M1 tính lực từ một mô hình danh định lệch: M_
 
 ## 3. Các thay đổi so với Paper A
 
-Ba nhóm: (3.1) bài in sai, làm đúng như in thì không chạy; (3.2) bài không nói, ta phải tự quyết; (3.3) ta thêm vào để chạy được. Số trong ngoặc là số mục ở `docs/assumptions.md`.
+Ba nhóm: (3.1) bài in sai, làm đúng như in thì không chạy; (3.2) bài không nói, ta phải tự quyết; (3.3) ta thêm vào để chạy được. Số trong ngoặc là số mục ở `docs/phase1_replication/assumptions.md`.
 
 ### 3.1 Bài in sai: làm đúng như in thì không ra kết quả
 

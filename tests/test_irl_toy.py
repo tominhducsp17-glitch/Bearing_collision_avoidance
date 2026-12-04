@@ -1,4 +1,4 @@
-"""Mốc 4 (PROJECT_CONTEXT §5.4.4-5): Algorithm 2 on linear problems with known solutions.
+"""Mốc 4 (docs/archive/PROJECT_CONTEXT.md §5.4.4-5): Algorithm 2 on linear problems with known solutions.
 
 Reference: discounted game ARE (src/analysis/hinf_reference.py), cross-checked two ways, and
 model-based Kleinman iteration (Algorithm 1) iterate by iterate.
@@ -73,7 +73,7 @@ def test_scalar_stable():
 
 def test_scalar_unstable_needs_admissible_initial_policy():
     """a = +1: behaviour policy stabilises (K_b = 3); iteration starts from the admissible
-    policy u0 = -K_b x (assumptions.md item 8 fallback)."""
+    policy u0 = -K_b x (docs/phase1_replication/assumptions.md item 8 fallback)."""
     A, B, E, Q, R = (np.array([[1.0]]), np.array([[1.0]]), np.array([[0.5]]),
                      np.array([[1.0]]), np.eye(1))
     Kb = np.array([[3.0]])
@@ -110,7 +110,7 @@ def test_no_probing_is_detected():
 
 
 def test_constant_multichannel_disturbance_is_rank_deficient():
-    """assumptions.md B-6: with W_d^(0) = 0 and d ≈ constant vector c, the columns of the
+    """docs/phase1_replication/assumptions.md B-6: with W_d^(0) = 0 and d ≈ constant vector c, the columns of the
     disturber block are c_a * int(psi_b): proportional across channels a -> rank loss."""
     A = np.array([[-0.5, 1.0], [0.0, -1.0]]); B = np.eye(2)
     E = np.diag([0.3, 0.5]); Q, R = np.eye(2), np.eye(2)

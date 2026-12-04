@@ -1,9 +1,8 @@
 # Bài báo có bản quyền (Elsevier, arXiv...): giữ local, không đẩy lên repo công khai
-Main_paper/
-Side_paper/
+papers/
 *.pdf
 
-# Repo tham khảo của bên thứ ba (xem docs/reference_code_notes.md để biết cách tải lại)
+# Repo tham khảo của bên thứ ba (đã xóa 5/12; cách tải lại: docs/archive/reference_code_notes.md)
 external/
 
 # Python
@@ -12,5 +11,9 @@ __pycache__/
 .venv/
 .pytest_cache/
 
-# Kết quả chạy (sinh lại được từ config + seed)
-results/
+# Kết quả chạy (sinh lại được từ config + seed); chỉ commit mục lục
+results/*
+!results/README.md
+
+# Bản thảo LaTeX: đồng bộ tay với Overleaf, không đẩy lên repo công khai
+Paper_1_draft/

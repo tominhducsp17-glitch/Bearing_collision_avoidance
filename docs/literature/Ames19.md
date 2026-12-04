@@ -1,7 +1,7 @@
 # Ames19: CBF, lý thuyết và ứng dụng (bài tổng quan)
 
 A. D. Ames, S. Coogan, M. Egerstedt, G. Notomista, K. Sreenath, P. Tabuada, "Control Barrier Functions: Theory and Applications", arXiv:1903.11199v1 [cs.SY], 27/3/2019.
-File: `paper_tham khao/1903.11199v1.pdf`. Trang đầu không ghi nơi đăng và không có DOI.
+File: `papers/2_lien_quan/1903.11199v1.pdf`. Trang đầu không ghi nơi đăng và không có DOI.
 
 ## (1) Bài toán
 Tổng quan về CBF: lịch sử, nền tảng (CBF, điều kiện cần và đủ, CBF-QP, CLF-CBF-QP), CBF khi có ràng buộc chấp hành (mục III), CBF mũ cho bậc tương đối cao (mục IV), và các ứng dụng (mục V).

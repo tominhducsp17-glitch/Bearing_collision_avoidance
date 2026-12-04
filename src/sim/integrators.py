@@ -1,4 +1,4 @@
-"""Fixed-step integrators (assumptions.md B-15)."""
+"""Fixed-step integrators (docs/phase1_replication/assumptions.md B-15)."""
 
 
 def rk4_step(f, t, x, dt):

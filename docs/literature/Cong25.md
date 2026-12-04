@@ -1,7 +1,7 @@
 # Cong25: điều khiển đội hình phân tán có chứng nhận an toàn cho đội ASV nối mạng, hợp nhất CLF và CBF
 
 S. Cong, N. Gu, H. Wang, D. Wang, Z. Peng, "Safety-Certified Distributed Formation Control of Networked Autonomous Surface Vehicles by Unifying Control Lyapunov and Control Barrier Functions", J. Syst. Sci. Complex. 38(2), 2025, tr. 837–856. DOI 10.1007/s11424-025-4494-8.
-File: `paper_tham khao/Safety-Certified Distributed Formation Control of ...pdf`.
+File: `papers/2_lien_quan/Safety-Certified Distributed Formation Control of ...pdf`.
 
 ## (1) Bài toán
 Đội ASV đi theo đường cho trước (path-guided), giữ đội hình displacement d_i, tránh vật cản tròn tĩnh, và chịu chặn đầu vào (8)–(11).

@@ -2,6 +2,8 @@
 
 ## Đầu mỗi phiên
 
+- Bản đồ thư mục và "đọc gì khi muốn…": `README.md`.
+
 - Khi làm việc **viết toán hoặc viết bài**: đọc `WORKFLOW_PAPER.md` trước, rồi làm theo mục 0 của file đó.
 - Khi làm việc **code hoặc mô phỏng**: đọc `docs/HANDOFF.md`, rồi `docs/findings.md` (phần cuối).
 

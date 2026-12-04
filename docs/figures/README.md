@@ -1,6 +1,6 @@
 # Hình chọn lọc
 
-Toàn bộ hình sinh lại được bằng các script trong `scripts/` (xem `docs/replication_report.md`).
+Toàn bộ hình sinh lại được bằng các script trong `scripts/` (xem `docs/phase1_replication/replication_report.md`).
 
 ## Mốc 2: tầng cao riêng, tàu thật bám hoàn hảo tàu ảo
 

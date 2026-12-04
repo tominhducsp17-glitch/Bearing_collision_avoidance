@@ -1,4 +1,4 @@
-"""Performance metrics (assumptions.md B-8) and the safety log of PROJECT_CONTEXT §5.5."""
+"""Performance metrics (docs/phase1_replication/assumptions.md B-8) and the safety log of docs/archive/PROJECT_CONTEXT.md §5.5."""
 import numpy as np
 
 from src.graph.bearing import bearing

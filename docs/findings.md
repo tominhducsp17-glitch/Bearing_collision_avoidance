@@ -1,8 +1,8 @@
 # Những điểm cần biết
 
-Sổ theo dõi các phát hiện quan trọng, cập nhật sau mỗi mốc. Mỗi mục ghi: phát hiện là gì, tại sao quan trọng, và đã xử lý thế nào (kèm số mục trong `assumptions.md`).
+Sổ theo dõi các phát hiện quan trọng, cập nhật sau mỗi mốc. Mỗi mục ghi: phát hiện là gì, tại sao quan trọng, và đã xử lý thế nào (kèm số mục trong `docs/phase1_replication/assumptions.md`).
 
-Chi tiết số liệu: `replication_report.md`. Bằng chứng từ tài liệu: `reports/Thông lệ IRL và bearing formation.md`.
+Chi tiết số liệu: `docs/phase1_replication/replication_report.md`. Bằng chứng từ tài liệu: `docs/archive/reports/Thông lệ IRL và bearing formation.md`.
 
 Trạng thái: ✅ đã xử lý · ⚠️ còn mở hoặc cần theo dõi · 💡 ý cho bài báo của ta
 
@@ -63,7 +63,7 @@ Trạng thái: ✅ đã xử lý · ⚠️ còn mở hoặc cần theo dõi · �
 - ⚠️ **Độ bền theo seed còn yếu.** Dữ liệu tàu thật chỉ khớp với hàm V bậc hai ở mức khoảng 1 % (lực cản và phép quay phi tuyến; nhiễu δ không ảnh hưởng). Sai lệch này đủ làm phép lặp **trôi dần sang một nghiệm Riccati sai dấu**, dù vài vòng đầu vẫn đúng; sai số Bellman *giảm* trong lúc trôi. Giảm chấn không giúp, vì vẫn rơi vào cùng nghiệm. Giảm biên độ kích thích còn làm tệ hơn. Lưới có v_d ≠ 0 tệ hơn lưới chỉ u.
 - ✅ **Cách khắc phục được chấp thuận:** kiểm định từng vòng bằng một lần chạy thử không cần mô hình, chọn vòng tốt nhất, chỉ chấp nhận nếu tốt hơn chính sách hành vi, nếu không thì thu thêm lô (tối đa 5). Trên các seed khó: 0, 2, 3 ổn; 4 vẫn hỏng. Điều kiện "xong" là khoảng 80 % trên 10 seed (Đức, 27/11). Xem HANDOFF.md.
 - 💡 **Đóng góp của bài nằm ở tầng cao (CBF trên tàu ảo).** Tầng thấp chỉ cần bán kính sai số bám ε bị chặn và đo được. Mốc 6 phải log ε(t). Nếu IRL chưa ổn, làm CBF trên M1 trước (Đức, 27/11).
-- ✅ **Mốc 5 xong: Case 1 đạt 10/10 seed** (`results/moc5_irl/case1_seeds_table.md`, log `experiments/moc5/seeds_case1.log`). Tiêu chí đặt trước khi chạy: đủ 40 s không phân kỳ, và ε(t) = max_i ‖p_i − p_d,i‖ ≤ 1 m với t ≥ 5 s. Kết quả ε_max(t ≥ 5) = 0.12–0.60 m (M1: 0.13 m); RMSE bearing 0.114–0.118 (M1: 0.1165). 8/10 seed chấp nhận ở cả hai follower sau 1–3 lô. Seed 4 và 7: SV3 hết 5 lô vẫn không thắng chính sách hành vi (J/J_hv = 2.96 và 1.82), nhưng vòng tốt nhất vẫn ổn định và triển khai được, với ε lớn nhất trong nhóm (0.48 và 0.60 m).
+- ✅ **Mốc 5 xong: Case 1 đạt 10/10 seed** (`results/moc5_irl/case1_seeds_table.md`, log `docs/archive/experiments/moc5/seeds_case1.log`). Tiêu chí đặt trước khi chạy: đủ 40 s không phân kỳ, và ε(t) = max_i ‖p_i − p_d,i‖ ≤ 1 m với t ≥ 5 s. Kết quả ε_max(t ≥ 5) = 0.12–0.60 m (M1: 0.13 m); RMSE bearing 0.114–0.118 (M1: 0.1165). 8/10 seed chấp nhận ở cả hai follower sau 1–3 lô. Seed 4 và 7: SV3 hết 5 lô vẫn không thắng chính sách hành vi (J/J_hv = 2.96 và 1.82), nhưng vòng tốt nhất vẫn ổn định và triển khai được, với ε lớn nhất trong nhóm (0.48 và 0.60 m).
 - ✅ **Case 2 cũng đạt 10/10** (`results/moc5_irl/case2_seeds_table.md`): ε_max(t ≥ 5) = 0.11–0.66 m (M1: 0.13 m), RMSE 0.120–0.137 (M1: 0.122). Có 4 seed mà một follower hết 5 lô vẫn chưa được chấp nhận, nhưng vẫn triển khai ổn. Pha học không phụ thuộc case (cùng ψ₀ và cùng lưới), nên trọng số của SV3 và SV4 trùng nhau giữa hai case với cùng seed.
 - ⚠️ **Đỉnh lực của IRL lớn hơn M1 nhiều:** max|τ| = 1.3·10⁴ đến 9.7·10⁴, so với khoảng 4·10³ của M1. Đỉnh nằm ở quá độ đầu (khuếch đại cỡ 10⁴, đúng như R = diag(1/τ_nom²) dự đoán). Tổng ∫|τ| chỉ lớn hơn M1 khoảng 7–15 %. Phải báo cáo ở Mốc 6; nếu cần, đây là chỗ để thêm bão hòa lực (chưa làm).
 - ⚠️ **Sai số bám xác lập của IRL còn lớn:** |z_υ| t > 30 khoảng 0.1–0.5 m/s, cùng bậc với M1. ε bị chặn nhưng không về 0; đủ cho giai đoạn 2 (chỉ cần ε bị chặn và đo được).
@@ -71,7 +71,7 @@ Trạng thái: ✅ đã xử lý · ⚠️ còn mở hoặc cần theo dõi · �
 
 ## Mốc 6: Case 1 và Case 2, M1 so với IRL (làm gọn)
 
-- ✅ Bảng: `docs/moc6_table.md`. Hình: `docs/figures/moc6/`. ε(t) của M1 và 10 seed IRL lưu ở `results/moc6/<case>_eps.npz` (đầu vào cho giai đoạn 2).
+- ✅ Bảng: `docs/phase1_replication/moc6_table.md`. Hình: `docs/figures/moc6/`. ε(t) của M1 và 10 seed IRL lưu ở `results/moc6/<case>_eps.npz` (đầu vào cho giai đoạn 2).
 - 💡 **IRL không thắng M1 về bearing** (RMSE 0.117 so với 0.116 ở Case 1; 0.122 so với 0.122 ở Case 2), trái với Bảng 1 của Paper A. Nó bám vị trí còn kém hơn: ε_max khoảng 0.2–0.5 m so với 0.13 m. Ưu điểm duy nhất thấy được là z_υ,r xác lập nhỏ hơn. Báo cáo trung thực; điều này không ảnh hưởng đóng góp chính, vốn nằm ở tầng cao.
 - ✅ **Đỉnh lực 10⁴–10⁵ N của IRL chỉ nằm ở bước t = 0**: ω_d nhảy bậc nên z_r ≈ 7 rad/s, nhân với khuếch đại lớn. Với t ≥ 0.1 s, max|τ| bằng 1.5–6 lần M1.
 - ⚠️ **Thời gian xác lập theo ngưỡng 0.01 không bền** (Case 2 IRL: trung vị 26 s, dù đường cong gần như trùng M1). Báo kèm, nhưng không dùng để kết luận.
@@ -80,7 +80,7 @@ Trạng thái: ✅ đã xử lý · ⚠️ còn mở hoặc cần theo dõi · �
 
 ## Mốc 7: CBF giữa các tàu, kịch bản S0 (k_v = 0.1 của Paper A)
 
-Code: `src/safety/cbf.py` (HOCBF bậc 2), `src/safety/qp_filter.py` (QP tập trung, giải bằng quadprog), `scripts/run_moc7.py`. Test: `tests/test_cbf.py`. Bảng: `docs/moc7_table.md`. Thông số: d_min = 2 m, ε = 0.15 m (M1) và 0.9 m (IRL), α₁ = 1, α₂ = 2, giới hạn ‖Π‖ ≤ a_max xấp xỉ bằng đa giác 16 cạnh ngoại tiếp (cho phép vượt a_max tối đa 2 %).
+Code: `src/safety/cbf.py` (HOCBF bậc 2), `src/safety/qp_filter.py` (QP tập trung, giải bằng quadprog), `scripts/run_moc7.py`. Test: `tests/test_cbf.py`. Bảng: `docs/phase1_replication/moc7_table.md`. Thông số: d_min = 2 m, ε = 0.15 m (M1) và 0.9 m (IRL), α₁ = 1, α₂ = 2, giới hạn ‖Π‖ ≤ a_max xấp xỉ bằng đa giác 16 cạnh ngoại tiếp (cho phép vượt a_max tối đa 2 %).
 
 - ✅ **CBF giữ an toàn ở mọi lượt chạy.** Không lọc: khoảng cách thật nhỏ nhất là 0.16 m (M1, Case 1), 1.41 m (M1, Case 2); với IRL, 8/10 seed ở mỗi case vi phạm d_min (thấp nhất 0.03 m). Có lọc: ≥ 4.1 m ở cả 42 lượt có CBF; tàu ảo luôn giữ đúng biên D_ij. **Không có bước nào QP vô nghiệm.**
 - ✅ **Khi không có xung đột, CBF gần như không can thiệp:** với k_v danh định, RMSE không đổi (0.1164 so với 0.1165). Bộ lọc chỉ hoạt động khoảng 550 bước ở quá độ đầu của Case 1, và 0 bước ở Case 2.
@@ -90,7 +90,7 @@ Code: `src/safety/cbf.py` (HOCBF bậc 2), `src/safety/qp_filter.py` (QP tập t
 
 ## 30/11: chỉnh trước khi trình thầy (khởi động mềm ω_d, M1 khi mô hình sai)
 
-- ✅ **Khởi động mềm cho ω_d (B-17, A4):** ω_d = smoothstep(t/1 s)·(14). Đỉnh lực của IRL ở t = 0 giảm từ 5·10⁴ N xuống 6–9·10³ N, cùng bậc với M1. RMSE và góc hướng gần như không đổi. Đã chạy lại Mốc 3, 6, 7 và hình báo cáo. Với k_v = 0.1 (S0), hệ rất nhạy với điều kiện đầu, nên khoảng cách nhỏ nhất khi không lọc đổi từ 0.16 m thành 0.78 m (M1, Case 1) và từ 1.41 m thành 0.72 m (Case 2); với IRL là 0.02–5.8 m, có 6–8/10 seed vi phạm d_min. Có CBF thì vẫn an toàn ở 100 % lượt chạy, và QP không lần nào vô nghiệm. Các số của Mốc 7 ở mục trên là số cũ; số mới: `docs/moc7_table.md`.
+- ✅ **Khởi động mềm cho ω_d (B-17, A4):** ω_d = smoothstep(t/1 s)·(14). Đỉnh lực của IRL ở t = 0 giảm từ 5·10⁴ N xuống 6–9·10³ N, cùng bậc với M1. RMSE và góc hướng gần như không đổi. Đã chạy lại Mốc 3, 6, 7 và hình báo cáo. Với k_v = 0.1 (S0), hệ rất nhạy với điều kiện đầu, nên khoảng cách nhỏ nhất khi không lọc đổi từ 0.16 m thành 0.78 m (M1, Case 1) và từ 1.41 m thành 0.72 m (Case 2); với IRL là 0.02–5.8 m, có 6–8/10 seed vi phạm d_min. Có CBF thì vẫn an toàn ở 100 % lượt chạy, và QP không lần nào vô nghiệm. Các số của Mốc 7 ở mục trên là số cũ; số mới: `docs/phase1_replication/moc7_table.md`.
 - ✅ **Hình log không còn cắt sàn ở 1e-6** (trước đây tạo ra một đoạn phẳng giả).
 - 💡 **M1 khi mô hình sai** (`scripts/run_m1_mismatch.py`): khi mô hình đúng, M1 với k × 10 là tốt nhất (ε 0.017 m). Chỉ cần lệch 10 %, M1 (cả k của [L21] lẫn k × 10) đã kém IRL; bù lực cản quá tay (e_D > 0) thì phân kỳ, vì phần bù thừa là một lực cản âm cỡ k_u. IRL không đổi (ε 0.12–0.66 m). Thông điệp cho báo cáo: IRL **bền** với sai số mô hình, chứ không **tốt hơn** M1 khi mô hình đúng.
 - 💡 **Vai trò của M1 trong bài mới:** chỉ là tầng thấp phụ (PLAN_phase2, Mốc 10). Tầng thấp chính là IRL; mọi so sánh chính là giữa các phương pháp an toàn ở tầng cao, với cùng một tầng thấp.
@@ -500,7 +500,7 @@ Thêm hai điều kiểm bằng số (cấu hình hiện tại, `config/case*.ya
 - Mục IV-B: **luật (18)**, bản bão hòa (chỉ phần phản hồi bị bão hòa, phần tiếp dẫn K_i⁻¹ΣP v̇_j giữ nguyên). **Định lý 8:** hội tụ tiệm cận toàn cục.
 - Mục IV-C: **Định lý 10, điều kiện không va chạm cho luật (10)**: ‖p_i − p_j‖ > γ với mọi t nếu sai số ban đầu đủ nhỏ so với min‖p*_i − p*_j‖ − γ. Chứng minh dựa trên ‖p_i − p_j‖ ≥ ‖p*_i − p*_j‖ − √n_f‖δ_p‖ và V = k_p δ_pᵀδ_p + δ_vᵀδ_v không tăng.
 
-**Hệ quả cho phần đóng góp** (sửa nháp `docs/prop_exact_tracking_draft.md`):
+**Hệ quả cho phần đóng góp** (sửa nháp `docs/math_drafts/prop_exact_tracking.md`):
 - **Phần "giữa các tàu" (bước 4 của mệnh đề nháp) về bản chất là Định lý 10 của Zhao–Zelazo**: phải trích, không nhận là của ta.
 - Phần của ta gồm:
   - (i) đích có ràng buộc **bờ/vật cản**, bảo đảm bởi QP leader (Định lý 1); Zhao–Zelazo coi quỹ đạo leader là cho trước và không có môi trường;
@@ -516,7 +516,7 @@ Thêm hai điều kiểm bằng số (cấu hình hiện tại, `config/case*.ya
 
 ## 4/12/2026: ngày 1/2, QP leader có giới hạn tốc độ đổi, khả thi bằng chứng nhận phanh
 
-**Ý tưởng** (nháp toán: `docs/thm_rate_feasibility_draft.md`):
+**Ý tưởng** (nháp toán: `docs/math_drafts/thm_rate_feasibility.md`):
 - (β, κ) là trạng thái. Mỗi lựa chọn x được kèm "kế hoạch phanh": giảm |β| và κ về 0 với tốc độ tối đa cho phép.
 - Nhờ đích co đều, quỹ đạo phanh của mỗi đích nằm trong một **hình bình hành tường minh** Q_k(x), với một cạnh theo v_c và một cạnh theo r_k.
 - Kế hoạch "phanh tiếp" là đuôi của kế hoạch bước trước, nên các Q_k lồng nhau. Từ đó có khả thi đệ quy với **mọi** hình dạng bờ hay vật cản, an toàn của đích **cả giữa hai lần lấy mẫu**, và giới hạn tốc độ đổi không bao giờ phải bỏ.

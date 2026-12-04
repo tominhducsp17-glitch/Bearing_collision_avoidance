@@ -1,6 +1,6 @@
 # Cách chọn gain trong luật bearing-based bậc hai (double-integrator), đặc biệt formation maneuver/scaling
 
-Bối cảnh: bài JFI 363 (2026) 109193 (Duc, Phung, Dao) dùng p̈_i = −Σ P_{g*_ij}[k_p(p_i−p_j) + k_v(ṗ_i−ṗ_j)] với k_p = 30, k_v = 0.1. Mình đã đối chiếu với bản PDF cục bộ `Main_paper/Bearing based.pdf`. Mục 4.1 viết đúng: "the parameters of the designed input acceleration are given by: k_p = 30, k_υ = 0.1, the integral time interval T = 0.001s". Mục này cũng ghi các gain trên được dùng chung cho mọi phương pháp so sánh, trong đó có Method 2, tức [3] Lu et al.
+Bối cảnh: bài JFI 363 (2026) 109193 (Duc, Phung, Dao) dùng p̈_i = −Σ P_{g*_ij}[k_p(p_i−p_j) + k_v(ṗ_i−ṗ_j)] với k_p = 30, k_v = 0.1. Mình đã đối chiếu với bản PDF cục bộ `papers/1_goc/Bearing based.pdf`. Mục 4.1 viết đúng: "the parameters of the designed input acceleration are given by: k_p = 30, k_υ = 0.1, the integral time interval T = 0.001s". Mục này cũng ghi các gain trên được dùng chung cho mọi phương pháp so sánh, trong đó có Method 2, tức [3] Lu et al.
 
 ## Câu hỏi 1. Bảng tổng hợp các bài báo: luật, gain, tỉ lệ k_v/k_p, điều kiện ổn định, thời gian hội tụ
 
@@ -61,7 +61,7 @@ Luật bearing bậc hai tuyến tính thuần (Zhao & Zelazo) ổn định vớ
 Mình không tìm thấy bài nào dùng k_v ≪ k_p như vậy. Về mặt phân tích, (30, 0.1) cho ζ ≈ 0.0035–0.014 và thời gian xác lập 2% khoảng 33–550 s. Hoán đổi thành (0.1, 30) cũng không cứu được: cực chậm ≈ −k_p/k_v = −0.0033, nên xác lập khoảng 1200 s. Hội tụ dưới 1 s trong hình chỉ khớp với gain kiểu k_p = 30, k_v ≈ 10 (một cặp mình tự giả định), hoặc với luật bậc nhất. Vì vậy "k_v = 0.1" nhiều khả năng là lỗi ghi tham số (sai giá trị, ví dụ 10 thành 0.1), hoặc hình không được sinh từ luật như đã ghi. Đây là suy đoán, chưa xác minh.
 
 ### Cited Findings
-- Bài JFI ghi "k_p = 30, k_υ = 0.1" và dùng chung cho mọi phương pháp so sánh — PDF cục bộ `/home/d/projects/Paper_1/Main_paper/Bearing based.pdf`, mục 4.1; [DOI 10.1016/j.jfranklin.2026.109193](https://doi.org/10.1016/j.jfranklin.2026.109193)
+- Bài JFI ghi "k_p = 30, k_υ = 0.1" và dùng chung cho mọi phương pháp so sánh — PDF cục bộ `/home/d/projects/Paper_1/papers/1_goc/Bearing based.pdf`, mục 4.1; [DOI 10.1016/j.jfranklin.2026.109193](https://doi.org/10.1016/j.jfranklin.2026.109193)
 - Gain tham chiếu trong tài liệu: (0.5, 2), (1, 3) [Zhao & Zelazo](https://arxiv.org/abs/1506.05636); (3, 10) [Tang et al.](https://arxiv.org/abs/2110.08054); (0.8, 1.5) [arXiv:2609.19106](https://arxiv.org/abs/2609.19106); k_1 = 0.5 với trọng số vận tốc 1 [Vu et al.](https://arxiv.org/abs/2110.05153)
 
 ### Inferences (mình tự tính với s² + k_v λ s + k_p λ = 0, λ ∈ {0.145, 1, 1.40, 2.45}; T_s ≈ 4/|Re cực chậm|)

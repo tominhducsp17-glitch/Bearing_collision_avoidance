@@ -50,4 +50,4 @@ if __name__ == "__main__":
         irl = OffPolicyHinf(QuadraticBasis(idx), phi, LinearBasis(idx), Q_prime_fn(), R, 5.0, 0.1, rcond=rc).precompute(data)
         res = irl.run(np.zeros((9, 3)), np.zeros((9, 3)), eps=1e-6, max_iter=60, allow_rank_deficient=True)
         print(f"rcond={rc}: rank {res.rank} cond {res.cond:.1e} it {len(res.history)} conv {res.converged}\n{res.W_a}")
-        np.save(f"experiments/moc5/W_ep_{rc}.npy", res.W_a)
+        np.save(f"docs/archive/experiments/moc5/W_ep_{rc}.npy", res.W_a)

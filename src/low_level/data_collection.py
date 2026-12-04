@@ -2,7 +2,7 @@
 
 Generic version (Mốc 4, toy problems): system x_dot = f(t, x, u, d), behaviour control
 u(t, x) and the actual disturbance d(t, x). The probing signal is a replaceable callable
-(PROJECT_CONTEXT §6.4) so that stage 2 can pass it through a CBF filter.
+(docs/archive/PROJECT_CONTEXT.md §6.4) so that stage 2 can pass it through a CBF filter.
 
 Each interval [t_{j-1}, t_j] of length T is integrated with `n_sub` RK4 sub-steps; u and d are
 held constant over each sub-step (ZOH, like the 1 ms controller of the vessel simulation) and

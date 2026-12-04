@@ -1,6 +1,6 @@
 # Báo cáo tái tạo Paper A
 
-Ghi theo từng mốc. Mỗi độ lệch so với Paper A đều kèm số mục trong `docs/assumptions.md`.
+Ghi theo từng mốc. Mỗi độ lệch so với Paper A đều kèm số mục trong `docs/phase1_replication/assumptions.md`.
 
 ## Mốc 2: tầng cao riêng, tàu thật bám hoàn hảo tàu ảo (26/11/2026)
 
@@ -25,7 +25,7 @@ Sai số bearing e = sqrt(Σ‖g − g*‖²), tính trên 40 s:
 | case2, k_v = 20 | 26.6 | 0.059 | 0.78 | 1.2e-3 | 338 | 17.4 | 8.90 (3.0 s) |
 | **case2, k_v = 40** | **5.63** | 0.066 | 0.77 | 1.4e-3 | 422 | 20.4 | 8.97 (40 s) |
 
-### Chọn k_v (assumptions.md §1, K2)
+### Chọn k_v (docs/phase1_replication/assumptions.md §1, K2)
 
 - **Case 1: k_v = 20.** Đây là giá trị nhỏ nhất làm mode chậm nhất đạt ζ ≥ 0.7. Nó cũng cho RMSE, IAE, thời gian xác lập và ‖Π‖ (khi t > 1 s) đều nhỏ nhất.
 - **Case 2: k_v = 40.** Chỉ giá trị này cho thời gian xác lập ngắn (5.6 s). Với k_v từ 5 đến 20, mode có λ_min = 0.039 dao động kéo dài 24–30 s. RMSE của k_v = 40 cao hơn k_v = 20 một chút (0.066 so với 0.059), nhưng chênh lệch đó đến từ quá độ ban đầu chậm hơn, không phải từ dao động kéo dài.
@@ -77,7 +77,7 @@ Paper A báo cáo RMSE của M1 là 0.1136 (Case 1) và 0.2903 (Case 2), và t�
 
 ### Nhận xét và độ lệch so với Paper A
 
-1. **Đã sửa luật đồng thuận góc (assumptions.md, mục 4).** Ban đầu (14) dùng ψ của tàu thật với k_ω = 25. Khi đó ψ_d tích phân một ω_d rất lớn (tới 59 rad/s) trong lúc tàu thật chưa kịp quay, nên z_ψ vọt tới khoảng 12 rad: tàu quay gần 2 vòng. Bản hiện tại dùng ψ_d của tàu ảo và k_ω = 3.
+1. **Đã sửa luật đồng thuận góc (docs/phase1_replication/assumptions.md, mục 4).** Ban đầu (14) dùng ψ của tàu thật với k_ω = 25. Khi đó ψ_d tích phân một ω_d rất lớn (tới 59 rad/s) trong lúc tàu thật chưa kịp quay, nên z_ψ vọt tới khoảng 12 rad: tàu quay gần 2 vòng. Bản hiện tại dùng ψ_d của tàu ảo và k_ω = 3.
 2. **M1 có sai số xác lập đúng bằng δ/k, vì luật (27) không bù nhiễu.** Cụ thể: z_u ≈ 3.05/20 = 0.15 m/s, z_v ≈ 0.21 m/s, z_r ≈ 3/5 = 0.6 rad/s. Từ đó z_ψ ≈ z_r/β_η ≈ 0.3 rad, nên **góc hướng xác lập là khoảng 1.08 rad thay vì π/4**. Hình 6 của Paper A lại cho thấy M1 hội tụ về π/4. Có thể Paper A dùng δ khác cho M1, hoặc M1 của họ có bù nhiễu; điều này chưa rõ.
 3. **Với ζ = (0.5, 0.7, 0.5) như Paper A in, M1 hỏng phần góc hướng.** z_υ khoảng 3–6, góc hướng xác lập khoảng 3.65 rad (tàu gần như chạy ngược hướng), tàu thật trễ sau tàu ảo khoảng 1.7 m. Cấu hình chính vì vậy dùng hệ số của [L21].
 4. **Quá độ góc hướng ở 2 s đầu** (ψ₃ vọt lên 2.85 rad) đến từ gia tốc tham chiếu rất lớn (‖Π‖ khoảng 300 m/s²). Thêm vào đó, (62) bỏ qua m23, nên lực ngang cỡ 10⁴ N tràn sang kênh yaw. Dùng M đầy đủ giảm max|z_ψ| từ 2.26 xuống 1.41 rad, nhưng không loại hết. Hình 6 của Paper A không có quá độ này.
@@ -145,7 +145,7 @@ Bảng chi tiết: `results/moc5_irl/<case>_seeds_table.md`.
 
 ## Mốc 6: Case 1 và Case 2, M1 so với IRL (27/11/2026, làm gọn)
 
-`scripts/run_moc6.py` dùng trọng số đã học ở Mốc 5, chạy M1 và 10 seed IRL trên mỗi case. Bảng: `docs/moc6_table.md`. Hình: `docs/figures/README.md` (mục Mốc 6). Chuỗi ε(t) của mọi lượt chạy: `results/moc6/<case>_eps.npz`, đầu vào cho giai đoạn 2.
+`scripts/run_moc6.py` dùng trọng số đã học ở Mốc 5, chạy M1 và 10 seed IRL trên mỗi case. Bảng: `docs/phase1_replication/moc6_table.md`. Hình: `docs/figures/README.md` (mục Mốc 6). Chuỗi ε(t) của mọi lượt chạy: `results/moc6/<case>_eps.npz`, đầu vào cho giai đoạn 2.
 
 | Case 1 | M1 | IRL, trung vị [min, max] trên 10 seed |
 |---|---|---|

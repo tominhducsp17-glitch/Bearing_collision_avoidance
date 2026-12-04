@@ -1,9 +1,9 @@
 """Leader trajectory programming, Eq. (9) of Paper A (as in [L21] Lemma 4).
 
-Leaders are kinematic points with constant heading psi0 (assumptions.md item 13).
-Velocity law, with the rotation fixed as in [L21] (3) (assumptions.md B-1):
+Leaders are kinematic points with constant heading psi0 (docs/phase1_replication/assumptions.md item 13).
+Velocity law, with the rotation fixed as in [L21] (3) (docs/phase1_replication/assumptions.md B-1):
     p_dot_i = v_c + beta_s(t) (p_i - c(p*)),     theta_i = R_p(psi0)^T p_dot_i   (body frame)
-c(p*) is the centroid of the TARGET formation over all n agents (assumptions.md B-2); leaders
+c(p*) is the centroid of the TARGET formation over all n agents (docs/phase1_replication/assumptions.md B-2); leaders
 can compute it because p_f* = -B_ff^{-1} B_fl p_l (Eq. (8)) depends only on leader positions.
 """
 import numpy as np

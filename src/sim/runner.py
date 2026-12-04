@@ -1,10 +1,10 @@
 """Simulation loop (Fig. 1 of Paper A). Stage of development: Mốc 2.
 
 mode = "perfect_tracking": each real follower coincides with its virtual vessel
-(eta = eta_d, nu = upsilon_d), i.e. the low level is skipped (PROJECT_CONTEXT §5.4.2).
+(eta = eta_d, nu = upsilon_d), i.e. the low level is skipped (docs/archive/PROJECT_CONTEXT.md §5.4.2).
 Later milestones add modes "m1" and "irl" with the plant (src/models/vessel.py).
 
-Per step dt (assumptions.md B-15):
+Per step dt (docs/phase1_replication/assumptions.md B-15):
  1. leaders: Eq. (9) with beta_s(t) from the schedule object (integrated continuously)
  2. followers: Pi_nom (13) from ACTUAL positions -> SafetyFilter -> Xi (12); omega_d (14)
  3. RK4 with Pi and omega_d held over the step (ZOH); Xi = Eq. (12) is re-evaluated at
@@ -150,7 +150,7 @@ def run_closed_loop(cfg, controller, k_v=None, beta_eta=2.0, safety_filter=None,
     delta of each follower: the data set of phase 1 of Algorithm 2 (out["irl"]).
     high_level_uses="actual" (Paper A, Eq. (13)) or "virtual": Pi computed from the virtual
     vessels, so that Omega is an exogenous reference generator as assumed in (20) (used for
-    the phase-1 data collection, see replication_report.md Mốc 5).
+    the phase-1 data collection, see docs/phase1_replication/replication_report.md Mốc 5).
     follower_law (tuần 3–10/12, findings 3/12): "b13" = Eq. (13) of Paper A; "vs" = virtual
     structure (followers.vs_accel, target broadcast by the leaders); "bff" = bearing law with
     acceleration feed-forward (followers.bff_accel, Zhao–Zelazo law (10)). The position/velocity

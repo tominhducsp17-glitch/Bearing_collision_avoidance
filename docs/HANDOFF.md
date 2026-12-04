@@ -2,7 +2,7 @@
 
 > **Mới nhất (3/12/2026): đọc hai mục cuối file trước:** "Cập nhật 3/12/2026: ý kiến thầy" và "Kế hoạch tuần 3–10/12/2026" (6 bước và quy tắc chốt). Các mục phía trên là lịch sử.
 
-Đọc theo thứ tự: `PROJECT_CONTEXT.md` → `PLAN.md` → file này → `docs/findings.md` → `docs/assumptions.md`.
+Đọc theo thứ tự: `docs/archive/PROJECT_CONTEXT.md` → `docs/archive/PLAN_phase1.md` → file này → `docs/findings.md` → `docs/phase1_replication/assumptions.md`.
 
 ## Trạng thái
 
@@ -10,7 +10,7 @@
 | --- | --- |
 | 0–4 | ✅ |
 | 5. IRL trên tàu | ✅ 10/10 seed ở cả Case 1 và Case 2 (27/11) |
-| 6. Case 1, Case 2 và báo cáo | ✅ làm gọn (`docs/moc6_table.md`, `docs/figures/moc6/`) |
+| 6. Case 1, Case 2 và báo cáo | ✅ làm gọn (`docs/phase1_replication/moc6_table.md`, `docs/figures/moc6/`) |
 | 7. CBF giữa các tàu (S0) | ✅ an toàn ở mọi lượt chạy; còn mở câu hỏi về ε (findings Mốc 7) |
 | 8–11 (docs/PLAN_phase2.md) | ⏳ **làm tiếp từ Mốc 8** |
 
@@ -33,11 +33,11 @@
 
 ## Việc cần làm ngay ở phiên mới
 
-0. **Báo cáo tái tạo Paper A cho thầy: `docs/report_paperA.md`** (28/11), kèm hình ở `docs/figures/report/` (sinh bằng `scripts/make_report_figures.py`) và `scripts/run_all.sh`. Đức đang chờ thầy trả lời 6 câu hỏi Q1–Q6 trong report. **Chưa bắt đầu Mốc 8 cho đến khi Đức chốt.** Nếu câu trả lời của thầy khác với lựa chọn của ta, làm theo cột cuối của bảng câu hỏi trong report.
+0. **Báo cáo tái tạo Paper A cho thầy: `docs/phase1_replication/report_paperA.md`** (28/11), kèm hình ở `docs/figures/report/` (sinh bằng `scripts/make_report_figures.py`) và `scripts/run_all.sh`. Đức đang chờ thầy trả lời 6 câu hỏi Q1–Q6 trong report. **Chưa bắt đầu Mốc 8 cho đến khi Đức chốt.** Nếu câu trả lời của thầy khác với lựa chọn của ta, làm theo cột cuối của bảng câu hỏi trong report.
 
-Kế hoạch: `docs/PLAN_phase2.md`. Mốc 7 xong (`scripts/run_moc7.py`, `docs/moc7_table.md`).
+Kế hoạch: `docs/PLAN_phase2.md`. Mốc 7 xong (`scripts/run_moc7.py`, `docs/phase1_replication/moc7_table.md`).
 
-1. ε: **phương án 1 đã chốt** (hiệu chuẩn riêng cho từng kịch bản). Đọc `docs/related_work.md` (so sánh với [Mol21], [Zha24], [NH26]) và `docs/PLAN_phase2.md` (bản cập nhật lần 1: chỉnh α, Mốc 9 thiết kế lại, Mốc 9b, §4 định lý). Làm Mốc 8: chạy lại S0 với ε = 2.0 m (IRL) và 0.2 m (M1), quét α, rồi bờ kênh và vật cản S1–S3.
+1. ε: **phương án 1 đã chốt** (hiệu chuẩn riêng cho từng kịch bản). Đọc `docs/archive/related_work.md` (so sánh với [Mol21], [Zha24], [NH26]) và `docs/PLAN_phase2.md` (bản cập nhật lần 1: chỉnh α, Mốc 9 thiết kế lại, Mốc 9b, §4 định lý). Làm Mốc 8: chạy lại S0 với ε = 2.0 m (IRL) và 0.2 m (M1), quét α, rồi bờ kênh và vật cản S1–S3.
 3. Lưu ý: bộ giải QP là `quadprog`, cài bằng `uv pip install --python .venv/bin/python quadprog` (venv không có pip).
 
 ## Lưu ý kỹ thuật
@@ -132,12 +132,12 @@ Ghi chú về phạm vi: (i) và (ii) của Định lý 1 đúng cho mọi T tuy
 **Tiến độ (3/12, tối):** bước 1 và bước 2 xong. Khảo sát: `docs/literature/survey_2026-12-03.md`. Quy tắc chốt đã ghi vào cuối `docs/findings.md` (mục 3/12), có thêm 2 nhánh chẩn đoán (B13v, BFF) và **một đề xuất sửa quy tắc đang chờ Đức duyệt** (bearing theo luật (10) Zhao–Zelazo cũng bám đích chính xác như VS). Tiếp theo: bước 3 (cài VS và BFF trong `src/high_level/followers.py` + runner, test độ trễ → 0).
 
 **Tiến độ (3/12, khuya):** bước 3 xong (`follower_law="vs"|"bff"` trong runner; test `tests/test_follower_laws.py`). Bước 4 đã chạy (`scripts/run_week_bvs.py`, `results/week_bvs/table.md`). Áp quy tắc thì kết quả rơi vào **(R3), chờ Đức**. Ba đề xuất (a) sửa biên lệch giữa QP leader và bộ lọc follower, (b) chạy bộ tham số (V-số), (c) đổi phép kiểm (V-mô phỏng): xem cuối `docs/findings.md`.
-**Tiến độ (3/12, lượt 2):** đã chạy (a)(b)(c) (`results/week_bvs_fix/`). Vẫn rơi vào (R3). Kết luận: bám chính xác bỏ được hàng bờ/vật cản ở follower khi gia tốc đích ≤ a_max, nhưng điều này chưa ép được, vì QP leader có giới hạn tốc độ đổi không luôn khả thi (chỗ hở 2 của thm:feasibility). Nháp mệnh đề: `docs/prop_exact_tracking_draft.md`. **Chờ Đức chọn hướng** (3 phương án, xem trả lời trong phiên).
+**Tiến độ (3/12, lượt 2):** đã chạy (a)(b)(c) (`results/week_bvs_fix/`). Vẫn rơi vào (R3). Kết luận: bám chính xác bỏ được hàng bờ/vật cản ở follower khi gia tốc đích ≤ a_max, nhưng điều này chưa ép được, vì QP leader có giới hạn tốc độ đổi không luôn khả thi (chỗ hở 2 của thm:feasibility). Nháp mệnh đề: `docs/math_drafts/prop_exact_tracking.md`. **Chờ Đức chọn hướng** (3 phương án, xem trả lời trong phiên).
 **Quyết định (3/12, Đức):** phương án 2, hạn 5/12. Đội hình đích bearing (p* = T p_ℓ) + bám chính xác có tiếp dẫn (luật (10), Zhao–Zelazo TCNS 2017, đã kiểm bản in) làm chính; (13) làm so sánh; hàng bờ/vật cản ở follower chỉ là lớp dự phòng. Việc đang làm: chứng minh khả thi QP leader có giới hạn tốc độ đổi. Hết hạn mà chưa xong thì ghi A4' là giả thiết dữ liệu, rồi viết bản ghi quyết định cho thầy. Chi tiết: cuối `docs/findings.md`.
 **Tiến độ (4/12, ngày 1/2):**
 - `SafeScalingBrake` (chứng nhận phanh) chạy 100 lượt: 0 bỏ giới hạn tốc độ đổi, đích luôn an toàn. VS bỏ hàng bờ/vật cản an toàn ở 30/30 lượt với bộ thỏa (C1).
 - Cái giá: co sâu hơn 6–38 %, nên tiêu chí 10 % trượt. Đề xuất bộ BV2.
-- Nháp toán: `docs/thm_rate_feasibility_draft.md` (Định lý R) và `docs/prop_exact_tracking_draft.md`. Chờ Đức duyệt phát biểu (bước a), rồi làm bước c/d và bản ghi cho thầy.
+- Nháp toán: `docs/math_drafts/thm_rate_feasibility.md` (Định lý R) và `docs/math_drafts/prop_exact_tracking.md`. Chờ Đức duyệt phát biểu (bước a), rồi làm bước c/d và bản ghi cho thầy.
 **Tiến độ (4/12, ngày 2/2, xong):**
 - Bao chặt (bậc thang) không giảm co thừa của BV2, nhưng làm bộ mặc định gần trùng QP cũ mà vẫn giữ giới hạn tốc độ đổi.
 - Bước c (`check_thm_rate.py`) đạt. Bước d: `thm_rate.tex`, `prop_exact.tex`.

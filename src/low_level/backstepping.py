@@ -5,7 +5,7 @@
     z_ups   = nu - alpha_v                                            (17)
 
 Pure kinematics; uses NO vessel parameters (M, C, D), so the model-free controller may import it.
-Notation: alpha_v is alpha_i of (16) (renamed, assumptions.md item 15).
+Notation: alpha_v is alpha_i of (16) (renamed, docs/phase1_replication/assumptions.md item 15).
 """
 import numpy as np
 
