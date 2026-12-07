@@ -57,7 +57,8 @@ Bảng so sánh ε_UUB (μ, b) với ε_cal (≈ 0,47–0,50 m IRL, 0,144 m M1),
 
 Đề xuất (Đức duyệt rồi ghi vào `docs/findings.md` **trước khi chạy**, sửa `config/experiments/main.yaml`). Nhãn lấy theo `config/experiments/methods.yaml`:
 - **Ours (chính, Q3):** "Ours, mode (b), no follower filter": CBF chỉ ở leader, follower luật (10), không bộ lọc.
-- **Ours (biến thể, nếu Đức chọn kể hai chế độ):** "Ours, mode (b)" (còn bộ lọc dự phòng ở follower).
+- **Ours, chế độ (a) (Đức chốt 7/12: chạy cả hai, chọn cách kể khi viết):** "Ours, mode (a)" (bộ mặc định, có bộ lọc follower, cần A1). Xem DECISIONS.md mục "Chưa chốt".
+- **Ours (biến thể dự phòng, tùy chọn):** "Ours, mode (b)" (BV2 nhưng còn bộ lọc dự phòng ở follower).
 - **Baseline, tham số mặc định, không chỉnh:**
   - "Fixed scale + CBF";
   - "Per-leader CBF";
@@ -87,7 +88,7 @@ Dùng `scripts/plot_paper.py`, theo nguyên tắc 6 của CLAUDE.md:
 - hàng dưới là các đồ thị theo thời gian, có vẽ ngưỡng.
 
 Bộ hình tối thiểu:
-- (1) S1 Case 2: Ours so với Fixed scale + CBF;
+- (1) S1 Case 2: Ours (a) và (b) so với Fixed scale + CBF;
 - (2) S2 Case 1: Ours so với Per-leader CBF;
 - (3) κ(t), s(t), β(t) của leader, kèm giới hạn tốc độ đổi;
 - (4) ‖p − p_d‖ so với ε_UUB và ε_cal;

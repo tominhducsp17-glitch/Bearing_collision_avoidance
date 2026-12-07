@@ -29,4 +29,8 @@ File này chỉ ghi **cái đã chốt** và nguồn. Lý do chi tiết và số
 
 - Lịch gặp thầy tuần này (đã hỏi 7/12).
 - Tạp chí định gửi (hỏi khi gặp).
-- Kể một hay hai chế độ (giữ bộ lọc follower hay bỏ hẳn); danh sách phương pháp cuối trong `config/experiments/main.yaml`.
+- Kể một hay hai chế độ. **Đức chốt 7/12: chạy cả hai trong bản cuối, chọn cách kể khi viết bài.**
+  - Chế độ (a) "Ours, mode (a)": bộ tham số mặc định (giới hạn tốc độ đổi lỏng), follower luật (10) **có** bộ lọc CBF. Đội co ít, qua S1 nhanh hơn; follower bão hòa, an toàn cần A1 (bộ lọc follower khả thi; số: 0 bước vô nghiệm / 440 lượt).
+  - Chế độ (b) "Ours, mode (b), no follower filter": BV2 thỏa (C1), **không** bộ lọc follower, đủ bảo đảm (Định lý R + prop:exact), không cần A1. Co sâu hơn ("co sớm, giữ biên lớn"), cách bờ xa hơn, qua S2 nhanh hơn.
+  - Hai cách kể để chọn sau: (1) (b) chính, (a) là Remark "nới giới hạn thì co ít hơn nhưng cần A1"; (2) "một khung, hai cách dùng", hai chế độ ngang hàng.
+  - Lưu ý thuật ngữ: **A1 (bộ lọc follower khả thi) khác Giả thiết 1 của Paper A (vận tốc leader hằng, Q5).**
