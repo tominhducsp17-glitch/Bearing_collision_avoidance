@@ -42,12 +42,12 @@ Hiện `results/moc5_irl/<case>_seed<s>_W.npz` chỉ có **actor** W_a (9×3 m�
 - Đầu ra: `results/eps_uub.md` + `results/eps_uub.json`. Mỗi case × seed gồm: λ_min, λ_max của P_zz, ‖P_zυ‖, c₁, θ₁ đã chọn, μ, b, Ω ⊆ Φ (có/không). Thêm cột so với ε_cal (`results/paper/calib/eps.json`) và ε đo max (`results/paper/calib_verify/`).
 - Test `tests/test_eps_uub.py`: trên bài tuyến tính đồ chơi, P chính xác lấy từ `src/analysis/hinf_reference.game_are`; mô phỏng với nhiễu bị chặn rồi kiểm ‖z(t)‖ ≤ b sau quá độ, và μ ≤ b.
 
-### ⛔ Cổng A: báo Đức trước khi dùng ε_UUB
+### ⛔ Cổng A: báo Đức (cập nhật 7/12 theo DECISIONS.md K1–K3)
 
-Bảng so sánh ε_UUB (μ, b) với ε_cal (≈ 0,47–0,50 m IRL, 0,144 m M1), kèm phép kiểm hình học: biên d_safe + L_w(ε + δ_e) có còn vừa kênh S1 ở s_min không.
-- Nếu ε_UUB ≤ khoảng 2 × ε_cal và S1 còn khả thi: đề xuất chạy bản cuối với ε_UUB.
-- Nếu lớn hơn hoặc S1 không khả thi: đề xuất chạy bản cuối với ε_cal và trình bày ε_UUB như bảo đảm lý thuyết bảo thủ.
-- **Không tự chọn.** Đức quyết.
+ε_UUB **là biên an toàn** của bản cuối, dùng chung cho mọi phương pháp (K1, K3). Báo:
+- bảng μ, b, c₁ (tách phần γ²‖d‖², αV*, ρ⁺) cho từng case × seed, tính trên miền υ_d riêng của ta và miền chung của mọi phương pháp;
+- so với ε đo, và với mức S1 cho phép (≈ 1,13 m).
+Nếu vượt mức S1: làm (1) chặn chặt hơn, rồi (2) đề xuất hình học S1/S2 vừa ε_UUB (độ rộng kênh, khoảng trống tối thiểu), theo K2. Bước (3) (tăng q, học lại IRL) chỉ làm khi Đức duyệt.
 
 ---
 
@@ -69,8 +69,7 @@ Bảng so sánh ε_UUB (μ, b) với ε_cal (≈ 0,47–0,50 m IRL, 0,144 m M1),
 ### Bước B2. Chạy (~1 ngày máy, chạy nền, chạy tiếp được khi bị ngắt)
 
 Lưới: Case 1 (4 tàu), Case 2 (6 tàu) × S1, S2, S2b × (10 seed IRL + M1).
-1. Nếu cổng A chọn ε_UUB: đặt ε theo `results/eps_uub.json` (thêm khóa trong config, không sửa tay số), rồi chạy `calib_verify` (kiểm A3 với ε mới) và `main`.
-2. Nếu chọn ε_cal: sửa chỗ hở đã ghi ở findings 7/12. Lặp hiệu chuẩn thêm một vòng cho các khóa S2b trượt A3 (ε_cal ← 1,1 × max của hai bước), rồi chạy `calib_verify` và `main`.
+1. Đặt ε = ε_UUB (miền chung) cho mọi phương pháp, đọc từ `results/eps_uub.json` (thêm khóa trong config, không sửa tay số); hình học theo kết quả Cổng A. Chạy `main` (và kiểm A3: ε đo ≤ ε_UUB ở mọi lượt).
 3. Bảng: `results/paper/<tên>/table.md`. Thêm bảng LaTeX sẵn dán (`table.tex`) cho các chỉ số chính:
    - an toàn (tỉ lệ lượt), khoảng cách nhỏ nhất tới bờ, vật cản và giữa các tàu;
    - thời gian qua, s_min, số lượt kẹt;

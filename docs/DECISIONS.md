@@ -14,10 +14,23 @@ File này chỉ ghi **cái đã chốt** và nguồn. Lý do chi tiết và số
 
 ## Cách viết suy ra từ các quyết định trên
 
-- **Câu chào hàng của bearing (Q2):** giữ hình dạng thì khoảng cách mọi cặp tàu tỉ lệ với hệ số co giãn, nên tránh va chạm giữa các tàu chỉ còn một điều kiện s ≥ s_min. QP an toàn có 2 biến, không phụ thuộc số tàu. Follower phân tán (không cần biết tâm, tỉ lệ). Chỉ nói "follower phân tán"; leader vẫn giải tập trung.
+- **Câu chào hàng của bearing (Q2):** giữ hình dạng thì khoảng cách mọi cặp tàu tỉ lệ với hệ số co giãn, nên tránh va chạm giữa các tàu chỉ còn một điều kiện s ≥ s_min. QP an toàn có 2 biến, không phụ thuộc số tàu. **Về phân tán (sửa 7/12):** luật (10) bản giải chung (`vs`, dùng trong định lý) cần leader phát p*, v*, a* cho mọi follower, nên **không** phân tán. Chỉ bản `bff` (Jacobi, dùng thông tin láng giềng) là phân tán, và bản này kém ở S2b. Cách viết: đội hình đích *định nghĩa* bằng bearing (chỉ cặp leader quyết định kích thước); "có thể cài đặt phân tán (bff), kèm số liệu thật" là nhận xét phụ, không phải đóng góp chính. Leader giải tập trung.
 - **Luật follower (Q3):** bắt buộc trích Zhao–Zelazo TCNS 2017 cho luật (10) và cho lập luận an toàn giữa các tàu (Định lý 10 của họ). Điểm thêm của ta: khoảng cách giữa các đích được chính luật leader bảo đảm (s ≥ s_min), thay vì giả thiết trên quỹ đạo leader cho trước. Mô tả luật (13) của Paper A đúng sự thật: thiếu tiếp dẫn gia tốc nên trễ khi co giãn; không chê Paper A (bài của nhóm thầy), chỉ nói bài mới có ràng buộc an toàn nên cần bám chính xác.
 - **Giả thiết 1 (Q5):** viết theo đúng cách của Paper A, trang 6: "from an engineering perspective… p̈_d negligible sau T₁". Thêm một Remark ngắn: leader chỉ đổi tốc độ trong các đoạn qua vật cản, kèm số liệu ε đo được vẫn thỏa ở các đoạn đó. Ghi chú nội bộ (không đưa vào bài): luật (9) của Paper A cũng đổi vận tốc leader khi β ≠ 0, tức 30/40 s mô phỏng theo (63). Cách "lách" cụ thể để thầy quyết khi sửa bản thảo; không tự mở thêm câu hỏi này với thầy.
 - **ε (Q4):** ghi rõ các hằng σ, θ₁, θ₂ chọn thế nào để thỏa (31) của Paper A, và c₁ tính từ critic đã học cộng chặn nhiễu. Nếu chặn lý thuyết bảo thủ hơn nhiều so với ε đo, trình bày cả hai (lý thuyết bảo đảm, đo cho thấy biên thực tế nhỏ hơn).
+
+## Quyết định kỹ thuật cho plan giai đoạn 3 (Đức duyệt 7/12, tối)
+
+Nguyên tắc chung (Đức, 7/12): mọi quyết định bám sát điều đã chốt với thầy (Q1–Q5), và chọn góc nhìn có lợi cho phương pháp của ta.
+
+| # | Quyết định | Bám vào |
+|---|---|---|
+| K1 | **ε_UUB là biên an toàn trong bản mô phỏng cuối**: d_safe + L_w(ε_UUB + δ_e). ε đo (≈ 0,43 m) chỉ để đối chiếu độ bảo thủ, không làm biên. | Q4, Q5: thầy chốt "ra miền cụ thể cho ε rồi cộng vào khoảng cách an toàn" |
+| K2 | Nếu ε_UUB lớn hơn mức S1 cho phép (≈ 1,13 m), làm theo thứ tự: **(1)** chặn chặt hơn (chặn nhiễu sát thực tế, phép kẹp chặt hơn, vẫn theo lập luận Paper A); **(2)** chọn sân chơi vừa ε_UUB (nới kênh S1, khoảng trống S2; nguyên tắc 1); **(3) chỉ khi chưa đủ:** tăng q của tầng H∞ rồi học lại IRL. | Q4; CLAUDE.md nguyên tắc 1 |
+| K3 | **Mọi phương pháp (cả baseline) dùng chung một ε_UUB**, tính c₁ trên miền υ_d chung của mọi phương pháp. Bất đẳng thức tiêu tán tầng thấp không phụ thuộc cách sinh tham chiếu, nên ε_UUB hợp lệ cho cả baseline có ghép ngược. Báo cả ε_UUB miền riêng của ta và miền chung. | Q4; nguyên tắc 2 (baseline không chỉnh, chỉ nhận chung biên) |
+| K4 | Ngưỡng kiểm W_a ở A1: tương đối ≤ 1e−10 × max\|W_a\| (sai khác đo ≈ 1e−13, sai số làm tròn). Mọi lượt chạy vẫn dùng W_a cũ. | — |
+| K5 | Câu hỏi ở `eps_uub.md` mục 8: (1) viết P_zz + phép kẹp affine thành "làm tường minh các hằng cho critic bậc hai"; (2) chuyện Φ là phần ngoài hình cầu: một câu trong chứng minh, giọng bổ sung kỹ thuật (không phải "sửa Paper A"); (3) xem K3; (4) cộng sup ρ⁺ đo được vào c₁, viết như sai số xấp xỉ bị chặn (giả thiết chuẩn của ADP). | Q5 (lập luận như Paper A; Paper A là bài của nhóm thầy) |
+| K6 | Danh sách B1: mode (b) không có bộ lọc follower, mode (a), fixed_cbf, percbf, qp_b13, brake_b13, bff; bỏ mode (b) có lớp dự phòng; lưới có Case 2 S2b. | Q3; DECISIONS "Chưa chốt" (chạy cả hai chế độ) |
 
 ## Kế hoạch đã báo thầy (7/12)
 
