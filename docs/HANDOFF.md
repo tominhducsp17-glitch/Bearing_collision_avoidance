@@ -157,7 +157,7 @@ Ghi chú về phạm vi: (i) và (ii) của Định lý 1 đúng cho mọi T tuy
 
 ## Sau khi thầy chốt (7/12/2026)
 
-Quyết định: `docs/DECISIONS.md` (Q1–Q5). Thứ tự việc:
+Quyết định: `docs/DECISIONS.md` (Q1–Q5). **Plan chi tiết cho session coding: `docs/PLAN_phase3.md`.** Thứ tự việc:
 1. **ε từ miền UUB** (làm trước, vì ε vào biên an toàn của mọi lượt chạy): script tính √(σc₁/λ) cho Case 1, 2 từ critic ở `results/moc5_irl/` và chặn nhiễu; chọn σ, θ₁, θ₂ thỏa (31) của Paper A; so với ε_cal ở `results/paper/calib/eps.json`.
 2. **Toán:** Định lý R (còn chặn κ và B1–B3 cho bản có giới hạn tốc độ đổi), prop:exact (duyệt (C1'), δ_e), hệ quả A3 từ Định lý 1 Paper A, Remark về Giả thiết 1 (cách viết ở DECISIONS.md).
 3. **Mô phỏng cuối:** phương pháp đề xuất đã code xong (mode (b), `config/experiments/methods.yaml`). Còn: chốt danh sách phương pháp và ghi trước vào findings.md (nguyên tắc 2), chạy lại `calib_verify`/`main` nếu ε đổi, vẽ hình bằng `scripts/plot_paper.py`.

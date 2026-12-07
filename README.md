@@ -14,7 +14,8 @@ Mở rộng Paper A (Duc, Phung, Dao, *Bearing-based cascade formation scaling c
 | Viết toán, viết bài | [WORKFLOW_PAPER.md](WORKFLOW_PAPER.md), rồi `Paper_1_draft/` (compile `draft_math.tex` trên Overleaf) |
 | Nháp toán chưa đưa vào LaTeX (tiếng Việt) | [docs/math_drafts/](docs/math_drafts/) |
 | Tra một bài báo | [docs/literature/INDEX.md](docs/literature/INDEX.md) (ghi chú từng bài), PDF ở `papers/` |
-| Kế hoạch baseline, Monte Carlo (Mốc 8–11) | [docs/PLAN_phase2.md](docs/PLAN_phase2.md) |
+| **Kế hoạch coding hiện tại: ε từ miền UUB, mô phỏng cuối** | [docs/PLAN_phase3.md](docs/PLAN_phase3.md) |
+| Kế hoạch baseline, Monte Carlo (Mốc 8–11, cũ) | [docs/PLAN_phase2.md](docs/PLAN_phase2.md) |
 | Chạy thí nghiệm của bài (phương pháp, kịch bản, hiệu chuẩn ε) | [config/experiments/methods.yaml](config/experiments/methods.yaml), `scripts/run_paper.py` (mục "Cài đặt và chạy") |
 | Phần tái tạo Paper A (giai đoạn 1, đã xong) | [docs/phase1_replication/report_paperA.md](docs/phase1_replication/report_paperA.md) |
 | Quy tắc làm việc cho agent | [CLAUDE.md](CLAUDE.md) |
@@ -30,7 +31,7 @@ Paper_1/
 │   ├── 2_lien_quan/      các bài có ghi chú trong docs/literature/
 │   └── 3_phu/            đọc thêm, chưa ghi chú
 ├── docs/
-│   ├── HANDOFF.md, STATUS.md, findings.md, contribution_statement.md, PLAN_phase2.md   ← đang dùng
+│   ├── DECISIONS.md, HANDOFF.md, STATUS.md, findings.md, PLAN_phase3.md   ← đang dùng
 │   ├── math_drafts/      nháp Định lý R, mệnh đề bám chính xác
 │   ├── literature/       ghi chú từng bài, bảng đối chiếu, khảo sát
 │   ├── figures/          hình chọn lọc cho báo cáo
