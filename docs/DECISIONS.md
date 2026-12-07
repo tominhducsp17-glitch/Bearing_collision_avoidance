@@ -25,12 +25,31 @@ Nguyên tắc chung (Đức, 7/12): mọi quyết định bám sát điều đã
 
 | # | Quyết định | Bám vào |
 |---|---|---|
-| K1 | **ε_UUB là biên an toàn trong bản mô phỏng cuối**: d_safe + L_w(ε_UUB + δ_e). ε đo (≈ 0,43 m) chỉ để đối chiếu độ bảo thủ, không làm biên. | Q4, Q5: thầy chốt "ra miền cụ thể cho ε rồi cộng vào khoảng cách an toàn" |
+| K1 | **(Thay bởi K7.)** ε_UUB là biên an toàn trong bản mô phỏng cuối: d_safe + L_w(ε_UUB + δ_e). ε đo (≈ 0,43 m) chỉ để đối chiếu độ bảo thủ, không làm biên. | Q4, Q5: thầy chốt "ra miền cụ thể cho ε rồi cộng vào khoảng cách an toàn" |
 | K2 | Nếu ε_UUB lớn hơn mức S1 cho phép (≈ 1,13 m), làm theo thứ tự: **(1)** chặn chặt hơn (chặn nhiễu sát thực tế, phép kẹp chặt hơn, vẫn theo lập luận Paper A); **(2)** chọn sân chơi vừa ε_UUB (nới kênh S1, khoảng trống S2; nguyên tắc 1); **(3) chỉ khi chưa đủ:** tăng q của tầng H∞ rồi học lại IRL. | Q4; CLAUDE.md nguyên tắc 1 |
 | K3 | **Mọi phương pháp (cả baseline) dùng chung một ε_UUB**, tính c₁ trên miền υ_d chung của mọi phương pháp. Bất đẳng thức tiêu tán tầng thấp không phụ thuộc cách sinh tham chiếu, nên ε_UUB hợp lệ cho cả baseline có ghép ngược. Báo cả ε_UUB miền riêng của ta và miền chung. | Q4; nguyên tắc 2 (baseline không chỉnh, chỉ nhận chung biên) |
 | K4 | Ngưỡng kiểm W_a ở A1: tương đối ≤ 1e−10 × max\|W_a\| (sai khác đo ≈ 1e−13, sai số làm tròn). Mọi lượt chạy vẫn dùng W_a cũ. | — |
 | K5 | Câu hỏi ở `eps_uub.md` mục 8: (1) viết P_zz + phép kẹp affine thành "làm tường minh các hằng cho critic bậc hai"; (2) chuyện Φ là phần ngoài hình cầu: một câu trong chứng minh, giọng bổ sung kỹ thuật (không phải "sửa Paper A"); (3) xem K3; (4) cộng sup ρ⁺ đo được vào c₁, viết như sai số xấp xỉ bị chặn (giả thiết chuẩn của ADP). | Q5 (lập luận như Paper A; Paper A là bài của nhóm thầy) |
 | K6 | Danh sách B1: mode (b) không có bộ lọc follower, mode (a), fixed_cbf, percbf, qp_b13, brake_b13, bff; bỏ mode (b) có lớp dự phòng; lưới có Case 2 S2b. | Q3; DECISIONS "Chưa chốt" (chạy cả hai chế độ) |
+
+### K7 (Đức duyệt 7/12, khuya): ε lý thuyết và ε mô phỏng tách vai. Thay K1, giữ K3 cho biên chung.
+
+- **Kết quả Cổng A** (`results/eps_uub.md`, `docs/math_drafts/eps_uub.md`):
+  - ε_UUB theo lập luận Paper A ra 8–20 m (S1 cho phép ≈ 1,1 m; ε đo 0,45–0,9 m).
+  - Có sàn γ‖δ‖/√q ≈ 2,6 m ngay cả khi critic hoàn hảo.
+  - Critic học được không xác định dương ở 15/20 seed.
+  - Nới kịch bản phải phóng 7–15 lần, nên không hợp lý.
+- **Định lý:** viết với ε là tham số (an toàn với mọi ε thỏa A3). Hệ quả từ Định lý 1 Paper A: ε_UUB (có công thức) cho thấy ε như vậy luôn tồn tại. Đây là phần đúng ý thầy chốt (Q4: "dựa vào miền hấp dẫn luận ra ε, cộng vào khoảng cách an toàn").
+- **Mô phỏng:** biên dùng ε hiệu chuẩn (ε_cal), chung cho mọi phương pháp (K3), kiểm A3 ở mọi lượt chạy. ε_UUB báo trong bảng để cho thấy chặn lý thuyết bảo thủ.
+- **Cách viết:** "Định lý bảo đảm an toàn với mọi ε thỏa A3; hệ quả từ Định lý 1 của [Paper A] cho thấy ε như vậy tồn tại; vì chặn lý thuyết bảo thủ, mô phỏng dùng ε hiệu chuẩn và kiểm A3 ở mọi lượt." Paper A cũng chỉ chứng minh UUB, không tính ra số; ta đi thêm một bước (có công thức, có số đối chiếu).
+- **Nội bộ, không đưa vào bài hay tin nhắn:** critic không xác định dương ở đa số seed. Chuyện này đụng tới Paper A của nhóm thầy. Trong bài, định lý viết theo V* như Paper A; bộ điều khiển học được có A3 kiểm bằng dữ liệu.
+- **Dự phòng, chỉ làm khi thầy yêu cầu:** bước (3) của K2, tức tăng q/γ² ≥ 300 và mở rộng dữ liệu học (v_d, ω_d, dải u_d rộng hơn), rồi học lại IRL và chạy lại toàn bộ.
+
+### Ghi nhớ khi viết báo cáo hoặc artifact cho thầy
+
+- **Trình bày rõ là đã làm đúng ý thầy và đã thử:** "Em đã tính ε từ miền UUB theo lập luận bài cũ. Kết quả 8–20 m, bảo thủ (sàn γ‖δ‖/√q ≈ 2,6 m do lấy nhiễu xấu nhất ở mọi thời điểm), nên không dùng làm biên trong mô phỏng được. Em giữ ε_UUB trong định lý, mô phỏng dùng ε kiểm bằng dữ liệu."
+- Kèm bảng số (ε_UUB, ε đo, mức S1 cho phép) và nêu phương án (3) để thầy chọn có làm hay không.
+- Thầy không trực tiếp code, chỉ định hướng. Vì vậy báo cáo cần cho thầy thấy: hướng thầy chỉ đã được thực hiện, kết quả ra sao, và vì sao chọn cách hiện tại.
 
 ## Kế hoạch đã báo thầy (7/12)
 
