@@ -1,5 +1,7 @@
 # Tuyên bố đóng góp dự kiến của bài mới (bản để thầy duyệt, cập nhật 1/12/2026)
 
+**Cập nhật 7/12/2026:** hướng đã được thầy chốt (giữ bearing, luật follower (10) Zhao–Zelazo, CBF chỉ ở leader, ε từ miền UUB của Paper A). Xem `docs/DECISIONS.md`; khi file này lệch với DECISIONS.md thì DECISIONS.md thắng.
+
 **Bản chuẩn của giả thiết và định lý** là `Paper_1_draft/math/` (assumptions.tex, theorems/). File này chỉ tóm tắt bằng tiếng Việt; khi lệch nhau thì các file .tex thắng.
 
 **Tài liệu đối chiếu:** `docs/literature/`, gồm 17 bài liên quan có ghi chú, đều đọc PDF, cộng 13 bài sàng lọc qua quét trên web.

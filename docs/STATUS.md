@@ -1,5 +1,11 @@
 # STATUS phần toán (WORKFLOW_PAPER.md mục 3)
 
+## Cập nhật 7/12/2026 (thầy chốt qua Zalo; chi tiết `docs/DECISIONS.md`)
+
+- **A3 đổi vai:** không còn là giả thiết hiệu chuẩn thuần. ε lấy từ miền UUB của Định lý 1 Paper A (‖Z‖ ≤ √(σc₁/λ)); ε đo dùng để đối chiếu. Việc mới: tính số các hằng, viết A3 thành hệ quả.
+- **Giữ Giả thiết 1 của Paper A** (vận tốc leader hằng), lập luận như Paper A ("engineering perspective", p̈_d không đáng kể sau T₁), thêm Remark kèm số liệu.
+- Ví dụ chính không đổi: bearing + luật (10) Zhao–Zelazo, CBF chỉ ở leader.
+
 ## Cập nhật 4/12/2026 (hướng mới, Đức chốt 3–4/12)
 
 - **Ví dụ chính:** đích bearing p* = T p_ℓ, follower bám chính xác theo luật (10) Zhao–Zelazo (TCNS 2017). (13) của Paper A làm so sánh.
@@ -9,8 +15,17 @@
 
 | Label | Loại | Phát biểu | Chứng minh | Phụ thuộc | Script kiểm số | Chỗ hở còn mở |
 |---|---|---|---|---|---|---|
-| thm:rate | Định lý | đã duyệt 4/12 | nháp (bước d) | lem:target_dynamics | check_thm_rate.py [R-ii..iv]: đạt 5/5 | (ii) chặn κ và (iii) B1–B3 chưa làm lại cho bản có giới hạn tốc độ đổi; thoát kẹt không bảo đảm; trích Wang17 và backup CBF (chưa kiểm nguồn) |
-| prop:exact | Mệnh đề | đã duyệt 4/12 | nháp (bước d) | thm:rate, Zhao–Zelazo Đl 10 (phần giữa tàu), A0, A3 | check_thm_rate.py [P]: đạt 5/5 | hằng số c₂ (ZOH phần phản hồi) chưa tính tường minh; đo được c₂δ ≈ 1.3e−4 m |
+| thm:rate | Định lý | đã duyệt 4/12 | nháp (bước d) | lem:target_dynamics | check_thm_rate.py [R-ii..iv]: đạt 5/5 | (ii) chặn κ và (iii) B1–B3 chưa làm lại cho bản có giới hạn tốc độ đổi; thoát kẹt không bảo đảm; ~~trích Wang17 và backup CBF~~ đã kiểm 7/12 |
+| prop:exact | Mệnh đề | đã duyệt 4/12 | nháp (bước d) | thm:rate, Zhao–Zelazo Đl 10 (phần giữa tàu), A0, A3 | check_thm_rate.py [P]: đạt 5/5 | ~~c₂~~ đã tính 7/12 (chặn ℓ¹ chặt G_e, G_y); còn chờ duyệt cách sửa δ_c và (C1') |
+
+**Cập nhật 7/12 (làm trong lúc chờ buổi gặp thầy, không đổi phát biểu đã duyệt):**
+- **c₂ đã tính tường minh**, kèm một chặn chặt hơn (chuẩn ℓ¹ chính xác của vòng lấy mẫu, G_e và G_y). Xem `docs/math_drafts/prop_exact_tracking.md` mục "c₂ tường minh" và `results/prop_constants.md`.
+  - Với δ_L = δ_f = 1 ms, (C1) đạt ở BV2 cả hai case (dư 1.45 và 0.23 m/s²); δ_e lấy mẫu = 1.19 mm và 2.98 mm.
+  - Với δ_L = 10 ms thì Case 2 trượt.
+  - **Phát hiện chỗ không nhất quán:** "δ_c = 0 khi khởi tạo tại đích" mâu thuẫn với định nghĩa δ_c = max_{Ω_m}‖e‖. Đã có đề xuất sửa (C1'), δ_e, **chờ Đức duyệt**; .tex chưa sửa.
+- **Trích dẫn đã kiểm trên Crossref** và thêm vào citation.bib: wang2017safety, gurriet2020scalable, chen2021backup. Đã thêm Remark rem:rate (e) trong thm_rate.tex.
+- **Test bất biến của thm:rate:** `tests/test_brake_cert.py`, 28 test đạt. Kiểm (ii), (iii) giữa hai mẫu, (iv), tính đủ của chứng nhận (hình bình hành và bậc thang) so với đường phanh thật, và tính chất đuôi.
+- `run_moc9_closed.py` vẫn dùng d_safe + ε. Không sửa, vì đó là bản lưu của báo cáo 1/12. Đường ống mới (`scripts/run_paper.py`) dùng d_safe + L_w(ε + δ_e).
 
 **Giả thiết đổi 4/12:** biên đích follower trong QP leader thành d_safe + L_w ε (thm:safety) hoặc d_safe + L_w(ε + δ_e) (prop:exact). Code: `run_week_bvs.py --fix/--brake*`. `run_moc9_closed.py` **chưa** đổi (vẫn d_safe + ε).
 **Chỗ hở 1 và 2 của thm:feasibility bên dưới:** đã có lời giải ở tầng leader qua thm:rate.

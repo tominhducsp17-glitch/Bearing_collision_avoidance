@@ -1,6 +1,6 @@
 # Bàn giao cho phiên làm việc tiếp theo (27/11/2026)
 
-> **Mới nhất (3/12/2026): đọc hai mục cuối file trước:** "Cập nhật 3/12/2026: ý kiến thầy" và "Kế hoạch tuần 3–10/12/2026" (6 bước và quy tắc chốt). Các mục phía trên là lịch sử.
+> **Mới nhất (7/12/2026):** thầy đã chốt hướng qua Zalo, xem `docs/DECISIONS.md` (giữ bearing, luật follower (10) Zhao–Zelazo, CBF chỉ ở leader, ε từ miền UUB của Paper A, giữ Giả thiết 1) và mục "Sau khi thầy chốt (7/12)" ở cuối file này. Các mục phía trên là lịch sử.
 
 Đọc theo thứ tự: `docs/archive/PROJECT_CONTEXT.md` → `docs/archive/PLAN_phase1.md` → file này → `docs/findings.md` → `docs/phase1_replication/assumptions.md`.
 
@@ -142,3 +142,23 @@ Ghi chú về phạm vi: (i) và (ii) của Định lý 1 đúng cho mọi T tuy
 - Bao chặt (bậc thang) không giảm co thừa của BV2, nhưng làm bộ mặc định gần trùng QP cũ mà vẫn giữ giới hạn tốc độ đổi.
 - Bước c (`check_thm_rate.py`) đạt. Bước d: `thm_rate.tex`, `prop_exact.tex`.
 - STATUS đã cập nhật. Tiếp: bản ghi cho thầy (artifact).
+**Tiến độ (7/12, trước buổi gặp thầy 8/12):** làm các việc không phụ thuộc quyết định hướng; chi tiết ở `docs/findings.md`, mục 7/12.
+- Đã có:
+  - test bất biến Định lý R;
+  - c₂ và chặn ℓ¹ chặt của prop:exact (đề xuất sửa (C1'), δ_e **chờ Đức duyệt**);
+  - đường ống thí nghiệm `scripts/run_paper.py` + `config/experiments/`;
+  - script hình `scripts/plot_paper.py`;
+  - trích dẫn backup CBF / Wang17 đã kiểm.
+- **Đang chạy qua đêm** (`results/paper/chain.sh`): `calib` (440 lượt) → `calib_verify` (440) → `main` (40). Xong khi có `results/paper/chain.log` ghi "XONG". Bảng ở `results/paper/<tên>/table.md`.
+- **Sau buổi gặp thầy:**
+  - chốt danh sách phương pháp trong `config/experiments/main.yaml` và ghi trước vào findings.md (nguyên tắc 2);
+  - chọn chế độ (a)/(b) làm chính;
+  - vẽ hình bằng `plot_paper.py main --case … --scen … --methods …`.
+
+## Sau khi thầy chốt (7/12/2026)
+
+Quyết định: `docs/DECISIONS.md` (Q1–Q5). Thứ tự việc:
+1. **ε từ miền UUB** (làm trước, vì ε vào biên an toàn của mọi lượt chạy): script tính √(σc₁/λ) cho Case 1, 2 từ critic ở `results/moc5_irl/` và chặn nhiễu; chọn σ, θ₁, θ₂ thỏa (31) của Paper A; so với ε_cal ở `results/paper/calib/eps.json`.
+2. **Toán:** Định lý R (còn chặn κ và B1–B3 cho bản có giới hạn tốc độ đổi), prop:exact (duyệt (C1'), δ_e), hệ quả A3 từ Định lý 1 Paper A, Remark về Giả thiết 1 (cách viết ở DECISIONS.md).
+3. **Mô phỏng cuối:** phương pháp đề xuất đã code xong (mode (b), `config/experiments/methods.yaml`). Còn: chốt danh sách phương pháp và ghi trước vào findings.md (nguyên tắc 2), chạy lại `calib_verify`/`main` nếu ε đổi, vẽ hình bằng `scripts/plot_paper.py`.
+4. **Viết bản thảo:** hẹn thầy bản nháp đầy đủ khoảng đầu tháng 1/2027.

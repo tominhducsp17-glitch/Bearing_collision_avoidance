@@ -7,6 +7,7 @@ Mở rộng Paper A (Duc, Phung, Dao, *Bearing-based cascade formation scaling c
 | Muốn | Đọc |
 |---|---|
 | Biết dự án đang ở đâu, việc tiếp theo | [docs/HANDOFF.md](docs/HANDOFF.md): **hai mục cuối file**; các mục trên là lịch sử |
+| **Quyết định đã chốt với thầy (bám vào khi viết bài)** | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Biết trạng thái từng định lý, chỗ hở | [docs/STATUS.md](docs/STATUS.md) |
 | Biết vì sao một quyết định được đưa ra, số liệu từng lượt chạy | [docs/findings.md](docs/findings.md): sổ phát hiện, ghi theo thời gian |
 | Đóng góp của bài, so với các bài khác | [docs/contribution_statement.md](docs/contribution_statement.md) |
@@ -14,6 +15,7 @@ Mở rộng Paper A (Duc, Phung, Dao, *Bearing-based cascade formation scaling c
 | Nháp toán chưa đưa vào LaTeX (tiếng Việt) | [docs/math_drafts/](docs/math_drafts/) |
 | Tra một bài báo | [docs/literature/INDEX.md](docs/literature/INDEX.md) (ghi chú từng bài), PDF ở `papers/` |
 | Kế hoạch baseline, Monte Carlo (Mốc 8–11) | [docs/PLAN_phase2.md](docs/PLAN_phase2.md) |
+| Chạy thí nghiệm của bài (phương pháp, kịch bản, hiệu chuẩn ε) | [config/experiments/methods.yaml](config/experiments/methods.yaml), `scripts/run_paper.py` (mục "Cài đặt và chạy") |
 | Phần tái tạo Paper A (giai đoạn 1, đã xong) | [docs/phase1_replication/report_paperA.md](docs/phase1_replication/report_paperA.md) |
 | Quy tắc làm việc cho agent | [CLAUDE.md](CLAUDE.md) |
 
@@ -35,9 +37,12 @@ Paper_1/
 │   ├── phase1_replication/  tái tạo Paper A: báo cáo, giả thiết, ký hiệu, bảng Mốc 6–7
 │   └── archive/          tài liệu cũ, không cần đọc (xem archive/README.md)
 ├── src/                  code chính (mô hình tàu, tầng cao, tầng thấp IRL, an toàn, mô phỏng)
+│   ├── scenarios.py      kịch bản S1, S2, S2b của bài
+│   └── experiments.py    một lượt chạy của bài + chỉ số (dùng bởi scripts/run_paper.py)
 ├── scripts/              script chạy thí nghiệm, kiểm định lý, vẽ hình
 ├── tests/                test tự động
 ├── config/               case1.yaml (4 tàu), case2.yaml (6 tàu)
+│   └── experiments/      methods.yaml (các phương pháp) + một file .yaml cho mỗi thí nghiệm
 └── results/              kết quả chạy (không commit; mục lục: results/README.md)
 ```
 
@@ -48,6 +53,16 @@ uv venv .venv && uv pip install -p .venv -r requirements.txt
 .venv/bin/python -m pytest -q                       # toàn bộ test
 .venv/bin/python scripts/run_week_bvs.py --brake2   # thí nghiệm bearing so với VS, luật leader có chứng nhận (bộ BV2)
 .venv/bin/python scripts/check_thm_rate.py          # kiểm bằng số Định lý R và mệnh đề bám chính xác
+```
+
+Đường ống thí nghiệm của bài (từ 7/12/2026; chạy tiếp được nếu bị ngắt):
+
+```bash
+.venv/bin/python scripts/run_paper.py config/experiments/smoke.yaml          # kiểm nhanh (~20 s)
+.venv/bin/python scripts/run_paper.py config/experiments/calib.yaml          # hiệu chuẩn ε (440 lượt) -> results/paper/calib/eps.json
+.venv/bin/python scripts/run_paper.py config/experiments/calib_verify.yaml   # chạy lại với ε_cal, kiểm A3 (= Monte Carlo 10 seed)
+.venv/bin/python scripts/run_paper.py config/experiments/main.yaml           # seed đại diện + M1, lưu npz cho hình
+.venv/bin/python scripts/compute_prop_constants.py                           # hằng số G_e, G_y, δ_e của prop:exact
 ```
 
 Lệnh hay dùng khác nằm trong [CLAUDE.md](CLAUDE.md).

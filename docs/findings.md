@@ -613,3 +613,123 @@ Thêm hai điều kiểm bằng số (cấu hình hiện tại, `config/case*.ya
 **Bước d** (Đức tự upload và biên dịch trên Overleaf):
 - mới: `math/theorems/thm_rate.tex` (Định lý R) và `math/theorems/prop_exact.tex` (mệnh đề);
 - sửa: `math/notation.tex` (biên đích theo kết quả; luật (10) Zhao–Zelazo là ví dụ chính), `sections/main_results.tex` (thêm hai file), `citation.bib` (năm 2017 và DOI của Zhao–Zelazo, sửa trước đó).
+
+## 7/12/2026: việc làm trước buổi gặp thầy (không phụ thuộc quyết định hướng)
+
+Đức giao: làm những gì code được ngay mà không cần chờ thầy chốt hướng.
+
+**1. Test bất biến cho Định lý R** (`tests/test_brake_cert.py`, 28 test, ~35 s).
+- Mô phỏng riêng leader với δ = 10 ms trên Case 1 S1, S2 (BV2), S2b (bộ mặc định) và Case 2 S1 (BV2).
+- Kiểm:
+  - (ii): không bao giờ bỏ giới hạn tốc độ đổi;
+  - (iii): đích an toàn cả trên đoạn thẳng giữa hai mẫu;
+  - (iv): đẳng thức nhảy vận tốc và chặn ā;
+  - chứng nhận (hình bình hành và bậc thang) không bao giờ khẳng định sai so với đường phanh thật, ở những trạng thái gần vật cản nhất;
+  - tính chất đuôi (Bước 2 của chứng minh).
+- Tất cả đạt.
+
+**2. Tăng tốc.**
+- Viết lại `_dist_point_parallelogram` bằng số thực thuần: nhanh hơn 6.5 lần, khớp bản cũ tới 2e−14. Lưới của chứng nhận được lưu sẵn.
+- Thêm `run_closed_loop(..., leader_period=)`: leader cập nhật mỗi δ_L, giữ (v_l, a_l).
+- So 1 ms với 10 ms (BV2, M1, không có hàng bờ/vật cản ở follower):
+
+| | thời gian chạy | ‖e‖ sau 20 s | bờ/vc min | s min | t qua | max‖Π_nom‖ |
+|---|---|---|---|---|---|---|
+| C1 S1 | 125 → 56 s | 0.42 → 0.66 mm | 1.66 → 1.61 | 0.584 → 0.583 | 31.4 → 31.7 | 2.18 → 2.63 |
+| C1 S2 | 70 → 45 s | 0.018 → 0.019 mm | 1.80 → 1.80 | 0.389 → 0.389 | 18.37 → 18.37 | 2.04 → 2.44 |
+| C1 S2b | 63 → 43 s | 0.018 → 0.019 mm | 1.87 → 1.88 | 0.389 → 0.389 | 18.41 → 18.42 | 2.04 → 2.42 |
+| C2 S1 | 191 → 95 s | 0.31 → 0.38 mm | 1.95 → 1.92 | 0.493 → 0.493 | 29.2 → 29.2 | 2.38 → 3.38 |
+| C2 S2 | 86 → 78 s | 0.049 → 0.050 mm | 3.77 → 3.77 | 0.389 → 0.389 | 17.58 → 17.58 | 2.52 → 3.43 |
+
+- Kết quả gần như không đổi, nhưng xem mục 3: ở Case 2 với 10 ms thì prop:exact không còn được bảo đảm. Vì vậy mọi lượt của bài vẫn chạy 1 ms (mặc định).
+
+**3. c₂ tường minh và chặn chặt phần lấy mẫu của prop:exact** (`scripts/compute_prop_constants.py`, `results/prop_constants.md`; nháp: `docs/math_drafts/prop_exact_tracking.md`; test `tests/test_sampling.py`).
+- Cách tách w (nhảy vận tốc của đích) và d (phản hồi giữ hằng) rồi dùng bất đẳng thức tam giác cho c₂ = ē + (k_v/k_p)Π̄, khoảng 2.6 (Case 1) và 6.6 (Case 2). Đúng nhưng thô: μ (phần ‖k_p e + k_v ė‖ do lấy mẫu) vượt m ở Case 2.
+- **Cách dùng:** chuẩn ℓ¹ chính xác của vòng lấy mẫu. Hệ tuyến tính theo dãy â_n và ‖â_n‖ ≤ ā, nên sup‖e‖ ≤ G_e ā, sup‖k_p e + k_v ė‖ ≤ G_y ā. Test xác nhận chặn đúng và đạt được (chặt).
+  - 1 ms: G_e ā = 1.19 mm (Case 1) và 2.98 mm (Case 2); μ = 0.14 và 0.36; **(C1) đạt ở cả hai case** (dư 1.45 và 0.23 m/s²).
+  - 10 ms: Case 1 đạt (dư 0.53), **Case 2 trượt** (μ = 2.68).
+- **Phát hiện:** phát biểu hiện tại có chỗ không nhất quán ("δ_c = 0 khi khởi tạo tại đích" trái với định nghĩa δ_c = max_{Ω_m}‖e‖). Đề xuất sửa bằng phép chồng chất, kèm (C1') ā(1 + G_y) + m_c ≤ Π_max. **Chờ Đức duyệt; .tex chưa sửa.**
+
+**4. Đường ống thí nghiệm của bài.**
+- `src/scenarios.py`: S1, S2, S2b, khớp hệ cũ 100 %.
+- `src/experiments.py`: một lượt chạy cộng toàn bộ chỉ số. Thêm chỉ số thoát kẹt: t qua, thời gian κ < 0.2, sự kiện kẹt.
+- `config/experiments/methods.yaml`: 8 phương pháp, gồm cả hai chế độ (a)/(b) và các baseline với tham số mặc định.
+- `scripts/run_paper.py`: chạy song song, chạy tiếp được, hiệu chuẩn ε, bảng.
+- `scripts/plot_paper.py`: hình theo nguyên tắc 6, nhãn tiếng Anh.
+- Biên đích follower là d_safe + L_w(ε + δ_e), với δ_e = G_e ā cho các phương pháp bám chính xác.
+
+**5. Hiệu chuẩn lại ε** (`config/experiments/calib.yaml`, 440 lượt; 8 phương pháp × 5 kịch bản × (10 seed IRL + M1)).
+- ε hiện dùng ở `run_week_bvs.py` là ε của Mốc 9 (QP cũ, luật (13)), không phải của đường ống mới. S2b mượn ε của S2.
+- Đang chạy; kết quả ở mục dưới.
+
+**6. Trích dẫn:** wang2017safety (TRO 33(3):661–674), gurriet2020scalable (IEEE Access 8:187249–187275), chen2021backup (CDC 2021, pp. 6835–6841). Đã kiểm DOI trên Crossref, thêm vào citation.bib và Remark rem:rate (e).
+
+### 7/12, kết quả hiệu chuẩn ε và calib_verify (Monte Carlo 10 seed IRL + M1, 440 lượt)
+
+Nguồn:
+- `results/paper/calib/` (bước 1, ε theo config) và `results/paper/calib/eps.json`;
+- `results/paper/calib_verify/table.md` (bước 2, ε_cal).
+
+**ε_cal** (1.1 × max ε đo, t ≥ T0):
+- Các phương pháp của ta (brake_*): IRL 0.47–0.50 ở mọi case và kịch bản; M1 0.144 (bff ở S2b: 0.162).
+- Baseline: fixed_cbf 0.48–0.86; percbf 0.50–**2.18** (Case 2 S2). Baseline đẩy tầng thấp IRL ra ngoài vùng dữ liệu.
+
+**An toàn** (tàu thật, t ≥ T0):
+- 6 biến thể của ta: 55/55 lượt an toàn mỗi biến thể, 0 kẹt, 0 lần bỏ giới hạn tốc độ đổi, 0 lần follower vô nghiệm.
+- fixed_cbf: 0/11 an toàn ở mỗi kịch bản S1, S2 (cả hai case), vì leader không được lọc nên đi xuyên bờ hoặc vật cản (−0.98 đến −2.57 m). Ở S2b thì an toàn.
+- percbf: an toàn, nhưng:
+  - ở S2 qua chậm: 29.9 s (Case 1) và 34.0 s (Case 2), so với 18.4 và 17.6 s của mode (b);
+  - lệch đích rất lớn: lag 15 m (Case 1 S2), 120 m (Case 2 S2), 37 m (S2b);
+  - ε lớn: 2.18 ở Case 2 S2.
+
+**A3 khi kiểm lại với ε_cal: trượt ở S2b, IRL:**
+
+| phương pháp | đạt | ε đo max / ε_cal |
+|---|---|---|
+| qp_b13 | 8/10 | 0.511 / 0.493 |
+| brake_b13 | 8/10 | 0.504 / 0.493 |
+| mode (b) có hàng bờ/vc | 8/10 | 0.532 / 0.473 |
+| bff | 7/10 | 0.894 / 0.471 |
+
+- Mode (a), mode (b) không có hàng bờ/vc ("nohaz") và mọi kịch bản khác: đạt hết.
+- Lý do: ε_cal đo ở bước 1 với biên lớn hơn (ε = 0.9), nên quỹ đạo ở bước 2 khác đi. Phép hiệu chuẩn chưa phải điểm bất động.
+- Việc cần làm: lặp hiệu chuẩn thêm một vòng cho các khóa trượt (ε_cal ← 1.1 × max của hai bước), rồi kiểm lại.
+
+**Phát hiện có lợi cho chế độ (b):**
+- Ở S2b, cùng leader và cùng luật follower:
+  - có hàng bờ/vc ở follower: A3 trượt 2/10, bộ lọc can thiệp 14.3 % số bước;
+  - bỏ hàng bờ/vc: A3 đạt 10/10, can thiệp 5.8 %, ε đo 0.430.
+- Vậy hàng bờ/vc của HOCBF follower không những thừa (prop:exact) mà còn làm tầng thấp bám kém hơn.
+- Bản phân tán (bff) kém ở S2b: M1 bị can thiệp 52.5 %, lag 45 m. Bản giải chung (vs) tốt hơn rõ.
+
+**Hàng giữa tàu vẫn can thiệp ở mode (b) với IRL** (3.7–9.8 % số bước), làm ‖Π_nom‖ chạm 5.0 sau T0. Kiểm (C3):
+- λ_min d̄ = 0.35 × 9 = 3.15, cần 2.95 (Case 1) và 2.98 (Case 2). Đạt nhưng chỉ dư khoảng 0.2 m.
+- HOCBF giữa tàu tác động sớm hơn cần thiết.
+- Theo prop:exact thì bỏ được toàn bộ bộ lọc follower. Đã thêm biến thể `brake_exact_bv2_nofilter` (`config/experiments/nofilter.yaml`, 55 lượt, chạy sau `main`) để kiểm đúng phát biểu đó.
+
+**Thoát kẹt ở S2b (bước 1, ε IRL = 0.9):** bff kẹt 6/10 lượt ở ξ ≈ 70 m (κ → 0 trong 25 s), trong khi vs (biên chỉ khác 1.2 mm) qua 10/10 với κ min 0. Đội nằm sát ranh giới kẹt khi ε lớn so với khe hở. Với ε_cal thì không còn lượt kẹt nào. Đây là giới hạn của bài: thoát kẹt không được bảo đảm (rem:rate (d)).
+
+### 7/12, mode (b) không có bộ lọc follower (`results/paper/nofilter/`, 55 lượt)
+
+Biến thể `brake_exact_bv2_nofilter`: không có bất kỳ hàng nào ở follower, kể cả hàng giữa tàu. ε lấy theo `brake_exact_bv2_nohaz`. Đây là phép kiểm đúng phát biểu của prop:exact.
+
+| | Case 1 S1 | Case 1 S2 | Case 1 S2b | Case 2 S1 | Case 2 S2 |
+|---|---|---|---|---|---|
+| an toàn | 11/11 | 11/11 | 11/11 | 11/11 | 11/11 |
+| A3 | 11/11 | 11/11 | 11/11 | 11/11 | 11/11 |
+
+- Bờ/vật cản min (IRL): 2.14 / 1.80 / 1.75 / 2.22 / 3.77 m (cần ≥ 1). Giữa tàu min: 2.99 / 3.15 / 3.16 / 2.96 / 3.13 m (cần ≥ 2).
+- ‖Π_nom‖ max sau T0: 2.03–2.88 < 5, tức **không bão hòa**, đúng như prop:exact (i). Khi còn hàng giữa tàu thì giá trị này chạm 5.0.
+- Không có lượt kẹt; t qua bằng biến thể nohaz.
+- **S2b đạt A3 10/10**, trong khi biến thể còn hàng bờ/vc chỉ đạt 8/10.
+- Lag sau T0: 0.017 m (Case 1) và 0.135 m (Case 2). Đây là quá độ ban đầu, vì tàu ảo khởi tạo tại vị trí tàu thật chứ không tại đích, nên δ_c > 0 ở T0, tức (C2). Phần lấy mẫu chỉ cỡ mm.
+
+**Kết luận dùng cho bài:** với tham số thỏa (C1), bỏ toàn bộ bộ lọc follower thì vẫn an toàn 55/55 lượt, không bão hòa, và A3 tốt hơn. Đây là bằng chứng số trực tiếp cho prop:exact. Điểm này đối thủ (HOCBF ở từng tàu) không có.
+
+## 7/12/2026: thầy chốt qua Zalo (trước buổi gặp)
+
+- **Giữ bearing**, đổi luật follower sang luật (10) Zhao–Zelazo (có tiếp dẫn gia tốc), chỉ đặt CBF ở leader: thầy đồng ý ("Cũng được nhé").
+- **ε lấy từ miền UUB**, không chỉ hiệu chuẩn: thầy nói "UUB cũng cho được miền cụ thể, dựa vào miền hấp dẫn có thể luận ra ε".
+  - Paper A, Định lý 1: Z hội tụ về {‖Z‖ ≤ √(σc₁/λ)}. σ, θ₁, θ₂, λ, c₁ chỉ được nói là "tồn tại"; c₁ chặn ‖αV*([0,Ω]) + γ²dᵀd‖.
+- **Giữ Giả thiết 1 (vận tốc leader hằng) và lập luận như Paper A**: thầy đồng ý. Ghi chú: chính Paper A cũng vi phạm Giả thiết 1 khi co giãn (luật (9): ϑ_i = v_c + β(p_i − c), β ≠ 0 trong 30/40 s mô phỏng theo (63)) và viết "from an engineering perspective… p̈_d negligible sau T₁" (trang 6). Bài mới dùng cùng cách viết, kèm số liệu ε đo được thỏa cả trong đoạn leader đổi tốc độ.
+- **Việc tiếp theo:** tính √(σc₁/λ) bằng số (critic đã học ở `results/moc5_irl/`, chặn nhiễu, chọn σ, θ₁, θ₂ thỏa (31) của Paper A), so với ε đo; viết A3 thành hệ quả của Định lý 1 Paper A.
