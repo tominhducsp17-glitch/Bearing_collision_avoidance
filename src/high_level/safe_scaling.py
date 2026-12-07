@@ -220,20 +220,23 @@ def _hmin(item, P, D):
 def _dist_point_parallelogram(o, p0, e1, e2):
     """Euclidean distance from o to the parallelogram {p0 + a e1 + b e2 : a, b in [0, 1]}
     (0 if inside). e2 may point either way; degenerate edges are handled."""
-    M = np.column_stack([e1, e2])
-    if abs(np.linalg.det(M)) > 1e-12:
-        ab = np.linalg.solve(M, np.asarray(o, float) - p0)
-        if np.all(ab >= -1e-12) and np.all(ab <= 1 + 1e-12):
+    # plain-float 2-D arithmetic (this is the hot spot of the leader law; numpy overhead dominated)
+    ox, oy = float(o[0]) - float(p0[0]), float(o[1]) - float(p0[1])
+    ux, uy, vx, vy = float(e1[0]), float(e1[1]), float(e2[0]), float(e2[1])
+    det = ux * vy - uy * vx
+    if abs(det) > 1e-12:
+        a = (ox * vy - oy * vx) / det
+        b = (ux * oy - uy * ox) / det
+        if -1e-12 <= a <= 1 + 1e-12 and -1e-12 <= b <= 1 + 1e-12:
             return 0.0
-    V = [p0, p0 + e1, p0 + e1 + e2, p0 + e2]
-    d = np.inf
-    for i in range(4):
-        a, b = V[i], V[(i + 1) % 4]
-        ab = b - a
-        L2 = ab @ ab
-        tt = 0.0 if L2 < 1e-18 else float(np.clip((o - a) @ ab / L2, 0.0, 1.0))
-        d = min(d, float(np.linalg.norm(o - (a + tt * ab))))
-    return d
+    d2 = np.inf
+    for (sx, sy, dx, dy) in ((0.0, 0.0, ux, uy), (ux, uy, vx, vy), (ux + vx, uy + vy, -ux, -uy), (vx, vy, -vx, -vy)):
+        L2 = dx * dx + dy * dy
+        wx, wy = ox - sx, oy - sy
+        tt = 0.0 if L2 < 1e-18 else min(max((wx * dx + wy * dy) / L2, 0.0), 1.0)
+        qx, qy = wx - tt * dx, wy - tt * dy
+        d2 = min(d2, qx * qx + qy * qy)
+    return float(np.sqrt(d2))
 
 
 class SafeScalingBrake(SafeScalingQP):
@@ -306,9 +309,11 @@ class SafeScalingBrake(SafeScalingQP):
         lo = s_end - q["s_min_frac"] * self.s_nom
         hi = q["s_max_frac"] * self.s_nom - s_end
         worst = min(lo, hi + 1e-9)
-        g = np.linspace(0.0, 1.0, self.grid)
-        A, B = np.meshgrid(g, g)
-        A, B = A.ravel(), B.ravel()
+        if getattr(self, "_grid_AB", None) is None:
+            g = np.linspace(0.0, 1.0, self.grid)
+            A, B = np.meshgrid(g, g)
+            self._grid_AB = (A.ravel(), B.ravel())
+        A, B = self._grid_AB
         cell = 1.0 / (self.grid - 1)
         for k, pk in enumerate(p_star):
             r = pk - c

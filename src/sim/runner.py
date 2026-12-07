@@ -139,7 +139,8 @@ from src.low_level.augmented_state import build_X                     # noqa: E4
 
 def run_closed_loop(cfg, controller, k_v=None, beta_eta=2.0, safety_filter=None, env=None,
                     t_end=None, log_every=10, disturbance=True, record_irl=False,
-                    high_level_uses="actual", a_max="config", leader_law=None, follower_law="b13"):
+                    high_level_uses="actual", a_max="config", leader_law=None, follower_law="b13",
+                    leader_period=None):
     """leader_law (Mốc 9, src/high_level/safe_scaling.py): callable (p_l, t) -> (v_l, a_l), called
     once per step and held over the step (ZOH, like Pi); replaces the schedule of Eq. (9).
     Followers are real vessels (Eq. (1)) driven by `controller.tau(eta, nu, eta_d, ups_d,
@@ -187,6 +188,8 @@ def run_closed_loop(cfg, controller, k_v=None, beta_eta=2.0, safety_filter=None,
     dev, v_hz, v_pr = np.zeros(N + 1), np.zeros(N + 1, bool), np.zeros(N + 1, bool)
     Pi_prev = {i: np.zeros(2) for i in F.followers}          # applied Pi of the last step (bff)
     v_l_prev = None
+    m_lead = 1 if not leader_period else int(round(leader_period / dt))
+    assert m_lead >= 1 and abs(m_lead * dt - (leader_period or dt)) < 1e-9, "leader_period must be a multiple of dt"
     rec = {"t": [], "X": [], "U": [], "D": []}
     for k in range(N + 1):
         t = k * dt
@@ -195,7 +198,7 @@ def run_closed_loop(cfg, controller, k_v=None, beta_eta=2.0, safety_filter=None,
             v_l = leader_velocities(p_l, t, F.v_c, F.schedule, F.C)
             a_l = np.zeros_like(v_l) if v_l_prev is None else (v_l - v_l_prev) / dt
             v_l_prev = v_l.copy()
-        else:
+        elif k % m_lead == 0:
             v_l, a_l = leader_law(p_l, t)
         p, p_dot, psi, r = {}, {}, {}, {}
         for a, i in enumerate(F.leaders):

@@ -1,0 +1,8 @@
+# Kiểm nhanh đường ống (10 s, 2 lượt).
+name: smoke
+eps: config
+t_end: 10.0
+save_npz: true
+cases: {case1: [S2]}
+lowlevel: {M1: rep}
+methods: [brake_exact_bv2, brake_b13]

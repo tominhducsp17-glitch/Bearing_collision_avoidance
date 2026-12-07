@@ -1,0 +1,10 @@
+# 7/12: chế độ (b) không có bộ lọc follower (prop:exact đúng như phát biểu). ε dùng ε_cal của brake_exact_bv2_nohaz
+# (cùng leader, cùng luật follower). 55 lượt.
+name: nofilter
+eps: calib
+eps_method_map: {brake_exact_bv2_nofilter: brake_exact_bv2_nohaz}
+t_end: 40.0
+save_npz: true
+cases: {case1: [S1, S2, S2b], case2: [S1, S2]}
+lowlevel: {M1: rep, IRL: all}
+methods: [brake_exact_bv2_nofilter]

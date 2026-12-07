@@ -56,3 +56,42 @@ Khi đó với mọi t ≥ T0 (liên tục, kể cả giữa hai lần lấy m�
 - Zhao–Zelazo và Zhao18: quỹ đạo leader cho trước, không có môi trường, robot bám hoàn hảo. **Ta:** leader tự sinh quỹ đạo an toàn trực tuyến (Định lý R), và tàu thật có tầng thấp H∞ học được với bán kính ε.
 - Jiang24b, Lyu24 (lọc ở tầng lệnh): kết luận an toàn cho tàu thật mà không tính sai số bám. **Ta:** tính ε và δ_e tường minh.
 - Định lý 2 cũ (thm:safety) cần A1, tức khả thi của bộ lọc follower. **Mệnh đề này thay A1 bằng (C1), một bất đẳng thức trên tham số thiết kế.**
+
+## c₂ tường minh và chặn chặt phần lấy mẫu (7/12, chưa duyệt)
+
+Script: `scripts/compute_prop_constants.py` → `results/prop_constants.md`.
+
+**Mô hình (đúng như runner, `follower_law="vs"`).** Có hai chu kỳ:
+- δ_L là chu kỳ leader: giữ vận tốc đích, tiếp dẫn â_n = Δṗ*/δ_L;
+- δ_f là chu kỳ follower: giữ Π.
+
+Tại mỗi t_n của leader, ė nhảy −δ_L â_n. Trên mỗi bước follower, Π = â − k_p e(t_k) − k_v ė(t_k⁺) giữ hằng và ë = Π (trong bước p̈* = 0).
+
+**Cách 1: tách w và d, dùng bất đẳng thức tam giác.**
+- d(t) = k_p(e(t) − e(t_k)) + k_v(ė(t) − ė(t_k⁺)), nên ‖d‖ ≤ δ_f(k_p ē + k_v Π̄), với Π̄ = ā + m.
+- Vì k_v² ≥ 4k_p (cản quá tới hạn), đáp ứng xung h₀ của 1/(s² + k_v s + k_p) không âm, nên ‖h₀‖₁ = 1/k_p. Suy ra **c₂ = ē + (k_v/k_p)Π̄**.
+- Khi khởi tạo tại đích: c₂ = 2.6 (Case 1) và 6.6 (Case 2), tức c₂δ_f = 2.6 mm và 6.6 mm với δ_f = 1 ms.
+- Đúng nhưng thô. Phần ‖k_p e + k_v ė‖ do lấy mẫu (μ) vượt m = 0.5 ở Case 2, vì cách tách bỏ mất sự triệt tiêu giữa bước nhảy của đích và phần phản hồi giữ hằng.
+
+**Cách 2 (đề xuất dùng trong bài): chuẩn ℓ¹ chính xác của vòng lấy mẫu.**
+- Hệ sai số lấy mẫu là tuyến tính, tuần hoàn theo dãy â_n, và ‖â_n‖ ≤ ā theo thm:rate (iv). Vì vậy
+  sup‖e‖ ≤ G_e ā và sup‖k_p e + k_v ė‖ ≤ G_y ā,
+  với G là tổng |nhân| (lấy max theo pha trong chu kỳ leader). Đây là chặn chặt, không có hằng số nào bị bỏ ngỏ.
+- Kết quả với δ_L = δ_f = 1 ms:
+
+| | G_e | G_y | δ_e lấy mẫu | μ = G_y ā | dư ā + μ ≤ Π_max |
+|---|---|---|---|---|---|
+| Case 1, BV2 | 0.349 mm·s²/m | 0.041 | 1.19 mm | 0.14 | 1.45 |
+| Case 2, BV2 | 0.675 mm·s²/m | 0.081 | 2.98 mm | 0.36 | 0.23 |
+
+- Số đo (`check_thm_rate`, lượt 7/12) nằm dưới chặn: ‖e‖ sau 20 s là 0.42 mm (Case 1 S1) và 0.31 mm (Case 2 S1).
+- **Với δ_L = 10 ms** (tùy chọn `leader_period`, nhanh hơn 1.1–2.2 lần): μ = 1.05 ở Case 1 (vẫn đạt, dư 0.53) và 2.68 ở Case 2 (**trượt**). Kết luận: các lượt dẫn chứng prop:exact giữ δ_L = 1 ms; dùng 10 ms chỉ cho lượt khảo sát.
+
+**Đề xuất sửa phát biểu prop:exact (chờ Đức duyệt; chưa sửa trong .tex):**
+1. **Mâu thuẫn hiện có.** δ_c được định nghĩa là max_{Ω_m}‖e‖, tức một số cố định, nhưng (C2) lại nói "δ_c = 0 nếu khởi tạo tại đích". Sửa bằng phép chồng chất: hệ là tuyến tính khi không bão hòa, nên e = e_hom + e_lấy mẫu. Định nghĩa δ_c := max{‖e‖ : V ≤ V(T0)} (bằng 0 khi khởi tạo tại đích), và m_c tương tự cho ‖k_p e + k_v ė‖.
+2. **Thay (C1) và δ_e:**
+   - (C1') ā(1 + G_y) + m_c ≤ Π_max;
+   - δ_e = δ_c + G_e ā.
+
+   Không còn c₁ và c₂ riêng; ghi c₁ vào Nhận xét như một chặn liên tục gần đúng.
+3. **Nêu rõ hai chu kỳ δ_L, δ_f**, và ghi rằng G_e, G_y được tính bằng số từ (k_p, k_v, δ_L, δ_f).

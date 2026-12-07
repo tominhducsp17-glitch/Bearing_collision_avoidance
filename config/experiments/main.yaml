@@ -1,0 +1,9 @@
+# Thí nghiệm chính (bản nháp 7/12/2026, CHƯA ghi trước vào findings.md; danh sách phương pháp chốt sau buổi gặp thầy 8/12).
+# Seed đại diện + M1 cho hình; Monte Carlo 10 seed dùng chính kết quả calib_verify.
+name: main
+eps: calib
+t_end: 40.0
+save_npz: true
+cases: {case1: [S1, S2, S2b], case2: [S1, S2]}
+lowlevel: {M1: rep, IRL: rep}
+methods: [fixed_cbf, percbf, qp_b13, brake_b13, brake_exact_def, brake_exact_bv2, brake_exact_bv2_nohaz, brake_bff_bv2]

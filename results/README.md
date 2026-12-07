@@ -21,3 +21,9 @@ Mọi số trong `docs/findings.md`, `docs/STATUS.md` và các bản báo cáo c
 | `week_bvs_brake2/` | Bộ BV2 (đã chọn), BV3 | `run_week_bvs.py --brake2` | **ĐANG DÙNG** |
 | `week_bvs_brake3/` | Thử bao chặt đường phanh (`cert="stair"`) | `run_week_bvs.py --brake3` | bản ghi 4/12 |
 | `check_thm_rate.*` | Kiểm Định lý R và mệnh đề bám chính xác (bước c) | `scripts/check_thm_rate.py` | **ĐANG DÙNG** |
+| `prop_constants.md` | Hằng số của prop:exact: c₁, c₂ (chặn thô) và G_e, G_y (chặn ℓ¹ chặt) | `scripts/compute_prop_constants.py` | **ĐANG DÙNG** |
+| `paper/smoke/` | Kiểm nhanh đường ống | `scripts/run_paper.py config/experiments/smoke.yaml` | kiểm code |
+| `paper/calib/` (+ `paper/calib.log`) | Hiệu chuẩn ε cho đường ống mới, 440 lượt; `paper/calib/eps.json` | `run_paper.py config/experiments/calib.yaml` | **ĐANG DÙNG** (7/12) |
+| `paper/calib_verify/` | Monte Carlo 10 seed IRL + M1 với ε_cal, 8 phương pháp × 5 kịch bản (440 lượt) | `run_paper.py config/experiments/calib_verify.yaml` | **ĐANG DÙNG** (7/12) |
+| `paper/main/` | Seed đại diện + M1, có npz cho hình (80 lượt) | `run_paper.py config/experiments/main.yaml` | **ĐANG DÙNG** (7/12) |
+| `paper/nofilter/` | Mode (b) không có bộ lọc follower (55 lượt) | `run_paper.py config/experiments/nofilter.yaml` | **ĐANG DÙNG** (7/12) |

@@ -1,0 +1,10 @@
+# Bước 1 hiệu chuẩn ε cho đường ống mới (7/12/2026): ε theo config (M1 0.15, IRL 0.9), mọi seed IRL.
+# Sau khi chạy: results/paper/calib/eps.json, ε_cal = 1.1 × max_seed ε đo (t ≥ T0), theo (case, kịch bản, tầng thấp, phương pháp).
+name: calib
+calibration: true
+eps: config
+t_end: 40.0
+save_npz: false
+cases: {case1: [S1, S2, S2b], case2: [S1, S2]}
+lowlevel: {M1: rep, IRL: all}
+methods: [fixed_cbf, percbf, qp_b13, brake_b13, brake_exact_def, brake_exact_bv2, brake_exact_bv2_nohaz, brake_bff_bv2]

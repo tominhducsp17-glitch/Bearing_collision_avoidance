@@ -1,0 +1,8 @@
+# Bước 2: chạy lại đúng các lượt của calib.yaml với ε_cal, kiểm A3 (ε đo ≤ ε_cal với t ≥ T0) và an toàn.
+name: calib_verify
+eps: calib
+t_end: 40.0
+save_npz: false
+cases: {case1: [S1, S2, S2b], case2: [S1, S2]}
+lowlevel: {M1: rep, IRL: all}
+methods: [fixed_cbf, percbf, qp_b13, brake_b13, brake_exact_def, brake_exact_bv2, brake_exact_bv2_nohaz, brake_bff_bv2]

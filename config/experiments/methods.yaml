@@ -1,0 +1,84 @@
+# Phương pháp dùng trong bài (đường ống scripts/run_paper.py, src/experiments.py). Lập 7/12/2026.
+# Mỗi phương pháp = luật leader + luật follower + bộ lọc follower + biên đích.
+#   leader:        brake (SafeScalingBrake, Định lý R) | qp (SafeScalingQP, Mốc 9 cũ) | fixed (kích thước cố định) | percbf
+#   leader_params: tham số truyền thẳng cho luật leader (để trống = mặc định của code)
+#   follower:      vs (luật (10) Zhao–Zelazo giải chung = bám chính xác) | b13 (luật (13) Paper A) | bff ((10) phân tán, Jacobi)
+#   feedback:      virtual (tàu ảo) | actual (tàu thật, như Paper A)
+#   hazard_rows:   bộ lọc follower có hàng bờ/vật cản hay không (hàng giữa các tàu luôn có)
+#   follower_filter: false = không có bộ lọc follower nào (kể cả hàng giữa tàu); mặc định true
+#   delta_e:       true = cộng δ_e = G_e ā (prop:exact) vào biên đích follower; chỉ có nghĩa với follower vs
+#   leader_period: chu kỳ leader (s); null = mỗi bước dt. prop:exact chỉ bảo đảm với 1 ms ở Case 2 (results/prop_constants.md)
+# Baseline chạy với tham số mặc định, không chỉnh (CLAUDE.md, nguyên tắc 2).
+
+fixed_cbf:          # kích thước cố định + CBF ở follower (Mốc 9, "fixed")
+  label: "Fixed scale + CBF"
+  leader: fixed
+  follower: b13
+  feedback: actual
+  hazard_rows: true
+
+percbf:             # mỗi leader tự lọc vận tốc (kiểu Jiang24b / Wang17), kích thước cố định
+  label: "Per-leader CBF"
+  leader: percbf
+  follower: b13
+  feedback: actual
+  hazard_rows: true
+
+qp_b13:             # bản Mốc 9 cũ (QP leader không có chứng nhận phanh) + (13) Paper A
+  label: "Scaling QP (no rate guarantee) + Eq. (13)"
+  leader: qp
+  follower: b13
+  feedback: actual
+  hazard_rows: true
+
+brake_b13:          # leader của ta + (13) Paper A: phương pháp so sánh theo quyết định 3/12
+  label: "Ours (leader) + Eq. (13)"
+  leader: brake
+  leader_params: {cert: stair}
+  follower: b13
+  feedback: actual
+  hazard_rows: true
+
+brake_exact_def:    # chế độ (a): bộ mặc định + bao bậc thang + bám chính xác; an toàn follower theo Định lý 2 (cần A1)
+  label: "Ours, mode (a)"
+  leader: brake
+  leader_params: {cert: stair}
+  follower: vs
+  feedback: virtual
+  hazard_rows: true
+
+brake_exact_bv2:    # chế độ (b) có lớp dự phòng: BV2 thỏa (C1), vẫn giữ hàng bờ/vật cản ở follower
+  label: "Ours, mode (b)"
+  leader: brake
+  leader_params: {beta_max: 0.3, rate_beta: 0.18, rate_kappa: 0.3, alpha: 0.3}
+  follower: vs
+  feedback: virtual
+  hazard_rows: true
+  delta_e: true
+
+brake_exact_bv2_nohaz:   # chế độ (b), không có hàng bờ/vật cản ở follower: minh họa prop:exact (không cần A1)
+  label: "Ours, mode (b), no follower hazard rows"
+  leader: brake
+  leader_params: {beta_max: 0.3, rate_beta: 0.18, rate_kappa: 0.3, alpha: 0.3}
+  follower: vs
+  feedback: virtual
+  hazard_rows: false
+  delta_e: true
+
+brake_bff_bv2:      # bản phân tán của (10) (Jacobi, trễ một bước); không nằm trong prop:exact
+  label: "Ours, mode (b), distributed Eq. (10)"
+  leader: brake
+  leader_params: {beta_max: 0.3, rate_beta: 0.18, rate_kappa: 0.3, alpha: 0.3}
+  follower: bff
+  feedback: virtual
+  hazard_rows: true
+
+brake_exact_bv2_nofilter:   # chế độ (b), KHÔNG có bộ lọc follower: kiểm đúng phát biểu prop:exact (an toàn bờ/vc và giữa tàu từ (C1)-(C3)); thêm 7/12
+  label: "Ours, mode (b), no follower filter"
+  leader: brake
+  leader_params: {beta_max: 0.3, rate_beta: 0.18, rate_kappa: 0.3, alpha: 0.3}
+  follower: vs
+  feedback: virtual
+  hazard_rows: false
+  follower_filter: false
+  delta_e: true
