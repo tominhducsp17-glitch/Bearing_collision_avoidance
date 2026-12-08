@@ -34,7 +34,7 @@ Paper_1/
 │   ├── DECISIONS.md, HANDOFF.md, STATUS.md, findings.md, PLAN_phase3.md   ← đang dùng
 │   ├── math_drafts/      nháp Định lý R, mệnh đề bám chính xác
 │   ├── literature/       ghi chú từng bài, bảng đối chiếu, khảo sát
-│   ├── figures/          hình chọn lọc cho báo cáo
+│   ├── figures/          hình chọn lọc cho báo cáo (paper/: hình bản cuối của bài, 8/12)
 │   ├── phase1_replication/  tái tạo Paper A: báo cáo, giả thiết, ký hiệu, bảng Mốc 6–7
 │   └── archive/          tài liệu cũ, không cần đọc (xem archive/README.md)
 ├── src/                  code chính (mô hình tàu, tầng cao, tầng thấp IRL, an toàn, mô phỏng)
@@ -64,6 +64,9 @@ uv venv .venv && uv pip install -p .venv -r requirements.txt
 .venv/bin/python scripts/run_paper.py config/experiments/calib_verify.yaml   # chạy lại với ε_cal, kiểm A3 (= Monte Carlo 10 seed)
 .venv/bin/python scripts/run_paper.py config/experiments/main.yaml           # seed đại diện + M1, lưu npz cho hình
 .venv/bin/python scripts/compute_prop_constants.py                           # hằng số G_e, G_y, δ_e của prop:exact
+.venv/bin/python scripts/compute_eps_uub.py                                  # ε từ miền UUB (Định lý 1 Paper A) -> results/eps_uub.md
+.venv/bin/python scripts/run_paper.py config/experiments/final.yaml          # BẢN CUỐI (462 lượt, ε_cal); chuỗi đầy đủ: results/paper/chain_final.sh
+.venv/bin/python scripts/plot_paper_extra.py final && .venv/bin/python scripts/table_tex.py final   # hình (3)–(5), bảng LaTeX
 ```
 
 Lệnh hay dùng khác nằm trong [CLAUDE.md](CLAUDE.md).

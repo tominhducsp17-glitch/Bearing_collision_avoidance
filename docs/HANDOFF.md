@@ -162,3 +162,15 @@ Quyết định: `docs/DECISIONS.md` (Q1–Q5). **Plan chi tiết cho session co
 2. **Toán:** Định lý R (còn chặn κ và B1–B3 cho bản có giới hạn tốc độ đổi), prop:exact (duyệt (C1'), δ_e), hệ quả A3 từ Định lý 1 Paper A, Remark về Giả thiết 1 (cách viết ở DECISIONS.md).
 3. **Mô phỏng cuối:** phương pháp đề xuất đã code xong (mode (b), `config/experiments/methods.yaml`). Còn: chốt danh sách phương pháp và ghi trước vào findings.md (nguyên tắc 2), chạy lại `calib_verify`/`main` nếu ε đổi, vẽ hình bằng `scripts/plot_paper.py`.
 4. **Viết bản thảo:** hẹn thầy bản nháp đầy đủ khoảng đầu tháng 1/2027.
+
+## Giai đoạn 3 xong phần mô phỏng (8/12/2026)
+
+- **ε:** K7 (DECISIONS.md).
+  - ε_UUB tính xong (`results/eps_uub.md`; nháp `docs/math_drafts/eps_uub.md`, mục 9 có ghi chú nội bộ về critic).
+  - Mô phỏng dùng ε_cal (`results/paper/calib/eps.json`, có một vòng điểm bất động).
+- **Bản cuối B2:** `results/paper/final/` (462 lượt, A3 đạt hết; bảng `table.md`, `table.tex`). Hình B3: `results/paper/figs/`, bản chọn ở `docs/figures/paper/`. Kết quả và các chỗ bất lợi: mục 8/12 cuối `docs/findings.md`.
+- **Chờ Đức:**
+  - Case 2 S2b kẹt với mọi phương pháp co giãn, do hình học: tàu 3 sát trục tâm. Có đổi agent của S2b ở Case 2 hay giữ làm giới hạn?
+  - Case 1 S2b, bản phân tán kẹt vì ε = 0.983 sau điểm bất động.
+  - Chỗ vênh "ε_cal chung hay riêng" giữa K7 trong DECISIONS và tin nhắn.
+- **Việc tiếp theo:** viết toán và bài (`WORKFLOW_PAPER.md`); bước (3) của K2 (tăng q, học lại IRL) chỉ làm khi thầy yêu cầu.

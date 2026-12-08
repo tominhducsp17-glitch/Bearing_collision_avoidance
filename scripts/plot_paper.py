@@ -30,7 +30,12 @@ from src.scenarios import scenario                           # noqa: E402
 from src.sim.runner import Formation                         # noqa: E402
 
 LEAD_C, FOL_C, EDGE_C = "#d62728", "#1f77b4", "#555555"
-METH_C = ["#7f7f7f", "#ff7f0e", "#9467bd", "#2ca02c", "#17becf", "#8c564b"]
+# one fixed colour per method (categorical order of the dataviz reference palette; colour follows the method,
+# never its position in --methods)
+METH_COLOR = {"brake_exact_bv2_nofilter": "#2a78d6", "brake_exact_def": "#eb6834", "fixed_cbf": "#1baf7a",
+              "percbf": "#eda100", "qp_b13": "#e87ba4", "brake_b13": "#008300", "brake_bff_bv2": "#6250d6"}
+METH_C = ["#7f7f7f", "#8c564b", "#17becf"]                     # fallback for methods outside the final list
+mcol = lambda m, i: METH_COLOR.get(m, METH_C[i % len(METH_C)])
 REP_SEED = {"case1": 6, "case2": 5}
 XLIM = {"S1": (-5, 200), "S2": (20, 150), "S2b": (20, 150)}
 SCEN_NAME = {"S1": "S1: narrow channel", "S2": "S2: obstacle on a leader's path",
@@ -108,6 +113,7 @@ def main():
     ap.add_argument("--methods", nargs="+", required=True)
     ap.add_argument("--ctrl", default="IRL")
     ap.add_argument("--every", type=float, default=3.0)
+    ap.add_argument("--out", default=None, help="output folder (default: results/paper/<exp>)")
     a = ap.parse_args()
     out = ROOT / "results" / "paper" / a.exp
     M = load_methods()
@@ -136,7 +142,7 @@ def main():
     for c, (ttl, thr) in enumerate(panels):
         ax = fig.add_subplot(gs[k, c])
         for i, m in enumerate(a.methods):
-            d, col = data[m], METH_C[i % len(METH_C)]
+            d, col = data[m], mcol(m, i)
             if c == 0:
                 ax.plot(d["t"], d["clr"].min(axis=1), color=col, lw=1.2)
             elif c == 1:
@@ -155,14 +161,16 @@ def main():
         if c == 0 and a.scen == "S1":
             ax.set_ylim(-3, 12)
         ax.set_title(ttl, fontsize=9), ax.set_xlabel("t (s)"), ax.grid(alpha=0.3)
-    handles = [Line2D([], [], color=METH_C[i % len(METH_C)], lw=1.5, label=M[m]["label"]) for i, m in enumerate(a.methods)]
+    handles = [Line2D([], [], color=mcol(m, i), lw=1.5, label=M[m]["label"]) for i, m in enumerate(a.methods)]
     handles += [Line2D([], [], color="r", ls=":", label="threshold"),
                 Line2D([], [], marker=">", color="w", markerfacecolor=LEAD_C, markersize=9, label="leader"),
                 Line2D([], [], marker=">", color="w", markerfacecolor=FOL_C, markersize=9, label="follower"),
                 Line2D([], [], marker="o", color="w", markerfacecolor="red", markersize=6, label="violation")]
     fig.legend(handles=handles, loc="lower center", ncol=min(len(handles), 7), fontsize=9, frameon=False)
     fig.suptitle(f"{a.case.replace('case', 'Case ')} ({F.n} vessels), {SCEN_NAME[a.scen]}, low level {a.ctrl}", fontsize=13)
-    base = out / f"fig_{a.case}_{a.scen}_{a.ctrl}"
+    od = Path(a.out) if a.out else out
+    od.mkdir(parents=True, exist_ok=True)
+    base = od / f"fig_{a.case}_{a.scen}_{a.ctrl}"
     fig.savefig(f"{base}.png", dpi=130, bbox_inches="tight")
     fig.savefig(f"{base}.pdf", bbox_inches="tight")
     plt.close(fig)

@@ -94,7 +94,8 @@ def train(cfg, opts, followers, seed=None):
                    "norm_W": [h["norm_W"] for h in res.history],
                    "bellman": [h["bellman"] for h in res.history],
                    "bellman_val": [h["bellman_val"] for h in res.history],
-                   "dW": [h["dW"] for h in res.history]}
+                   "dW": [h["dW"] for h in res.history],
+                   "W_c": res.history[k_best]["W_c"], "W_d": res.history[k_best]["W_d"]}   # critic (A1, 7/12)
     return W, hist, phi, ll
 
 
@@ -155,6 +156,35 @@ def _one_seed(name, s, followers):
         m = {"diverged": str(ex), "pass": False}
     m["learning"], m["time_s"], m["_W"] = learn, time.time() - t0, {f"SV{i}": W[i] for i in W}
     return m
+
+
+def _critic_one(name, s, followers):
+    """Phase 3, step A1 (docs/PLAN_phase3.md): retrain seed s, keep the critic W_c and disturbance W_d of the
+    picked iteration. W_a must coincide with the saved results/moc5_irl/<case>_seed<s>_W.npz (all old runs use it)."""
+    cfg = load_case(ROOT / "config" / f"{name}.yaml")
+    W, hist, phi, ll = train(cfg, {}, followers, seed=s)
+    old = np.load(OUT / f"{name}_seed{s}_W.npz")
+    diff = max(float(np.abs(W[i] - old[f"SV{i}"]).max() / np.abs(old[f"SV{i}"]).max()) for i in W)   # relative
+    out = {}
+    for i in W:
+        out[f"SV{i}_W_c"], out[f"SV{i}_W_d"], out[f"SV{i}_W_a"] = hist[i]["W_c"], hist[i]["W_d"], W[i]
+    return diff, out
+
+
+def critic_sweep(name, n_seeds, workers):
+    from concurrent.futures import ProcessPoolExecutor
+    cfg = load_case(ROOT / "config" / f"{name}.yaml")
+    followers = list(range(cfg["graph"]["n_leaders"] + 1, cfg["n"] + 1))
+    with ProcessPoolExecutor(workers) as ex:
+        futs = {s: ex.submit(_critic_one, name, s, followers) for s in range(n_seeds)}
+        for s, fu in futs.items():
+            diff, out = fu.result()
+            ok = diff <= 1e-10
+            target = OUT / f"{name}_seed{s}_Wc.npz"
+            if ok:
+                np.savez(target, **out)
+            print(f"{name} seed {s}: max|W_a - W_a(saved)| / max|W_a| = {diff:.3e} -> {'OK, saved ' + target.name if ok else 'MISMATCH, not saved'}",
+                  flush=True)
 
 
 def evaluate(L):
@@ -253,7 +283,11 @@ def main(cases):
 if __name__ == "__main__":
     arg = sys.argv[1] if len(sys.argv) > 1 else "all"
     cases = ["case1", "case2"] if arg == "all" else [arg]
-    if "--seeds" in sys.argv:                     # run_irl.py case1 --seeds 10 [--workers 5]
+    if "--critic" in sys.argv:                    # run_irl.py all --critic [--workers 5]: step A1 of PLAN_phase3
+        w = int(sys.argv[sys.argv.index("--workers") + 1]) if "--workers" in sys.argv else 5
+        for c in cases:
+            critic_sweep(c, 10, w)
+    elif "--seeds" in sys.argv:                     # run_irl.py case1 --seeds 10 [--workers 5]
         n = int(sys.argv[sys.argv.index("--seeds") + 1])
         w = int(sys.argv[sys.argv.index("--workers") + 1]) if "--workers" in sys.argv else 5
         OUT.mkdir(parents=True, exist_ok=True)

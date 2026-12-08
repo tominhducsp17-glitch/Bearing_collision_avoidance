@@ -733,3 +733,129 @@ Biến thể `brake_exact_bv2_nofilter`: không có bất kỳ hàng nào ở fo
   - Paper A, Định lý 1: Z hội tụ về {‖Z‖ ≤ √(σc₁/λ)}. σ, θ₁, θ₂, λ, c₁ chỉ được nói là "tồn tại"; c₁ chặn ‖αV*([0,Ω]) + γ²dᵀd‖.
 - **Giữ Giả thiết 1 (vận tốc leader hằng) và lập luận như Paper A**: thầy đồng ý. Ghi chú: chính Paper A cũng vi phạm Giả thiết 1 khi co giãn (luật (9): ϑ_i = v_c + β(p_i − c), β ≠ 0 trong 30/40 s mô phỏng theo (63)) và viết "from an engineering perspective… p̈_d negligible sau T₁" (trang 6). Bài mới dùng cùng cách viết, kèm số liệu ε đo được thỏa cả trong đoạn leader đổi tốc độ.
 - **Việc tiếp theo:** tính √(σc₁/λ) bằng số (critic đã học ở `results/moc5_irl/`, chặn nhiễu, chọn σ, θ₁, θ₂ thỏa (31) của Paper A), so với ε đo; viết A3 thành hệ quả của Định lý 1 Paper A.
+
+## 7/12/2026: giai đoạn 3, bước A1 (lưu critic): DỪNG theo quy tắc của plan
+
+- Thêm chế độ `scripts/run_irl.py all --critic` (`train()` trả thêm W_c, W_d của vòng được chọn). Chế độ này huấn luyện lại từng seed, so W_a với `results/moc5_irl/<case>_seed<s>_W.npz` và chỉ lưu `_Wc.npz` khi max|ΔW_a| ≤ 1e−10. Log: `results/moc5_irl/critic_A1.log`.
+- Case 1, seed 0–3: max|ΔW_a| = 3.9e−10, 9.7e−10, 8.9e−10, 3.6e−10, vượt ngưỡng tuyệt đối 1e−10.
+- Đã dừng ngay; không lưu file nào.
+- Độ lớn: |W_a| max khoảng 7·10³ đến 1.7·10⁴, nên sai khác tương đối khoảng 1e−13, tức cỡ sai số làm tròn (BLAS đa luồng; hồi quy thiếu hạng 70/99, cond = inf).
+- Chờ Đức quyết ngưỡng.
+- Song song đã viết: nháp `docs/math_drafts/eps_uub.md`, `src/analysis/eps_uub.py`, `tests/test_eps_uub.py` (2 test đạt), `scripts/compute_eps_uub.py` (chưa chạy, cần W_c). Phép kiểm hình học S1 (không cần critic): ε lớn nhất để S1 còn khả thi là 1.13 m (Case 1) và 1.14 m (Case 2), với δ_e của BV2.
+
+## 7/12/2026: GHI TRƯỚC bản mô phỏng cuối (B1, Đức duyệt; DECISIONS.md K1–K6). Ghi trước khi chạy, không sửa sau khi có số
+
+Cấu hình: `config/experiments/final.yaml`.
+
+- **Phương pháp (7):**
+  - `brake_exact_bv2_nofilter` ("Ours, mode (b), no follower filter", chính);
+  - `brake_exact_def` ("Ours, mode (a)");
+  - `fixed_cbf`, `percbf`, `qp_b13` (baseline, tham số mặc định, không chỉnh);
+  - `brake_b13` (ablation);
+  - `brake_bff_bv2` (bản phân tán).
+
+  Bỏ "Ours, mode (b)" có lớp dự phòng.
+- **Lưới:** Case 1, Case 2 × S1, S2, S2b × (10 seed IRL + M1) = 462 lượt.
+- **Biên:** d_safe + L_w(ε_UUB + δ_e), cùng một ε_UUB cho mọi phương pháp (K1, K3), lấy từ `results/eps_uub.json`. Hình học kịch bản theo kết quả Cổng A (K2).
+- **Chỉ số báo:**
+  - an toàn (tỉ lệ lượt), khoảng cách nhỏ nhất tới bờ, vật cản và giữa các tàu;
+  - thời gian qua, s_min, số lượt kẹt;
+  - ε đo so với ε_UUB;
+  - ‖Π_nom‖ max.
+
+  S2b vẫn báo đủ.
+- **A1, K4:** ngưỡng kiểm W_a đổi thành tương đối ≤ 1e−10 × max|W_a|. Chạy lại `run_irl.py all --critic` (4 worker).
+
+## 7/12/2026: giai đoạn 3, A1–A3 xong, ⛔ Cổng A (`results/eps_uub.md`, `results/eps_uub.json`)
+
+**A1 (K4):** 20/20 seed đạt ngưỡng tương đối. Sai khác lớn nhất là 1.1e−12 × max|W_a|. Đã lưu `results/moc5_irl/<case>_seed<s>_Wc.npz` (W_c, W_d, W_a); mọi lượt chạy vẫn dùng W_a cũ.
+
+**A2:** nháp `docs/math_drafts/eps_uub.md`, đã cập nhật mục 8 theo K5. Các chặn dùng:
+- chặn nhiễu đúng theo mô hình: sup‖δ‖² = 27.37 (chặn thô 30.41);
+- ngưỡng chính xác r\*;
+- chặn vị trí b_pos (chiếu tập mức lên vị trí), và b_pos(GT1) dùng Giả thiết 1 của Paper A theo Q5.
+
+**A3:**
+- Code: `src/analysis/eps_uub.py`, `tests/test_eps_uub.py` (2 test đạt), `scripts/compute_eps_uub.py`.
+- Đã chạy 96 lượt kiểm IRL có ghi X (`results/eps_uub_checks.json`): 7 phương pháp × 6 (case, kịch bản) ở seed đại diện, cộng mode (b) với cả 10 seed.
+
+**ε_UUB = b_pos(GT1), max theo seed (chỉ các seed có chặn):**
+
+| | chỉ mode (b) | miền riêng | miền chung (K3) | ε đo max | S1 cho phép |
+|---|---|---|---|---|---|
+| Case 1 | 8.08 m | 12.9 m | 15.2 m | 0.89 m | 1.13 m |
+| Case 2 | 10.6 m | 10.9 m | 20.4 m | 0.45 m (ta) / 1.95 m (mọi pp) | 1.14 m |
+
+Nguồn của độ lớn:
+1. **Sàn của (D):** r\* ≥ γD̄/√q ≈ 2.6 m kể cả khi critic hoàn hảo; đo được r\* = 3.3–12 m.
+2. **ρ̄ lớn:** critic học được không thỏa (D) dọc quỹ đạo thật.
+   - Mode (b): ρ̄ = 321 (Case 1) và 1.95e3 (Case 2, seed 5, S2b).
+   - Miền chung: ρ̄ = 2.0e3 (Case 1) và 7.3e3 (Case 2), lớn nhất ở percbf Case 2 S2, nơi ‖υ_d‖ tới 10.8 m/s. Dữ liệu học chỉ có u_d ∈ [5, 6.3], v_d = ω_d = 0.
+   - So sánh: γ²D̄² = 684.
+3. **Phần bù và phần chéo của P** (αV₀⁺, ‖P_zυ‖U), cùng P_zz lệch (λ ≈ 0.07–0.2 theo vận tốc, 25–100 theo vị trí và hướng).
+
+**Critic không xác định dương ở phần lớn seed:** P_zz có trị riêng âm (tới −42) ở Case 1 seed 2, 4, 5, 6, 7, 9 và Case 2 seed 0, 1, 2, 4–9. Các seed này **không có chặn UUB nào**; số ở bảng trên chỉ lấy trên 4 seed (Case 1) và 1 seed (Case 2). Nguyên nhân có thể là hồi quy thiếu hạng (70/99).
+
+**Hình học:**
+- Với mọi ε_UUB ở trên, S1, S2, S2b đều không khả thi. Ví dụ σ_pair = 3.6 > 1, nghĩa là đích danh định đã vi phạm d_min + 2ε.
+- Bước (2) của K2 (phóng cả cảnh theo k): cần k = 6.7 (Case 1, mode (b)) đến 14.7 (Case 2, miền chung). Khi đó d̄ danh định 60–130 m và nửa bề rộng đoạn hẹp 24–72 m.
+
+**Kết luận cho Cổng A:**
+- Bước (1) và (2) không đưa được ε_UUB về mức dùng được với kịch bản hiện tại.
+- Muốn đi tiếp theo K1 thì cần bước (3), hoặc một quyết định khác. Chờ Đức.
+
+## 8/12/2026: K7, ε_cal cho bản cuối, chạy B2 (quy trình ghi trước khi có số)
+
+- **K7** (thay K1): trong định lý, ε là tham số; ε_UUB giữ làm hệ quả của Định lý 1 Paper A (`docs/math_drafts/eps_uub.md`, mục 9). Mô phỏng dùng ε_cal. ε_UUB (miền riêng, b_pos(GT1)) chỉ là cột đối chiếu trong bảng.
+- **Theo tin nhắn của Đức:** mỗi phương pháp tự hiệu chuẩn ε của mình bằng cùng một quy trình. DECISIONS.md K7 có câu "ε_cal, chung cho mọi phương pháp (K3)"; đã báo Đức chỗ vênh này.
+- **Quy trình** (`results/paper/chain_final.sh`):
+  1. **Bước 1:** `config/experiments/calib_final.yaml`, cùng thư mục `results/paper/calib/`, nên chỉ chạy 132 lượt thiếu: mode (b) không bộ lọc tự hiệu chuẩn (trước đây mượn ε của nohaz), và 7 phương pháp × Case 2 S2b. `eps.json` từ nay được gộp, không ghi đè.
+  2. **Điểm bất động cho khóa cũ trượt A3 ở calib_verify** (`scripts/calib_fixpoint.py`): ε ← max(ε_cal, 1.1 × max ε đo).
+     - Case 1 S2b IRL brake_b13: 0.493 → 0.554;
+     - qp_b13: 0.493 → 0.562;
+     - brake_bff_bv2: 0.471 → 0.983.
+  3. **B2** = `config/experiments/final.yaml` (462 lượt, ε_cal), đồng thời là lượt kiểm A3.
+  4. Khóa trượt A3 trong B2 được nâng ε một vòng và chạy lại riêng các lượt của khóa đó. Nếu vẫn trượt thì dừng và báo Đức.
+
+### 8/12, kết quả B2 (`results/paper/final/table.md`, `table.tex`; 462 lượt; chuỗi 23:35 → 01:06)
+
+**Hiệu chuẩn:**
+- Bước 1 cho 132 khóa thiếu. Mode (b) không bộ lọc: ε_cal = 0.473–0.489 (IRL), 0.144 (M1). Case 2 S2b: fixed_cbf và percbf 1.732, các phương pháp còn lại 0.478–0.484.
+- Điểm bất động cho 3 khóa cũ: xem mục trên.
+- **B2: A3 đạt 462/462 lượt.** `calib_fixpoint.py final` báo "no change", nên không có khóa nào phải lặp và không còn khóa trượt.
+
+**An toàn (t ≥ T0, tàu thật):**
+- Mọi phương pháp của ta và baseline percbf, qp_b13: 11/11 ở mọi kịch bản.
+- fixed_cbf: 0/11 ở S1, S2 của cả hai case (bờ/vật cản −0.98, −1.98, −2.57, −1.98 m), an toàn ở S2b.
+
+**Mode (b) không bộ lọc, IRL (bờ/vc min; giữa tàu min; t qua; s min):**
+
+| | bờ/vc min | giữa tàu min | t qua | s min |
+|---|---|---|---|---|
+| C1 S1 | 2.14 | 2.99 | 30.95 | 0.36 |
+| C1 S2 | 1.80 | 3.15 | 18.37 | 0.39 |
+| C1 S2b | 1.75 | 3.16 | 18.51 | 0.39 |
+| C2 S1 | 2.22 | 2.96 | 30.34 | 0.36 |
+| C2 S2 | 3.77 | 3.13 | 17.58 | 0.39 |
+
+- ‖Π_nom‖ max 2.0–2.9: không bão hòa, bộ lọc follower 0 %.
+- So với mode (a) và qp_b13: các phương pháp đó qua S1 nhanh hơn (28.3–28.9 s, so với 30.3–31.0 s) và co ít hơn (0.53–0.57), nhưng sát bờ hơn (1.42–1.69 m) và Π_nom bão hòa ở 5.
+- S2: Case 1 mode (b) qua nhanh nhất trong các phương pháp an toàn (18.4 s, so với 19.9 s của mode (a), brake_b13, qp_b13 và 29.9 s của percbf). Case 2: mode (a), brake_b13 và qp_b13 nhanh hơn một chút (17.3 s so với 17.6 s); percbf 34.0 s.
+
+**Bất lợi (nguyên tắc 3):**
+1. **Case 2 S2b: mọi phương pháp co giãn đều kẹt 11/11 lượt** (mode (b), mode (a), bff, brake_b13, qp_b13). Leader dừng an toàn: κ → 0 từ khoảng 15 s, ξ_end ≈ 69 m, vẫn an toàn.
+   - Nguyên nhân hình học: ở Case 2, tàu 3 chỉ cách trục tâm 3.18 m. Co giãn quanh tâm với σ ∈ [0.35, 1] chỉ dời tàu 3 được ≤ 2.07 m, nhỏ hơn R + biên ≈ 3.5 m. Vì vậy không có σ nào cho đường đi khả thi (`compute_eps_uub.geometry`: S2b = không khả thi với mọi ε).
+   - fixed_cbf và percbf qua được (18.3 s), vì bộ lọc follower đưa tàu 3 vòng qua vật cản. Đổi lại lag tới 29–50 m và ε_cal 1.73.
+   - Đây là giới hạn đã biết: thoát kẹt không được bảo đảm (rem:rate (d)), và co giãn đồng dạng không tránh được vật cản sát trục tâm. Kịch bản Case 2 S2b mới thêm theo plan, chọn agent = 3 như Case 1 mà chưa kiểm hình học.
+2. **Case 1 S2b, bản phân tán (bff) với IRL: kẹt 10/10.** ε của nó bị điểm bất động nâng lên 0.983 (do lượt calib_verify có ε đo 0.894), nên biên lớn và đội nằm ngoài ranh giới kẹt. Bộ lọc can thiệp 93.8 %. Với M1 (ε 0.162) thì qua.
+3. **ε_UUB (miền riêng) = 12.9 m (Case 1) và 10.9 m (Case 2)**, so với ε đo 0.43–0.45 m, tức bảo thủ khoảng 25–30 lần.
+
+**Hình** (`results/paper/figs/`, bản chọn ở `docs/figures/paper/`):
+- `fig_case2_S1_IRL` (mode (b), mode (a), Fixed);
+- `fig_case1_S2_IRL` (mode (b), mode (a), Per-leader);
+- `fig_case2_S2b_IRL` (chỗ kẹt);
+- `fig3_leader_case{1,2}` (s, κ, β, tốc độ đổi so với giới hạn);
+- `fig4_tracking_eps` (‖p − p_d‖ của 10 seed so với ε_cal và ε_UUB);
+- `fig5_montecarlo`.
+
+Script: `scripts/plot_paper.py` (màu cố định theo phương pháp, thêm `--out`), `scripts/plot_paper_extra.py`, `scripts/table_tex.py`.

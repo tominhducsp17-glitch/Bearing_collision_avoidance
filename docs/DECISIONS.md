@@ -40,7 +40,7 @@ Nguyên tắc chung (Đức, 7/12): mọi quyết định bám sát điều đã
   - Critic học được không xác định dương ở 15/20 seed.
   - Nới kịch bản phải phóng 7–15 lần, nên không hợp lý.
 - **Định lý:** viết với ε là tham số (an toàn với mọi ε thỏa A3). Hệ quả từ Định lý 1 Paper A: ε_UUB (có công thức) cho thấy ε như vậy luôn tồn tại. Đây là phần đúng ý thầy chốt (Q4: "dựa vào miền hấp dẫn luận ra ε, cộng vào khoảng cách an toàn").
-- **Mô phỏng:** biên dùng ε hiệu chuẩn (ε_cal), chung cho mọi phương pháp (K3), kiểm A3 ở mọi lượt chạy. ε_UUB báo trong bảng để cho thấy chặn lý thuyết bảo thủ.
+- **Mô phỏng:** biên dùng ε hiệu chuẩn (ε_cal). **Mỗi phương pháp tự hiệu chuẩn ε của mình bằng cùng một quy trình** (Đức chốt 8/12; K3 chỉ áp cho ε lý thuyết). Kiểm A3 ở mọi lượt chạy. ε_UUB báo trong bảng để cho thấy chặn lý thuyết bảo thủ.
 - **Cách viết:** "Định lý bảo đảm an toàn với mọi ε thỏa A3; hệ quả từ Định lý 1 của [Paper A] cho thấy ε như vậy tồn tại; vì chặn lý thuyết bảo thủ, mô phỏng dùng ε hiệu chuẩn và kiểm A3 ở mọi lượt." Paper A cũng chỉ chứng minh UUB, không tính ra số; ta đi thêm một bước (có công thức, có số đối chiếu).
 - **Nội bộ, không đưa vào bài hay tin nhắn:** critic không xác định dương ở đa số seed. Chuyện này đụng tới Paper A của nhóm thầy. Trong bài, định lý viết theo V* như Paper A; bộ điều khiển học được có A3 kiểm bằng dữ liệu.
 - **Dự phòng, chỉ làm khi thầy yêu cầu:** bước (3) của K2, tức tăng q/γ² ≥ 300 và mở rộng dữ liệu học (v_d, ω_d, dải u_d rộng hơn), rồi học lại IRL và chạy lại toàn bộ.
@@ -50,6 +50,12 @@ Nguyên tắc chung (Đức, 7/12): mọi quyết định bám sát điều đã
 - **Trình bày rõ là đã làm đúng ý thầy và đã thử:** "Em đã tính ε từ miền UUB theo lập luận bài cũ. Kết quả 8–20 m, bảo thủ (sàn γ‖δ‖/√q ≈ 2,6 m do lấy nhiễu xấu nhất ở mọi thời điểm), nên không dùng làm biên trong mô phỏng được. Em giữ ε_UUB trong định lý, mô phỏng dùng ε kiểm bằng dữ liệu."
 - Kèm bảng số (ε_UUB, ε đo, mức S1 cho phép) và nêu phương án (3) để thầy chọn có làm hay không.
 - Thầy không trực tiếp code, chỉ định hướng. Vì vậy báo cáo cần cho thầy thấy: hướng thầy chỉ đã được thực hiện, kết quả ra sao, và vì sao chọn cách hiện tại.
+
+### K8 (Đức duyệt 8/12): sau bản cuối B2 (`results/paper/final/`)
+
+- **Case 2 S2b** (mọi phương pháp co giãn đều kẹt): giữ nguyên, ghi là giới hạn, không thêm kịch bản. Cách kể: leader dừng an toàn thay vì phá đội hình hay va chạm (an toàn bảo đảm, thoát kẹt không bảo đảm). Vật cản nằm trong lòng đội hình thì giữ hình dạng không né được; hướng mở rộng là xoay hoặc đổi hình dạng (affine). Case 1 S2b (vật cản ở mép đội hình) qua được. Kịch bản chính của bài vẫn là S1, S2.
+- **ε_cal riêng cho từng phương pháp** (xem K7).
+- **Để sau:** phép thử khả thi (QP cũ không có chứng nhận, cùng giới hạn chặt BV2, trong đường ống mới) làm bằng chứng số cho Định lý R. Bảng B2 không cho thấy giá trị của Định lý R, vì với giới hạn lỏng thì QP cũ cũng không vô nghiệm.
 
 ## Kế hoạch đã báo thầy (7/12)
 

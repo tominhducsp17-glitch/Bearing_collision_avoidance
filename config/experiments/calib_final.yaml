@@ -1,0 +1,11 @@
+# Bước 1 hiệu chuẩn ε cho danh sách cuối (DECISIONS.md K7, 8/12/2026): như calib.yaml (ε theo config, mọi seed IRL + M1),
+# cùng thư mục kết quả results/paper/calib/ nên chỉ chạy các khóa còn thiếu (mode (b) không bộ lọc tự hiệu chuẩn; Case 2 S2b).
+# eps.json được GỘP (khóa cũ giữ nguyên trừ khi chạy lại).
+name: calib
+calibration: true
+eps: config
+t_end: 40.0
+save_npz: false
+cases: {case1: [S1, S2, S2b], case2: [S1, S2, S2b]}
+lowlevel: {M1: rep, IRL: all}
+methods: [brake_exact_bv2_nofilter, brake_exact_def, fixed_cbf, percbf, qp_b13, brake_b13, brake_bff_bv2]

@@ -60,7 +60,10 @@ def eps_for(E, job):
     case, scen, meth, ctrl, _ = job
     if E.get("eps", "calib") == "config":
         return float(load_case(ROOT / "config" / f"{case}.yaml")["safety"]["eps"][ctrl]), "config"
-    C = json.loads(EPS_FILE.read_text())
+    if E["eps"] == "uub":                                          # (K1, replaced by K7)       # DECISIONS.md K1, K3: one ε_UUB per case for every method (results/eps_uub.json)
+        U = json.loads((ROOT / "results" / "eps_uub.json").read_text())
+        return float(U["eps_final"][case]), "uub"
+    C = json.loads(EPS_FILE.read_text())          # "calib" / "cal": ε_cal of the method (K7)
     key = f"{case}|{scen}|{ctrl}|{E.get('eps_method_map', {}).get(meth, meth)}"
     return float(C[key]), "calib"
 
@@ -84,10 +87,20 @@ def build_eps(R):
             continue
         k = f"{m['case']}|{m['scen']}|{m['ctrl']}|{m['method']}"
         acc[k] = max(acc.get(k, 0.0), m["eps_T0"])
-    C = {k: round(CAL_MARGIN * v, 3) for k, v in sorted(acc.items())}
+    old = json.loads(EPS_FILE.read_text()) if EPS_FILE.exists() else {}
+    new = {k: round(CAL_MARGIN * v, 3) for k, v in acc.items()}
+    for k in new:                                   # keys raised by the fixed-point step keep their value
+        if k in old and old[k] > new[k] and k in FIXPOINT_KEYS():
+            new[k] = old[k]
+    C = dict(sorted({**old, **new}.items()))        # merge (8/12): calibrations of subsets add keys
     EPS_FILE.parent.mkdir(parents=True, exist_ok=True)
     EPS_FILE.write_text(json.dumps(C, indent=1))
     return C
+
+
+def FIXPOINT_KEYS():
+    f = EPS_FILE.parent / "eps_fixpoint.json"
+    return set(json.loads(f.read_text())) if f.exists() else set()
 
 
 def _f(x, fmt=".2f"):
@@ -95,6 +108,10 @@ def _f(x, fmt=".2f"):
 
 
 def table(E, M, R):
+    uub = {}
+    if E.get("eps_uub_column"):                    # K7: ε_UUB (own domain, b_pos under Assumption 1) for comparison
+        U = json.loads((ROOT / "results" / "eps_uub.json").read_text())["summary"]
+        uub = {c: U[c]["own"]["b_pos_H1"][1] for c in U}
     lines = [f"# Thí nghiệm `{E['name']}` (sinh bởi scripts/run_paper.py)", "",
              "Mỗi ô gộp qua các seed IRL (min / median / đếm). 'an toàn' = bờ/vật cản ≥ d_safe và giữa tàu ≥ d_min, "
              "t ≥ T0 = 8 s, tàu thật. 'A3' = ‖p − p_d‖ ≤ ε giả định với t ≥ T0. 'kẹt' = tâm không qua mốc trong thời gian chạy. "
@@ -104,8 +121,10 @@ def table(E, M, R):
         by.setdefault((m.get("case"), m.get("scen")), []).append((tag, m))
     for (case, scen) in sorted(by, key=str):
         lines += [f"## {case} {scen}", "",
-                  "| phương pháp | tầng thấp | n | an toàn | A3 | bờ/vc min | giữa tàu min | ε giả định | ε đo max | s min (med) | t qua (med) | kẹt | lọc % (med) | ‖Π_nom‖ max | lag max | bỏ rate | vô nghiệm f |",
-                  "|" + "---|" * 17]
+                  "| phương pháp | tầng thấp | n | an toàn | A3 | bờ/vc min | giữa tàu min | ε giả định | ε đo max |"
+                  + (" ε_UUB (riêng) |" if uub else "") +
+                  " s min (med) | t qua (med) | kẹt | lọc % (med) | ‖Π_nom‖ max | lag max | bỏ rate | vô nghiệm f |",
+                  "|" + "---|" * (18 if uub else 17)]
         groups = {}
         for tag, m in by[(case, scen)]:
             groups.setdefault((m["method"], m["ctrl"]), []).append(m)
@@ -127,6 +146,7 @@ def table(E, M, R):
                     f"| {M[meth]['label']} | {ctrl} | {len(G)} | {safe}/{len(ok)} | {a3}/{len(ok)} | "
                     f"{min(g['clear_min_T0'] for g in ok):.2f} | {min(g['pair_min_T0'] for g in ok):.2f} | "
                     f"{_f(max(g['eps_assumed'] for g in ok), '.3f')} | {max(g['eps_T0'] for g in ok):.3f} | "
+                    + (f"{uub[case]:.1f} | " if uub and ctrl == "IRL" else ("— | " if uub else "")) +
                     f"{_f(med('s_min_rel'))} | {_f(med('t_pass'))} | {stuck} | {100 * med('filt_frac_T0'):.1f} | "
                     f"{max(g['Pi_nom_max_T0'] for g in ok):.2f} | {max(g['lag_T0'] for g in ok):.3f} | "
                     f"{sum(g['leader_rate_dropped'] for g in ok)} | {sum(g['qp_infeasible'] for g in ok)} |"

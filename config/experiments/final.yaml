@@ -1,0 +1,19 @@
+# Bản mô phỏng cuối của bài (B2, docs/PLAN_phase3.md). Danh sách phương pháp Đức duyệt 7/12/2026
+# (DECISIONS.md K6), ghi trước vào docs/findings.md TRƯỚC khi chạy (CLAUDE.md, nguyên tắc 2).
+# ε = ε_cal của từng phương pháp (K7, thay K1): results/paper/calib/eps.json, sau một vòng điểm bất động.
+# Hình học kịch bản: giữ nguyên (src/scenarios.py). Baseline giữ tham số mặc định, không chỉnh.
+name: final
+eps: cal                 # ε_cal của từng phương pháp (DECISIONS.md K7); ε_UUB chỉ để đối chiếu (cột trong bảng)
+eps_uub_column: true
+t_end: 40.0
+save_npz: true
+cases: {case1: [S1, S2, S2b], case2: [S1, S2, S2b]}
+lowlevel: {M1: rep, IRL: all}          # Monte Carlo 10 seed IRL + M1
+methods:
+  - brake_exact_bv2_nofilter   # "Ours, mode (b), no follower filter" (chính, Q3)
+  - brake_exact_def            # "Ours, mode (a)"
+  - fixed_cbf                  # "Fixed scale + CBF"
+  - percbf                     # "Per-leader CBF"
+  - qp_b13                     # "Scaling QP (no rate guarantee) + Eq. (13)"
+  - brake_b13                  # "Ours (leader) + Eq. (13)" (ablation: vai trò của luật (10))
+  - brake_bff_bv2              # "Ours, mode (b), distributed Eq. (10)"

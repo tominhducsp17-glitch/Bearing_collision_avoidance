@@ -2,7 +2,7 @@
 
 ## Cập nhật 7/12/2026 (thầy chốt qua Zalo; chi tiết `docs/DECISIONS.md`)
 
-- **A3 đổi vai:** không còn là giả thiết hiệu chuẩn thuần. ε lấy từ miền UUB của Định lý 1 Paper A (‖Z‖ ≤ √(σc₁/λ)); ε đo dùng để đối chiếu. Việc mới: tính số các hằng, viết A3 thành hệ quả.
+- **A3 (8/12, K7):** trong định lý ε là tham số; ε_UUB (công thức cho critic bậc hai, `docs/math_drafts/eps_uub.md`) là hệ quả của Định lý 1 Paper A. **Đã tính số:** 12.9 m (Case 1) và 10.9 m (Case 2), miền riêng (`results/eps_uub.md`), bảo thủ khoảng 25–30 lần so với ε đo 0.43–0.45 m. Mô phỏng dùng ε_cal từng phương pháp; A3 đạt 462/462 lượt của bản cuối (`results/paper/final/`).
 - **Giữ Giả thiết 1 của Paper A** (vận tốc leader hằng), lập luận như Paper A ("engineering perspective", p̈_d không đáng kể sau T₁), thêm Remark kèm số liệu.
 - Ví dụ chính không đổi: bearing + luật (10) Zhao–Zelazo, CBF chỉ ở leader.
 

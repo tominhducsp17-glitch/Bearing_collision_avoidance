@@ -61,8 +61,10 @@ def delta_e_of(cfg, F, law, leader_period):
                     "C1_ok": bool(a * (1 + Gy) <= cfg["high_level"]["a_max"])}
 
 
-def run_one(case, scen, method, spec, ctrl, seed, eps, t_end=40.0, log_every=10, save=None):
-    """Returns a metrics dict; if `save` is a path, also writes a compressed npz for the figures."""
+def run_one(case, scen, method, spec, ctrl, seed, eps, t_end=40.0, log_every=10, save=None, record_irl=False):
+    """Returns a metrics dict; if `save` is a path, also writes a compressed npz for the figures.
+    record_irl=True (scripts/compute_eps_uub.py, check of the dissipation inequality) returns (metrics, L["irl"])
+    with the augmented state X, tau and delta of every follower at every step."""
     cfg = load_case(ROOT / "config" / f"{case}.yaml")
     cfg["sim"]["t_end"] = t_end
     # seed = IRL weight set (results/moc5_irl); the disturbance seed of the config is kept (as in Mốc 9)
@@ -90,10 +92,11 @@ def run_one(case, scen, method, spec, ctrl, seed, eps, t_end=40.0, log_every=10,
         L = run_closed_loop(cfg, controller(cfg, case, ctrl, seed), safety_filter=filt,
                             env=env if spec.get("hazard_rows", True) else Environment(),
                             leader_law=law, log_every=log_every, high_level_uses=uses,
-                            follower_law=FOLLOWER[spec["follower"]], leader_period=lp)
+                            follower_law=FOLLOWER[spec["follower"]], leader_period=lp, record_irl=record_irl)
     except FloatingPointError as ex:
-        return {"diverged": str(ex)}
-    return metrics(cfg, F, L, law, item, scen, eps, de, dinfo, D, dt, log_every, save)
+        return ({"diverged": str(ex)}, None) if record_irl else {"diverged": str(ex)}
+    m = metrics(cfg, F, L, law, item, scen, eps, de, dinfo, D, dt, log_every, save)
+    return (m, L["irl"]) if record_irl else m
 
 
 def metrics(cfg, F, L, law, item, scen, eps, de, dinfo, D, dt, log_every, save):
